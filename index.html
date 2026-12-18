@@ -1,0 +1,1899 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<title>Circle of Willis | MattVoxel</title>
+<meta name="description" content="Build anatomic variants of the circle of Willis. Explore how cerebral arteries share supply in an interactive 3D model.">
+<style>
+:root{color-scheme:only dark;--violet:#b39bff;--accent:#9674f6;--gold:#efc678;--dim:#aaa9b7;--line:#282830;--pad:clamp(17px,2vw,32px);--bg:#101015;font:16px/1.42 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;background:#000;color:#f6f5fb;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+body,#app,#world,#scene{background-color:#000}
+body,h1,h2,h3,p,fieldset{margin:0}
+button,input,select{color:inherit;font:inherit;accent-color:var(--accent);cursor:pointer}
+button,select{border:0;background:none;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;padding:0;gap:8px;white-space:nowrap;min-height:36px;font-size:.9rem;font-weight:500;transition:color .15s,background .15s}
+button:hover,.pick:hover{background:#24242c;color:white}
+button:active{filter:brightness(1.3)}
+button:focus-visible,select:focus-visible,input:focus-visible,canvas:focus-visible,a:focus-visible{outline:2px solid var(--violet);outline-offset:2px}
+button:disabled,select:disabled,input:disabled{cursor:default;opacity:.5}
+[hidden]{display:none!important}
+svg{display:block;flex:none}
+.ico{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.flex,header,.brand,.headBtns,.toolbar,.heading,.lab,.toggle,.guideTitle,.foot,.pick,.section-btn,.presets,.note-head{display:flex;align-items:center}
+#app{height:100vh;height:100dvh;display:grid;grid-template-columns:minmax(0,1fr) clamp(344px,28.7vw,425px);grid-template-rows:68px minmax(0,1fr);overflow:hidden}
+header{grid-column:1/-1;background:#0c0c11;border-bottom:1px solid var(--line);padding:0 var(--pad);gap:21px}
+.brand{gap:9px;font-size:1.32rem;font-weight:660;letter-spacing:-.055em}
+.brand>svg{width:34px;height:34px}
+.brand b{font-weight:660;color:var(--violet)}
+h1{font-size:1.14rem;letter-spacing:-.03em;font-weight:560;border-left:1px solid #393841;padding-left:21px}
+.headBtns{gap:6px;margin-left:auto}
+.headBtns button{padding:0 13px;color:#d4d3dd}
+#reset{border:1px solid #403e4a;background:#1c1b24;color:white;margin-left:6px}
+#reset:hover{background:#312e3e}
+/* Caption length must never affect the camera's drawing area. */
+:root{--noteH:111px}
+.viewer{position:relative;display:grid;grid-template-rows:58px minmax(0,1fr) 38px var(--noteH);min-width:0;min-height:0;background:#000}
+.toolbar{gap:8px;padding:12px var(--pad) 0;z-index:1;justify-content:space-between}
+.toolbar .flex{gap:6px}
+.toolbar button,.toolbar .pick,.vtools,.compare{font-size:.88rem;background:#101014;border:1px solid #2b2a32;color:#cdccd6;border-radius:9px}
+.toolbar button{padding:0 11px;height:37px}
+.toolbar button[aria-pressed=true],.toolbar button.active,#compare[aria-pressed=true]{background:#211b34;border-color:#443464;color:#cfbfff}
+.toolbar button:hover,.toolbar .pick:hover{background:#282631}
+.pick{position:relative;gap:8px;border-radius:8px;border:1px solid #37363f;background:#1a1a22;color:#f4f3fa;min-width:0}
+.pick>select{flex:1;appearance:none;-webkit-appearance:none;text-align:left;min-width:0;width:100%;font-size:.9rem;padding:9px 35px 9px 12px;min-height:39px;line-height:1.25}
+.pick option,.pick optgroup{background:#191820;color:#f6f5fb}
+.pick>.ico:first-child{position:absolute;left:11px;pointer-events:none}
+.pick>.ico:first-child+select{padding-left:37px}
+.pick>.ico:last-child{position:absolute;right:10px;pointer-events:none;width:15px;height:15px;color:#a5a3b5}
+.toolbar .pick{width:154px}.toolbar select{min-height:35px}
+#world{position:relative;min-height:0;min-width:0;overflow:hidden;isolation:isolate}
+#scene{width:100%;height:100%;position:absolute;inset:0;display:block;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+#scene:active{cursor:grabbing}
+#orient{position:absolute;bottom:5px;left:calc(var(--pad) - 4px);pointer-events:none;width:76px;height:76px}
+.vtools{position:absolute;right:var(--pad);bottom:8px;display:flex;flex-direction:column;padding:2px;gap:1px;background:#101014e8}
+.vtools button{width:35px;padding:0;min-height:35px}
+.vtools button .ico{width:19px;height:19px}
+.vtools button+button{position:relative}
+.vtools button:nth-child(3):before{content:"";background:#323039;position:absolute;left:5px;right:5px;top:-1px;height:1px}
+#tip{position:absolute;pointer-events:none;padding:5px 9px;background:#191820f5;box-shadow:0 1px 7px #0006;border:1px solid #44414b;border-radius:6px;font-size:.82rem;color:#f5eccf;max-width:225px;white-space:nowrap}
+.gestures{font-size:.8rem;line-height:1;color:#9998a6;display:flex;justify-content:center;gap:21px;padding-top:5px}
+.gestures span{display:flex;gap:6px;align-items:flex-start}.gestures i{font-style:normal;color:#64626c}
+.gestures .touch{display:none}
+.note{padding:16px var(--pad);min-height:0;min-width:0;overflow:hidden;border-top:1px solid #24232b;background:#0b0b10}
+.note>div{height:100%;min-width:0;display:grid;grid-template-rows:auto minmax(0,1fr)}.note-head{gap:9px;margin-bottom:5px}
+.note-head .ico{color:var(--gold);width:21px;height:21px}
+#noteTitle{font-size:1.01rem;font-weight:600;letter-spacing:-.015em}
+#noteText{font-size:.945rem;line-height:1.49;color:#c0bfcb;max-width:80ch;min-height:0;overflow-y:auto;overflow-wrap:anywhere;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#676275 transparent}
+#noteText:focus-visible{outline:1px solid var(--violet);outline-offset:1px}
+aside{overflow:hidden;background:var(--bg);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.sidebar-head{padding:23px 22px 19px}
+.heading,.lab,.toggle,.guideTitle,.section-btn,.foot{justify-content:space-between}
+.heading h2{font-size:1.28rem;letter-spacing:-.035em;font-weight:600}
+.heading button{min-height:32px;width:32px;color:#a7a6b6}
+#clear{font-weight:500;color:#bca6ff;font-size:.87rem;width:auto}
+.presets{margin-top:15px;color:#d6c7ff;border-color:#47356a;background:#231c36}
+.presets .ico:first-child,.presets .ico:last-child{color:#bb9dff}
+.presets:hover{background:#32284b}
+#sections{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-color:#37363e transparent;scrollbar-width:thin;border-top:1px solid var(--line)}
+.block{border-bottom:1px solid var(--line)}
+.section-btn{width:100%;padding:8px 21px;min-height:58px;border-radius:0;gap:12px;text-align:left;justify-content:start;font-size:.99rem;font-weight:555;letter-spacing:-.018em;color:#e6e5ef}
+.section-btn:hover{background:#18181f}
+.section-btn .ico:first-child{width:23px;height:23px;color:#a698c8;stroke-width:1.55}
+.section-btn .ico:last-child{margin-left:0;width:17px;color:#9e9baa;transition:transform .2s}
+.section-btn[aria-expanded=true] .ico:first-child{color:#b498ff}
+.section-btn[aria-expanded=true] .ico:last-child{transform:rotate(180deg);color:#c6b3ff}
+.section-btn>span{flex:1}
+.section-btn small{display:block;color:#bcabeb;font-size:.79rem;font-weight:500;letter-spacing:0;line-height:1.2;white-space:normal;margin-top:3px}
+.block.open{background:#15151c}
+.block.open .section-btn small{display:none}
+.body{padding:0 22px 22px}
+.body>div+div{margin-top:17px}
+.lab,.toggle{font-size:.9rem;gap:6px;line-height:1.35;color:#efedf8}
+.lab output{color:#bfabff;font-size:.84rem;font-weight:500}
+.range{height:23px;margin:7px 0 0;display:block;appearance:none;-webkit-appearance:none;width:100%;background:transparent}
+.range{
+ --start:0%;
+ --track:linear-gradient(to right,#3a3845 0 min(var(--start),var(--pos)),var(--accent) min(var(--start),var(--pos)) max(var(--start),var(--pos)),#3a3845 max(var(--start),var(--pos)) 100%);
+}
+.range[min="-100"]{--start:50%;background:linear-gradient(#bdb7d0,#bdb7d0) center/2px 13px no-repeat}
+.range::-webkit-slider-runnable-track{height:4px;background:var(--track);border-radius:3px}
+.range::-moz-range-track{height:4px;background:var(--track);border-radius:3px}
+.range::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;height:15px;width:15px;border-radius:10px;background:#c4acff;border:2px solid #faf7ff;margin-top:-5.5px;box-shadow:0 1px 5px #08061588}
+.range::-moz-range-thumb{height:12px;width:12px;border-radius:10px;background:#c4acff;border:2px solid #faf7ff}
+.ends{justify-content:space-between;font-size:.766rem;color:#a4a0b1}
+.small{font-size:.815rem;color:#aaa8b8;line-height:1.42}
+.toggle{cursor:pointer;gap:10px;min-height:30px}
+.toggle input{appearance:none;-webkit-appearance:none;border:1px solid #4a4857;flex:none;background:#343340;width:35px;height:20px;border-radius:20px;display:block;position:relative;margin:0;transition:.2s}
+.toggle input:checked{background:#8760e8;border-color:#9974f8}
+.toggle input:before{content:"";width:14px;height:14px;border-radius:50%;background:#f6f6fa;position:absolute;left:2px;top:2px;transition:.18s}
+.toggle input:checked:before{transform:translateX(15px)}
+.field .toggle{font-size:.855rem;color:#cdcad9;margin-top:6px}
+.foot{border-top:1px solid var(--line);padding:13px 21px 15px;flex-shrink:0;background:var(--bg)}
+.foot .ico{color:var(--gold);width:17px}
+.foot label{flex:1;justify-content:flex-start;color:#d7d5df;font-size:.875rem}
+.foot input{margin-left:auto}
+dialog{padding:0;border:1px solid #393642;border-radius:16px;background:#16151d;color:white;max-width:min(550px,92vw);max-height:84dvh;box-shadow:0 16px 85px #000c}
+dialog::backdrop{background:#000b;backdrop-filter:blur(4px)}
+.guideTitle{padding:16px 21px 12px;position:sticky;top:0;background:#16151dfc;border-bottom:1px solid var(--line)}
+.guideTitle h2{font-size:1.22rem;font-weight:590;letter-spacing:-.03em}
+.guideTitle button{width:34px}
+.guideBody{padding:19px 23px 26px}
+h3{font-size:1rem;font-weight:590;margin:20px 0 4px;color:#efebff}
+.guideBody p{line-height:1.56;color:#c4c1d2;font-size:.96rem}
+.guideBody h3:first-child{margin-top:0}
+.guideBody a{color:#c7b1ff;text-underline-offset:3px}
+.guideBody details{margin-top:20px;font-size:.9rem}
+.guideBody details a{display:block;margin-top:10px}
+.guideBody summary{cursor:pointer;color:#d7c9ff}
+#app.full{--noteH:0px;grid-template-columns:1fr;grid-template-rows:minmax(0,1fr)}
+#app.full aside,#app.full header{display:none}
+#app.full .viewer{height:100dvh;width:100vw}
+#app.full .note{display:none}
+@media(min-width:801px) and (max-height:800px){
+ #app:not(.full){grid-template-rows:58px minmax(0,1fr)}.sidebar-head{padding:15px 20px}.presets{margin-top:10px}
+ .section-btn{min-height:51px}.body>div+div{margin-top:13px}.body{padding-bottom:17px}.foot{padding-top:9px;padding-bottom:9px}
+ :root{--noteH:94px}
+ .note{padding-block:9px}.viewer{grid-template-rows:52px minmax(0,1fr) 31px var(--noteH)}
+}
+@media(max-width:980px){
+ .gestures{gap:10px;font-size:.76rem}.gestures i{display:none}
+ .toolbar{gap:4px}.toolbar button{padding:0 8px}.toolbar .pick{width:151px}
+ .toolbar .pick:not(.mobile-territory)>select{padding-left:31px!important;padding-right:24px}
+ .toolbar .pick>.ico:first-child{left:7px;width:16px}.toolbar .pick>.ico:last-child{right:5px}
+ #compare span{display:none}#compare{width:36px}
+}
+@media(min-width:706px) and (max-width:900px){
+ #app:not(.full){grid-template-columns:minmax(0,1fr) clamp(278px,36vw,324px);grid-template-rows:55px minmax(0,1fr)}
+ .heading h2{font-size:1.09rem}.sidebar-head{padding:14px 16px}.body{padding:0 16px 15px}.section-btn{height:auto;min-height:49px;padding:7px 16px;gap:8px;font-size:.93rem}
+ .gestures{font-size:.75rem}.foot{padding:9px 16px}.toolbar{padding:8px 13px 0}.toolbar button{width:35px}.toolbar button span{display:none}
+ header{gap:14px}.brand{font-size:1.16rem}.brand>svg{width:29px;height:29px}h1{font-size:1.05rem;padding-left:14px}.headBtns button{font-size:.85rem;padding:0 8px}
+ :root{--noteH:118px}
+ .note{padding:10px 16px}
+ #noteText{font-size:.88rem}#noteTitle{font-size:.93rem}.vtools{right:9px;bottom:4px}.vtools button{width:30px;min-height:30px}
+ .viewer{grid-template-rows:48px minmax(0,1fr) 29px var(--noteH)}.heading #clear{font-size:.78rem}
+ .body .lab{font-size:.88rem}.lab output{font-size:.79rem}
+}
+@media(pointer:coarse){.gestures span,.gestures i{display:none}.gestures .touch{display:block}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#compare[aria-pressed=true]{border-color:#a975ff}
+
+#guideDialog a{display:block}
+
+.viewer{container-type:inline-size}
+.territories{display:inline-flex;background:#101014;border:1px solid #2b2a32;border-radius:10px;gap:2px;padding:2px;flex-shrink:0}
+.territories button{height:31px;min-height:31px;border-radius:7px;padding:0 12px;background:transparent;border-color:transparent;color:#c4c2ce}
+.territories button[aria-pressed=true]{background:#33274f;border-color:#534073;color:#e0d3ff}
+.toolbar .mobile-territory{display:none}
+@container (max-width:815px){
+ .toolbar .flex button{width:36px;min-width:36px;padding:0}
+ .toolbar .flex button span{display:none}
+ .toolbar{padding-inline:12px}
+ .toolbar .territories button{width:auto;padding:0 10px}
+}
+@container (max-width:586px){
+ .toolbar .territories{display:none}
+ .toolbar .mobile-territory{display:flex;width:137px}
+ .toolbar .mobile-territory select{color:#d7c5ff;padding-left:12px;padding-right:23px}
+ .toolbar .mobile-territory{background:#201a30;border-color:#443464}
+ .toolbar select{font-size:.85rem}
+ .toolbar .pick:not(.mobile-territory){width:144px}
+}
+@container (max-width:455px){
+ .toolbar{padding-inline:8px;gap:5px}
+ .toolbar .flex{gap:4px}
+ .toolbar .mobile-territory{width:106px}
+ .toolbar .pick:not(.mobile-territory){width:121px}
+ .toolbar .pick:not(.mobile-territory)>.ico:first-child{display:none}
+ .toolbar .pick:not(.mobile-territory) select{padding-left:9px!important}
+ .toolbar .mobile-territory select{padding-left:9px;padding-right:21px}
+ .toolbar select{font-size:.83rem}
+}
+@container (max-width:364px){
+ .toolbar{padding-inline:4px;gap:3px}
+ .toolbar .flex button{width:31px;min-width:31px}
+ .toolbar .flex{gap:2px}.toolbar .pick:not(.mobile-territory){width:114px}
+ .toolbar .mobile-territory{width:94px}
+ .toolbar select{font-size:.77rem}
+}
+@container (max-width:316px){
+ .toolbar .flex #compare{display:none}
+}
+#labelControl{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:7px;color:#cdccd6;border:1px solid #2b2a32;background:#101014;border-radius:9px;height:37px;padding:0 9px 0 11px;font-size:.88rem;font-weight:500;cursor:pointer}
+#labelControl select{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+#labelControl .caret{width:14px;height:14px}
+#labelControl:focus-within{outline:2px solid var(--violet);outline-offset:2px}
+#labelControl[data-mode=all]{color:#cfbfff;border-color:#443464;background:#211b34}
+#labelControl[data-mode=none]{color:#a5a3b0}
+#labelControl:hover{background:#282631}
+@container(max-width:815px){
+ #labelControl{padding:0;min-width:36px;height:36px}
+ #labelControl span,#labelControl .caret{display:none}
+}
+@container(max-width:364px){#labelControl{min-width:31px}}
+/* Handheld layout. The model and vessel navigation stay put while
+   only the selected group's controls scroll. */
+#vesselNav,#noteMore,.phone-only{display:none}
+@media (max-width:705px), (max-height:550px) and (orientation:landscape){
+ :root{
+  --safeT:env(safe-area-inset-top,0px);--safeB:env(safe-area-inset-bottom,0px);
+  --safeL:env(safe-area-inset-left,0px);--safeR:env(safe-area-inset-right,0px);
+  --phoneH:calc(100dvh - var(--safeT) - var(--safeB));
+  --modelH:clamp(166px,min(90vw,calc(var(--phoneH)*.45 - 24px),calc(var(--phoneH) - 496px)),470px);
+  --navH:54px;--noteH:94px;--initialNoteH:var(--noteH);--topH:48px;--barH:50px;--footH:54px;
+  -webkit-text-size-adjust:100%;text-size-adjust:100%
+ }
+ body{overflow:hidden;overscroll-behavior:none}
+ button,select,.toggle,.pick{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+ #app{padding:var(--safeT) var(--safeR) var(--safeB) var(--safeL);background:#000}
+ #app:not(.full){display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:var(--topH) auto minmax(0,1fr)}
+ #app.full .viewer{width:auto;height:100%;grid-template-rows:var(--barH) minmax(0,1fr)}
+ #app.note-short{--noteH:44px}
+ header{min-width:0;height:var(--topH);gap:10px;padding:0 6px 0 13px}
+ .brand{font-size:1.05rem;gap:6px}.brand>svg{width:25px;height:25px}
+ h1{font-size:.98rem;padding-left:10px;white-space:nowrap}
+ .headBtns{gap:0}.headBtns button,#reset{min-height:44px;width:44px;padding:0;margin:0;border:0;background:transparent}
+ .headBtns button .ico{width:20px;height:20px}.headBtns span,#compare span,.desktop-only{display:none}
+ .phone-only{display:inline}
+ #app:not(.full) .viewer{grid-template-rows:var(--barH) var(--modelH) var(--noteH);height:auto}
+ .gestures{display:none}
+ .viewer .toolbar{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr) auto;gap:5px;padding:3px 10px}
+ .viewer .toolbar .territories{display:none}
+ .viewer .toolbar .pick,.viewer .toolbar .mobile-territory{display:flex;width:auto;min-width:0;min-height:44px;height:44px;padding:0;gap:0;border-radius:10px}
+ .viewer .toolbar .pick>.ico:first-child{display:none}
+ .viewer .toolbar .pick>.ico:last-child{right:6px;width:14px;height:14px}
+ .viewer .toolbar .mobile-territory{color:#d7c5ff;background:#201a30;border-color:#443464}
+ .viewer .toolbar .pick select{z-index:1;position:absolute;inset:0;width:100%;height:100%;opacity:0;min-height:0;font-size:16px;padding:0!important;cursor:pointer}
+ .toolbar .pick:focus-within{outline:2px solid var(--violet);outline-offset:1px}
+ .toolbar .pick .phone-only{padding:0 20px 0 10px;font-size:.9rem;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .toolbar .pick .phone-only:after{content:attr(data-label)}
+ .viewer .toolbar .flex{gap:4px}
+ .viewer .toolbar .flex button,.viewer .toolbar #labelControl{display:inline-flex;width:44px;min-width:44px;height:44px;padding:0;border-radius:10px}
+ .viewer .toolbar .flex .ico{width:19px;height:19px}
+ .viewer .toolbar .flex span,.viewer #labelControl .caret{display:none}
+ .viewer #labelControl select{font-size:16px}
+ #orient{bottom:3px;left:4px;width:56px;height:56px}
+ .vtools{right:7px;bottom:6px;padding:0;gap:0;background:#111016de;border-radius:12px}
+ .vtools button{width:44px;height:44px;min-height:44px}
+ .vtools .ico{width:20px;height:20px}
+ #app:not(.full) .vtools{flex-direction:row}
+ #app:not(.full) .vtools button+button:before{display:none}
+ #app:not(.full) #expand:before{display:block;inset:10px auto 10px 0;height:auto;width:1px}
+ #app:not(.full) #plus,#app:not(.full) #minus{display:none}
+ #tip{white-space:normal;line-height:1.3;max-width:min(230px,82vw);padding:7px 10px}
+ .note{grid-row:3;height:var(--noteH);position:relative;padding:7px 15px 6px;background:#0e0e14}
+ .note-head{min-height:21px;gap:7px;margin-bottom:3px;padding-right:32px}
+ .note-head .ico{width:18px;height:18px}
+ #noteTitle{font-size:.94rem;line-height:1.25}#noteText{font-size:.865rem;line-height:1.31}
+ #noteMore{display:flex;background:transparent;position:absolute;right:2px;top:0;width:44px;height:44px;color:#b5b2c2}
+ #noteMore[aria-expanded=true] .ico{transform:rotate(180deg)}
+ .note-short .note{padding-block:0;overflow:hidden}
+ .note-short .note-head{height:43px;margin:0}
+ .note-short #noteText{display:none}
+ aside#panel{border-left:0;border-top:1px solid #34333e;min-height:0;min-width:0;overflow:hidden;display:grid;grid-template-rows:var(--navH) minmax(0,1fr) var(--footH);grid-template-columns:minmax(0,1fr);container-type:inline-size}
+ .sidebar-head,.section-btn,.block:not(.open){display:none}
+ #sections{border:0;overflow-y:auto;min-height:0;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:#15151c}
+ .block{border:0}.body{padding:11px 18px 11px}
+ .body>div+div{margin-top:9px}
+ .body .lab,.body .toggle{font-size:.935rem}
+ .lab output{font-size:.88rem}
+ .ends{font-size:.78rem;color:#b8b5c6;pointer-events:none}
+ .range{height:44px;margin:-4px 0 -6px;touch-action:pan-y}
+ .range::-webkit-slider-runnable-track{height:5px}
+ .range::-webkit-slider-thumb{width:23px;height:23px;border-radius:50%;margin-top:-9px;box-shadow:0 1px 5px #0009}
+ .range::-moz-range-thumb{width:19px;height:19px;border-radius:50%}
+ .toggle,.field .toggle{min-height:44px;margin-top:0}
+ .toggle input{width:43px;height:25px}
+ .toggle input:before{width:19px;height:19px}
+ .toggle input:checked:before{transform:translateX(18px)}
+ .small{font-size:.865rem}
+ #panel .foot{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;padding:4px 14px;background:#101016}
+ #panel .foot>.toggle{flex:0 0 auto;gap:7px;font-size:.89rem}
+ .foot .toggle .ico{display:none}
+ .foot #clear{min-width:44px;height:44px;padding:0 3px;font-size:.88rem;color:#c9b5ff;border:0;background:none}
+ .foot .presets{margin:0;min-width:0;display:flex;flex:1 1 auto;max-width:186px;min-height:44px;padding:0 28px 0 36px}
+ .presets .phone-only{font-size:.94rem}
+ .guideTitle{padding:6px 9px 6px 16px;gap:6px}
+ .guideTitle h2{font-size:1.05rem}
+ .guideTitle button{width:44px;height:44px}
+ .guideBody{padding:12px 17px 22px}
+ #guideDialog{max-height:calc(var(--phoneH) - 20px);max-width:min(550px,94vw)}
+ .guideBody summary,.guideBody a,#offline{min-height:44px;padding-block:10px}
+}
+@media (max-width:365px){
+ header{gap:8px;padding-left:9px;padding-right:4px}
+ .brand span{display:none}
+ h1{border:0;padding:0}
+}
+@media (max-width:705px) and (max-height:755px){
+ :root{--initialNoteH:44px;--modelH:clamp(160px,min(87vw,calc(var(--phoneH)*.43 - 62px)),270px);--navH:47px;--footH:50px;--topH:44px;--barH:48px}
+ .body{padding-top:10px}
+}
+@media (min-width:560px) and (max-height:550px) and (orientation:landscape){
+ :root{--navH:49px;--footH:50px;--topH:44px;--barH:48px}
+ #app:not(.full){grid-template-columns:minmax(0,1fr) clamp(264px,38vw,350px);grid-template-rows:var(--topH) minmax(0,1fr)}
+ #app:not(.full) .viewer{grid-template-rows:var(--barH) minmax(0,1fr)}
+ aside#panel{border-top:0;border-left:1px solid #302e3a;grid-template-rows:var(--navH) var(--noteH) minmax(0,1fr) var(--footH)}
+ #panel .note{grid-row:2}
+ #panel .note{height:auto;min-height:var(--noteH);border-top:0;border-bottom:1px solid #302e3a;padding-inline:12px}
+ #app.note-short #panel .note{min-height:44px}
+ #panel .body{padding-inline:13px}
+ #panel .note-head{padding-right:24px}
+ #panel #noteTitle{font-size:.89rem}
+}
+@media (max-width:705px), (max-height:550px) and (orientation:landscape){
+ @container (max-width:365px){
+  .viewer .toolbar{padding-inline:5px;gap:3px}
+  .viewer .toolbar .flex{gap:2px}
+  .viewer .toolbar .pick .phone-only{padding:0 16px 0 6px;font-size:.815rem}
+  .viewer .toolbar .pick .phone-only:after{content:attr(data-short)}
+  .viewer .toolbar .pick>.ico:last-child{right:3px;width:12px}
+  .viewer .toolbar{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}
+  #vesselNav button{font-size:.71rem}
+  #panel .foot{gap:5px;padding-inline:9px}
+  .foot .presets{padding:0 18px 0 8px;max-width:119px}
+  .foot .presets .ico:first-child{display:none}
+  .foot .presets .ico:last-child{right:5px}
+  .foot .presets .phone-only{font-size:.86rem}
+  #panel .foot>.toggle,#panel .foot #clear{font-size:.81rem}
+  .body{padding-inline:13px}
+  .body .lab,.body .toggle{font-size:.88rem}
+  .lab output{font-size:.815rem}
+ }
+ @container (max-width:342px){
+  .viewer .toolbar .pick .phone-only{padding:0 13px 0 4px;font-size:.78rem}
+  .viewer .toolbar .pick>.ico:last-child{right:2px;width:11px}
+ }
+ @container (max-width:300px){
+  #vesselNav button{font-size:.66rem}
+  #panel .foot{gap:2px;padding-inline:5px}
+  .foot .presets{max-width:110px}
+  .foot .presets .phone-only{font-size:.79rem}
+  #panel .foot>.toggle{gap:4px}
+  .foot .toggle input{width:37px;height:22px}
+  .foot .toggle input:before{width:16px;height:16px}
+  .foot .toggle input:checked:before{transform:translateX(15px)}
+  .viewer .toolbar .flex button,.viewer .toolbar #labelControl{width:39px;min-width:39px}
+ }
+}
+@media (max-width:705px), (max-height:550px) and (orientation:landscape){
+ #app .toolbar .flex #compare{display:flex;width:44px}
+ #app:not(.full) #expand:before{content:"";position:absolute;background:#323039}
+ .guideBody>.phone-only{display:block;margin-top:20px}
+ @container (max-width:440px){
+  #viewCaption[data-label*="oblique"]:after,#viewCaption[data-label*="lateral"]:after,#viewCaption[data-label="Circle detail"]:after{content:attr(data-short)}
+ }
+ .note-head{cursor:pointer}
+ .toolbar .phone-only,.presets .phone-only{pointer-events:none}
+}
+@supports not (height:100dvh){:root{--phoneH:calc(100vh - var(--safeT) - var(--safeB))}}
+/* Use the existing control and gesture rows to keep the key off the anatomy. */
+#caliberKey{display:flex;align-items:center;gap:15px;white-space:nowrap;color:#dedce6;font-size:.84rem;line-height:1.2;font-weight:500}
+#caliberKey span{display:inline-flex;gap:6px;align-items:center}
+#caliberKey span:before{content:"";display:block;width:16px;border-radius:5px;height:7px;background:#ffaf48}
+#caliberKey span+span:before{height:4px;background:#45bcff}
+.gestures #caliberKey{align-self:flex-start;margin-top:-2px}
+@container (max-width:675px){
+ .gestures #caliberKey:not([hidden])~*{display:none}
+}
+@media (max-width:705px), (max-height:550px) and (orientation:landscape){
+ .foot .toggle:has(#caliberKey:not([hidden])) .toggleText{display:none}
+ .foot #caliberKey{flex-direction:column;align-items:flex-start;gap:3px;font-size:.78rem;line-height:1.2}
+ .foot #caliberKey span:before{width:13px}
+ #app.full .viewer{grid-template-rows:var(--barH) minmax(0,1fr) 26px}
+ #app.full .gestures{display:flex;padding-top:1px}
+ #app.full .gestures>span,#app.full .gestures>i{display:none}
+ #app.full .gestures #caliberKey[hidden]~.touch{display:block}
+}
+
+/* Paired choices share a row. Unpaired variants sit outside the side columns. */
+.variants{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0;--cell:19%;--hit:40px}
+.variants th,.variants td{padding:0;font-weight:400;text-align:left;line-height:1.24;font-size:.93rem}
+.variants thead th{height:28px;color:#bbb6cd;font-size:.84rem;font-weight:550;position:sticky;top:0;background:#15151c;z-index:1}
+.variants thead th:not(:first-child){width:var(--cell);text-align:center}
+.variants tbody th,.variants td{border-top:1px solid #2b2a35}
+.variants tbody th{padding-right:6px;color:#efeef6}
+.variants tr:has(:checked) th{color:#d7c7ff;font-weight:500}
+.variants tr:not(:has(:enabled)) th{color:#a09dae}
+.variants tbody tr:has(:checked){background:linear-gradient(90deg,transparent,#49387336)}
+.cell,.single{display:flex;align-items:center;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.cell{justify-content:center;min-height:calc(var(--hit) - 1px);border-radius:7px}
+.cell:has(:disabled),.single:has(:disabled){cursor:default}
+.cell:has(:focus-visible){background:#292438}
+.single{min-height:40px;gap:10px;font-size:.93rem;border-top:1px solid #3a3844}
+.single:has(:checked){color:#d7c7ff}
+.single:has(:disabled){color:#a09dae}
+#sections input[type=checkbox]{appearance:none;-webkit-appearance:none;display:grid;place-content:center;width:20px;height:20px;flex:none;margin:0;background:#111116;border:1.5px solid #787489;border-radius:5px}
+#sections input[type=checkbox]:checked{background:#b496ff;border-color:#b496ff}
+#sections input[type=checkbox]:checked:after{content:"";width:5px;height:10px;border:solid #211737;border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}
+#sections input[type=checkbox]:disabled{border-style:dashed;opacity:.4}
+@media (hover:hover){
+ #sections label:hover input[type=checkbox]:enabled{border-color:#c2a8ff;box-shadow:0 0 0 4px #a985ff1c}
+}
+@media (forced-colors:active){#sections input[type=checkbox]{appearance:auto}}
+#sections .caliber{margin-top:10px}
+#sections .small{padding-block:4px;line-height:1.35}
+.presets{width:100%;gap:9px;border:1px solid #47356a;min-height:41px;font-weight:500}
+#exampleDialog{width:min(530px,94vw);max-height:88dvh}
+#exampleDialog .guideTitle{z-index:2}
+#exampleDialog p{font-size:.92rem;color:#c9c5d6;margin:13px 16px}
+#exampleList{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(212px,100%),1fr));gap:6px;padding:0 14px 14px}
+#exampleList button{min-height:44px;justify-content:flex-start;text-align:left;white-space:normal;line-height:1.35;padding:7px 11px;background:#211f2a;border:1px solid #3c384b}
+#exampleList button:hover,#exampleList button:focus-visible{background:#34284e;border-color:#a88cff}
+@media (max-width:705px),(max-height:550px) and (orientation:landscape),(pointer:coarse){
+ .variants{--hit:44px}
+ .single{min-height:44px}
+ #sections input[type=checkbox]{width:21px;height:21px}
+}
+@media (max-width:705px),(max-height:550px) and (orientation:landscape){
+ .foot .presets{padding:0 8px;gap:7px}
+ #panel .body{padding-block:2px 5px}
+ .variants thead th{height:26px}
+ .variants tbody th,.single{font-size:.95rem}
+ #sections .caliber{margin-top:4px}
+ #sections .caliber:has(:disabled){display:none}
+ #sections .small:not([hidden]){margin:0;padding:6px 0}
+ @container (max-width:345px){
+  .variants{--cell:48px}
+  .variants tbody th,.single{font-size:.88rem}
+ }
+}
+@media (max-width:705px) and (orientation:portrait){
+ #bodycereb .caliber{display:grid;grid-template-columns:43px auto minmax(0,1fr) auto;align-items:center;column-gap:8px}
+ #bodycereb .range{grid-area:1/3;margin:0}
+ #bodycereb .ends{display:contents}
+ #bodycereb .ends>span:last-child{grid-area:1/4}
+ #bodycereb .ends>span:first-child{grid-area:1/2}
+ #bodycereb .lab{color:#d4c5ff;font-weight:600}
+ #bodycereb output,.qualifier{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+}
+@media (max-width:705px) and (max-height:950px){
+ #panel #bodyaca,#panel #bodycereb{padding-block:1px}
+ #sections #bodyaca .caliber,#sections #bodycereb .caliber{margin-top:0}
+ #bodyaca .caliber{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:9px}
+ #bodyaca .caliber .lab{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ #bodyaca .range{grid-column:2;grid-row:1;margin:0}
+ #bodyaca .ends{display:contents}
+ #bodyaca .ends span:first-child{grid-column:1;grid-row:1}
+ #bodyaca .ends span:last-child{grid-column:3;grid-row:1}
+}
+@media (max-width:705px) and (orientation:portrait){
+ /* Expanding the note borrows space from the scrollable controls, never the image. */
+ #app:not(.full){--modelH:clamp(160px,min(90vw,calc(var(--phoneH) - var(--topH) - var(--barH) - var(--initialNoteH) - var(--navH) - var(--footH) - 251px)),470px)}
+}
+@media (max-width:559px) and (max-height:600px){
+ .variants thead th{height:24px}
+ #sections{scroll-padding-top:25px}
+}
+#exampleList h3{grid-column:1/-1;display:flex;align-items:center;gap:9px;color:#ccbcff;margin:14px 2px 3px;font-size:.95rem}
+#exampleList h3:first-child{margin-top:0}
+#exampleList h3 .ico{width:20px;height:20px}
+#exampleList button{font-size:.93rem}
+#exampleList button[aria-current]{border-color:#ae94ff;background:#322748}
+#exampleDialog{overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#655b76 transparent}
+#sections .caliber:has(:disabled){display:none}
+#bodyaca .caliber{margin-bottom:8px}
+#bodyaca .single+.single{border-top-color:#2b2a35}
+#bodycereb .caliber:has(:disabled){display:none}
+#noteTitle{min-width:0;overflow-wrap:anywhere}
+#noteMore{flex-shrink:0}
+#panel #sections .body{padding-bottom:12px}
+@media (max-width:705px),(max-height:550px) and (orientation:landscape){
+ .note-short #noteTitle{font-size:.895rem;line-height:1.14}
+ .note-head .ico{flex-shrink:0}
+ #sections .variants thead th{background:#15151c;box-shadow:0 1px 0 #34333d}
+ #bodyaca .caliber{margin-bottom:2px}
+}
+ #vesselNav{display:grid;grid-template-columns:1fr 1fr 1fr 1.32fr 1.16fr;gap:0;border-bottom:1px solid #302e3a;background:#111117}
+ #vesselNav button{border-radius:0;position:relative;min-width:0;flex-direction:column;gap:3px;line-height:1.13;font-size:.76rem;font-weight:570;letter-spacing:-.01em;color:#bcb9cb}
+ #vesselNav button .ico{width:21px;height:21px;stroke-width:1.6}
+ #vesselNav button[aria-pressed=true]{color:#d1beff;background:linear-gradient(to top,#302448,#1a1725)}
+ #vesselNav button[aria-pressed=true]:after{content:"";position:absolute;bottom:0;left:9%;right:9%;height:3px;background:#b599ff;border-radius:2px 2px 0 0}
+ #vesselNav button.changed:not([aria-pressed=true]):before{content:"";position:absolute;right:12%;top:8px;width:5px;height:5px;border-radius:50%;background:var(--gold)}
+
+@media (min-width:706px) and (min-height:551px) and (max-height:975px){
+ .section-btn,.block:not(.open){display:none}
+ #vesselNav{flex:none;min-height:62px;border-top:1px solid var(--line)}
+ #vesselNav button{font-size:.825rem;gap:5px}
+ #vesselNav button:hover{background-color:#23212d;color:white}
+ #vesselNav button[aria-pressed=true]{color:#d9caff}
+ #sections{border:0;background:#15151c}
+ #panel .body{padding-top:8px}
+ .block{border-bottom:0}
+ #sections .variants thead th{box-shadow:0 1px 0 #34333d}
+ @media(max-width:900px){#vesselNav button{font-size:.73rem}}
+}
+@media (min-width:706px) and (min-height:976px){#vesselNav{display:none}}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+<div class="brand"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#724adb" d="M3 30.5v4L24 46l21-11.5v-4L24 41.8z"/><path fill="#956df9" d="M3 30.5 24 19l21 11.5L24 42z"/><path fill="#090b12" d="m3 25 21 11.5L45 25v2.5L24 39 3 27.5z"/><path fill="#8c60ec" d="M3 21v4l21 11.5L45 25v-4L24 32z"/><path fill="#b199ff" d="M3 21 24 9.5 45 21 24 32.5z"/><path fill="#090b12" d="M3 15.5 24 27l21-11.5V18L24 29.5 3 18z"/><path fill="#ad8eff" d="M3 11.5v4L24 27V23z"/><path fill="#8361de" d="M45 11.5v4L24 27V23z"/><path fill="#d1beff" d="M3 11.5 24 0l21 11.5L24 23Z"/></svg><span>Matt<b>Voxel</b></span></div>
+<h1>Circle of Willis</h1>
+<div class="headBtns">
+<button id="guide" title="Guide and references" aria-label="Guide and references" data-icon="book"><span>Guide</span></button>
+<button id="export" title="Save model image" aria-label="Save model as PNG" data-icon="camera"><span>Save image</span></button>
+<button id="reset" title="Reset anatomy and view" aria-label="Reset anatomy and view" data-icon="undo"><span>Reset all</span></button>
+</div>
+</header>
+<main class="viewer" aria-label="Interactive vascular model">
+<div class="toolbar">
+<div class="pick" data-icon="cube"><select id="view" aria-label="Anatomical view"></select><span class="phone-only" id="viewCaption" aria-hidden="true"></span></div>
+<div class="territories" role="group" aria-label="Show circulation">
+ <button data-territory="all" aria-label="Both circulations" title="Show both circulations" aria-pressed="true">All</button>
+ <button data-territory="anterior" aria-label="Anterior circulation" title="Isolate anterior circulation" aria-pressed="false">Anterior</button>
+ <button data-territory="posterior" aria-label="Posterior circulation" title="Isolate posterior circulation" aria-pressed="false">Posterior</button>
+</div>
+<div class="pick mobile-territory"><select id="circulation" aria-label="Show circulation">
+ <option value="all">Both</option><option value="anterior">Anterior</option><option value="posterior">Posterior</option>
+</select><span class="phone-only" id="territoryCaption" aria-hidden="true"></span></div>
+<div class="flex">
+<button id="compare" data-icon="compare" aria-pressed="false" aria-label="Compare with reference" title="Toggle reference anatomy"><span>Compare</span></button>
+<button id="branches" data-icon="branch" aria-pressed="true" aria-label="Show distal branches" title="Toggle distal branches"><span>Branches</span></button>
+<label id="labelControl" data-icon="labels" title="Vessel labels">
+<span>Labels</span><svg class="ico caret" aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+<select id="labels" aria-label="Vessel labels">
+<option value="none">Off</option><option value="key" selected>Key vessels</option><option value="all">All vessels</option>
+</select></label>
+</div>
+</div>
+<div id="world">
+<canvas id="scene" tabindex="0" aria-label="3D circle of Willis. Drag to rotate. Pinch to zoom. Two fingers to pan. Shift and drag to pan. Scroll to zoom. Arrow keys rotate, plus and minus zoom, Home resets the view."></canvas>
+<svg id="orient" viewBox="0 0 74 74" aria-hidden="true"></svg>
+<div class="vtools">
+<button id="plus" data-icon="plus" title="Zoom in" aria-label="Zoom in"></button>
+<button id="minus" data-icon="minus" title="Zoom out" aria-label="Zoom out"></button>
+<button id="fit" data-icon="fit" title="Fit and center" aria-label="Fit and center"></button>
+<button id="expand" data-icon="expand" title="Expand model" aria-label="Expand model" aria-pressed="false"></button>
+</div>
+<div id="tip" hidden></div>
+</div>
+<div class="gestures"><div id="caliberKey" hidden role="group" aria-label="Vessel caliber relative to textbook anatomy" title="Vessel caliber relative to textbook anatomy"><span>Larger</span><span>Smaller</span></div><span>Drag to rotate</span><i>·</i><span>Scroll to zoom</span><i>·</i><span>Shift + drag to pan</span><span class="touch">Drag to rotate · Pinch to zoom · Two fingers to pan</span></div>
+<div class="note"><div aria-live="polite"><div class="note-head" data-icon="balance"><h2 id="noteTitle">Balanced supply</h2></div><p id="noteText" tabindex="0" aria-labelledby="noteTitle"></p></div>
+<button type="button" id="noteMore" data-icon="down" aria-controls="noteText" aria-label="Collapse explanation" aria-expanded="true"></button>
+</div>
+</main>
+<aside aria-label="Variant builder" id="panel">
+<div class="sidebar-head"><div class="heading"><h2>Variant builder</h2><button id="clear" hidden aria-label="Clear variants"><span class="desktop-only">Clear variants</span><span class="phone-only">Clear</span></button></div>
+<button class="presets" id="example" data-icon="layers" aria-haspopup="dialog" aria-controls="exampleDialog"><span class="desktop-only">Load an example</span><span class="phone-only">Examples</span></button>
+</div>
+<div id="vesselNav" role="group" aria-label="Vessel groups"></div>
+<div id="sections"></div>
+<div class="foot"><label class="toggle" data-icon="spark"><span class="toggleText">Highlight<span class="desktop-only"> vessels</span></span><input aria-label="Highlight vessels" id="highlight" type="checkbox" checked></label></div>
+</aside>
+</div>
+<dialog id="exampleDialog" aria-labelledby="examplesTitle">
+<div class="guideTitle"><h2 id="examplesTitle">Load an example</h2><button id="closeExamples" data-icon="close" aria-label="Close examples"></button></div>
+<p>Choose an example to replace the current variants.</p>
+<div id="exampleList"></div>
+</dialog>
+<dialog id="guideDialog">
+<div class="guideTitle"><h2>Explore the circle of Willis</h2><button id="close" data-icon="close" aria-label="Close guide"></button></div>
+<div class="guideBody">
+<h3>Choose variants</h3>
+<p>Start with all boxes clear for textbook anatomy. Right and left are the patient’s sides. Choose a variant or load a preset. A new choice replaces conflicting variants. Scroll the controls to see more options.</p>
+<h3>Follow the supply</h3>
+<p>Make the right A1 small. Follow the larger left A1 across the AComm toward the right A2 and compare the ICAs. Then load bilateral fetal PCAs. Trace both P2 segments to the carotids and compare the basilar caliber.</p>
+<h3>Read the patterns</h3>
+<p>ACOM includes midline variants below the A1 slider. PCOM includes the SCA origin and artery of Percheron. Their checkboxes indicate the side of the P1 origin. Choosing a complete fetal PCA removes branches that depend on that P1. ICA/BA also contains MCA and anterior choroidal (AChA) variants.</p>
+<h3>Compare cerebellar territories</h3>
+<p>Use the sliders to see branches extend into neighboring territories. The AICA-PICA example keeps a small medullary PICA. Bihemispheric PICA redistributes branches across both sides. The color compares each vessel with its own textbook caliber, even when it supplies a larger territory.</p>
+<div class="phone-only"><h3>On your phone</h3><p>Tap a vessel group to show its controls. A gold dot marks a group you’ve changed. Tap the active group again to restore its view. Drag with one finger to rotate, pinch to zoom and slide two fingers to pan. Tap the explanation title to fold it away.</p></div>
+<h3>Default views</h3>
+<p>Open a section or load an example to set the view. ACOM shows the ACA and AComm from the front (AP) with only the anterior circulation visible. PCOM shows both circulations from above (Superior). In this view the distal ACAs are hidden to expose the PComms. Rotate away from the top or isolate the anterior circulation to see the full ACAs. VA and AICA/PICA use Basilar PA, a posterior view tilted to the basilar artery with only the posterior circulation visible. ICA/BA opens the overview of both circulations.</p>
+<p>Rotation and standard projections keep your zoom and pan. Use Fit and center to reset them. Circle detail frames the central vessels. Reopen a section to return to its default view.</p>
+<h3>Isolate a circulation</h3>
+<p>Anterior shows the carotid system and PComms. Posterior shows the vertebrobasilar system. A complete fetal PCA follows the ICA. The persistent hypoglossal artery appears in both views. A partial fetal PCA and a persistent trigeminal artery appear in both views. Select All (Both on smaller screens) to restore the combined anatomy.</p>
+<h3>Basilar curvature</h3>
+<p>Check Ends in PICA for one side and adjust that artery’s caliber. Uncheck the box to restore its connection to the basilar artery. In this example the basilar artery bows toward the smaller vertebral artery, or toward the side ending in PICA. The association varies among patients. The amount of curvature is illustrative.</p>
+<h3>Build and compare</h3>
+<p>Loading an example replaces the current anatomy. Use Clear variants to keep your current view or Reset all to restore the starting view and anatomy. Gold means larger than the textbook caliber. Blue means smaller. Violet highlights a vessel of interest when there is no caliber change or no matching textbook segment. Tap a vessel to emphasize it as you rotate or zoom. Tap it again or tap the background to restore the other highlights. Turn off Highlight vessels to see the anatomy without color. Compare toggles the reference anatomy at the same viewing angle.</p>
+<h3>Inspect the model</h3>
+<p>Drag to rotate. Scroll or pinch to zoom. Pan with two fingers, a right drag, or Shift and drag. Tap a vessel to open its controls. Choose Circle detail for a cutaway of the central vessels. Select Overview and both circulations to restore the full model. The Labels menu defaults to Key vessels. It shows up to three names for the current variant and leaves the reference model clear. Choose Off to hide labels or All vessels for more detail. Labels appear where space allows. Hover over or tap a vessel to see its name. R and L refer to the patient.</p>
+<h3>Keep an interactive copy</h3>
+<p>Download the current configuration as a standalone HTML file. Open it in a browser to keep adjusting the vessels offline.</p>
+<button id="offline" style="margin-top:10px;border:1px solid #564279;color:#d4c5ff;padding:6px 12px;background:#2d2343">Save interactive copy</button>
+<h3>What the model represents</h3>
+<p>This original illustration shows selected developmental patterns. Linked calibers are qualitative examples. The model does not measure blood flow or predict collateral adequacy. A small vessel can be invisible on angiography. Fine branches are enlarged for visibility. The model omits small branches and limits combinations where its example supply routes would conflict.</p>
+<details><summary>Anatomy references</summary>
+<a href="https://neuroangio.org/anatomy-and-variants/anterior-cerebral-artery/" target="_blank" rel="noopener">Neuroangio · A1 and AComm configurations</a>
+<a href="https://neuroangio.org/anatomy-and-variants/posterior-cerebral-artery/" target="_blank" rel="noopener">Neuroangio · PCA and thalamic perforators</a>
+<a href="https://neuroangio.org/anatomy-and-variants/basilar-artery/" target="_blank" rel="noopener">Neuroangio · Basilar fusion and SCA origins</a>
+<a href="https://neuroangio.org/anatomy-and-variants/aica/" target="_blank" rel="noopener">Neuroangio · AICA and cerebellar balance</a>
+<a href="https://neuroangio.org/anatomy-and-variants/pica/" target="_blank" rel="noopener">Neuroangio · PICA variants</a>
+<a href="https://neuroangio.org/anatomy-and-variants/middle-cerebral-artery/" target="_blank" rel="noopener">Neuroangio · Accessory and duplicated MCA</a>
+<a href="https://neuroangio.org/anatomy-and-variants/anterior-choroidal-artery/" target="_blank" rel="noopener">Neuroangio · Anterior choroidal territories</a>
+<a href="https://neuroangio.org/anatomy-and-variants/vertebral-artery/" target="_blank" rel="noopener">Neuroangio · Vertebral and hypoglossal anatomy</a>
+<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7305584/" target="_blank" rel="noopener">ICA caliber and A1 asymmetry</a>
+<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9975521/" target="_blank" rel="noopener">Intracranial arterial variants on MRA</a>
+<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6613480/" target="_blank" rel="noopener">Anterior cerebral artery variants</a>
+<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11138338/" target="_blank" rel="noopener">Fetal PCAs and basilar caliber</a>
+<a href="https://pubmed.ncbi.nlm.nih.gov/29723487/" target="_blank" rel="noopener">Vertebral dominance and basilar curvature</a>
+<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5386266/" target="_blank" rel="noopener">Vertebral artery termination in PICA</a>
+<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3759058/" target="_blank" rel="noopener">Cerebellar artery caliber relationships</a>
+<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12521930/" target="_blank" rel="noopener">Persistent trigeminal artery anatomy</a>
+<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7973856/" target="_blank" rel="noopener">Carotid collateral pathways</a>
+</details></div></dialog>
+<script id="modelCode">
+'use strict';
+const savedModel = null;
+const sourcePage=(()=>{
+ const root=document.documentElement.cloneNode(true);
+ for(const el of root.querySelectorAll('script:not(#modelCode)'))el.remove();
+ return '<!DOCTYPE html>\n'+root.outerHTML;
+})();
+// Coordinates in an orthographic patient frame. +X left, +Y superior, +Z anterior.
+// Calibers are illustrative. Each array describes a tapered, curved vessel, with shared branch points.
+const sides=['R','L'], long={R:'Right',L:'Left'}, opp=s=>s==='R'?'L':'R', sat=(x,l=0,h=1)=>Math.min(h,Math.max(l,x)), lerp=(x,y,t)=>x+(y-x)*t;
+const base=()=>({
+ a:0,aca:'paired',acom:'',aFenR:false,aFenL:false,
+ pR:'adult',pL:'adult',perch:'',scaR:false,scaL:false,
+ v:0,end:'',terminal:48,cR:0,cL:0,terrR:'',terrL:'',biP:'',
+ ica:'',pta:'',pha:'',fen:false,mR:'',mL:'',achR:false,achL:false
+});
+const reducedBridge=st=>['thin','none'].includes(st.acom);
+const pcaTypes=['small','absent','trans','partial','full'];
+const cerebMode=(st,s)=>st.biP?(st.biP===s?'both':'remnant'):st['terr'+s];
+const cerebBalance=(st,s)=>({both:-.65,remnant:0,shared:1,superior:0})[cerebMode(st,s)]??st['c'+s]/100;
+function cerebellarDimensions(st,s){
+  const x=s==='R'?-1:1,other=opp(s);
+  const mode=cerebMode(st,s),c=cerebBalance(st,s),superior=mode==='superior';
+  const ai=superior?.87:1.43+(c>0?1.03:.96)*c;
+  const pi=superior?1.12:1.74-(c>0?1.2:.85)*c;
+  const stop=st.end===s,solo=st.end===other;
+  const v=st.pha?(st.pha===s?1.54:2.02):stop?3.4*st.terminal/100:solo?4.29:3.4*(1-.7*Math.max(x*st.v/100,0)+.277*Math.max(-x*st.v/100,0));
+  const shortP=mode==='remnant'||mode==='shared';
+  const pd=Math.min(shortP?.63:pi,v*(stop?.98:1));
+  return {mode,c,superior,ai,stop,v,shortP,pd};
+}
+function anatomy(st){
+ const art=[], width={}, pos={}, coord={}; let n=0;
+ function vessel(id,section,name,path,d,e=d,detail=false){
+  if(d<.035)return;
+  const key=id.split(':')[0];
+  art.push({id,key,section,name,path,d,e,detail});
+  if(!pos[key]){pos[key]=path[Math.floor(path.length*.5)];width[key]=d}
+ }
+ const fetal=s=>({trans:.21,partial:.58,full:1})[st['p'+s]]||0;
+ const b=3.74*(1-.192*(fetal('R')+fetal('L'))), b0=st.pta?Math.min(1.66,b*.53):b;
+ // Signed displacement in the patient's transverse axis. A V4 ending
+ // at PICA makes no contribution to the vertebrobasilar junction.
+ const swing=st.end?(st.end==='L'?1:-1):sat(st.v/100,-1,1);
+ const bow=y=>{
+  const t=sat((y+25)/23.35);
+  return swing*6.4*Math.sin(Math.PI*t)*(1-t**4);
+ };
+ const trunk=(y,z,offset=0)=>[bow(y)+offset,y,z];
+ const j=trunk(-25,-4.6),m=trunk(-16,-3.1),ins=trunk(-8.5,-2.4),su=trunk(-1.65,-1.2),top=trunk(2.15,-1.15);
+ // Taper displacement down each attached branch so its origin stays
+ // on the moving trunk and the peripheral segment stays in place.
+ const shift=(pts,delta,weights)=>pts.map(([a,h,z],i)=>[a+delta*(weights[i]||0),h,z]);
+ if(st.fen){
+  for(const x of [-1,1])vessel('Fen:'+x,'base','Basilar fenestration',[j,trunk(-22.7,-4+x*.25,x*1.71),trunk(-19.4,-3.5+x*.4,x*2.28),m],b0*(x===1?.58:.64),b0*.6);
+ }else vessel('BA:root','base','Proximal basilar',[j,trunk(-22,-4.05),trunk(-18.7,-3.3),m],b0*1.03,b0);
+ const mid=trunk(-12.3,-2.6);
+ vessel('BA','base','Basilar artery',[m,trunk(-14.3,-2.84),mid,trunk(-10.45,-2.49),ins],b0,b0);
+ vessel('Tip','base','Distal basilar',[ins,trunk(-6.76,-2.12),trunk(-5.23,-1.95),trunk(-3.5,-1.54),su],b,b*.97);
+ if(fetal('R')+fetal('L')<2)vessel('Tip:apex','base','Basilar apex',[su,trunk(.45,-1.13),top],b*.97,b*.9);
+ pos.BA=mid;
+ const az=st.aca==='azygos',bio=s=>st.aca===s,asym=st.a/100;
+ const aCom=st.acom==='thin'?.54:1.32+Math.max(Math.abs(asym),st.ica?.96:0)*1.12;
+ const A={R:az?[0,6.4,20.9]:[-1.82,6.35,20.8],L:az?[0,6.4,20.9]:[1.82,6.45,21.33]};
+ if(!az&&st.acom!=='none'){
+  if(st.acom==='split'){
+   // A short common ostium at either end opens into two distinct channels.
+   const r=[-1.45,6.41,20.87],l=[1.44,6.46,21.28],d=Math.max(.82,aCom*.59);
+   vessel('AComm:main','aca','Fenestrated AComm',[A.R,r,[-.85,7.59,21.72],[.25,7.85,22.05],[.98,7.55,21.9],l,A.L],d);
+   vessel('AComm:limb','aca','Fenestrated AComm',[r,[-.8,5.3,20.18],[.24,5.13,20.07],[1,5.48,20.39],l],d*.92);
+  }else vessel('AComm','aca','Anterior communicating artery (AComm)',[A.R,[0,6.6,20.94],A.L],aCom);
+ }
+ for(let i=0;i<2;i++){
+  const s=sides[i],x=i*2-1,other=opp(s),side=long[s]+' ',small=st.ica===s, donor=st.ica===other;
+  // Controlled asymmetry keeps branching natural without moving any shared junction.
+  const t=(a,h,z)=>{
+   const k=sat((a-16)/20)+sat((-z-10)/25)*.52, distal=sat((h-9)/15)*sat(a/9);
+   let bend=(1-i)*Math.sin(h*.19+z*.1)*Math.min(1.13,a*.039)+k*(Math.sin(h*.38+z*.16+x*4)*1.37+Math.sin(z*.21+x*3+h*.17)*1.53)+distal*1.44*Math.sin(h*.36+z*.37+x*2.1);
+   const vertebral=sat((-h-24)/10)*sat((-z-2)/6)*sat((20-a)/10);
+   bend+=vertebral*(1.9+1.5*Math.sin(h*.29))*(1-i*.57);
+   return [x*a+bend,h+(i?0:Math.sin(a*.195+z*.13)*Math.min(2.05,a*.068))+k*1.49*Math.sin(z*.19+x*1.3+a*.38)+distal*1.7*Math.sin(a*.36+z*.21+x*1.21),z+(i?0:Math.cos(a*.22+h*.092)*1.5)+k*1.7*Math.cos(h*.23+x*2+a*.14)];
+  };
+  const G=list=>list.map(pt=>pt.length===3&&pt[0]!==null?t(...pt):pt);
+  const add=(k,group,name,p,d,e=d,det=false)=>{let [key,suf]=k.split(':');vessel(key+s+(suf?':'+suf:''),group,side+name,p,d,e,det)};
+  const tail=(k,g,name,p,d,e=.23)=>add(k,g,name,G(p),d,e,true);
+  const root=t(11.8,-12.35,6), pc=t(11.65,1.25,14.9),term=t(14.2,4.9,10.4);
+  // Illustrative upstream remodeling. The additional fetal PCA demand ends at the PComm.
+  const f=fetal(s),p=st['p'+s],mca=st['m'+s],ach=st['ach'+s];
+  const anterior=reducedBridge(st)?0:-x*asym;
+  const terminalScale=small?.44:donor?1.13:1+.105*anterior;
+  const ic=terminalScale+.091*f;
+  const achStart=t(12.32,2.42,13.47),dmStart=t(12.92,3.88,12.5);
+  add('ICA','base','internal carotid',[...G([[24.3,-46.6,4.6],[24.9,-39.8,5],[25.08,-32,4.3],[24.15,-25.9,4.8],[24.46,-21.7,5.55],[23.25,-19.65,7.1],[20.54,-19.28,8.55],[14.72,-19.65,10],[12,-18.82,9.86],[11.23,-16.3,7.9]]),root],4.83*ic,4.28*ic);
+  add('ICA:siphon','base','carotid siphon',[root,...G([[11.9,-9.95,7.2],[11.47,-9.12,10.54],[10.5,-9.93,15.36],[10.1,-9.5,19.4],[9.28,-7.74,21.34],[9.41,-4.59,21.6],[10.42,-1.94,19.42]]),pc],4.31*ic,3.91*ic);
+  add('ICA:end','base','ICA terminus',[pc,achStart,dmStart,term],small?3.1:3.91*terminalScale,small?2.97:3.68*terminalScale);
+  pos['ICA'+s]=t(24.15,-25.9,4.8);
+  if(st.pta===s)add('PTA','base','persistent trigeminal artery',[root,...shift(G([[11.1,-10.22,3.37],[9.14,-9.44,.65],[6.65,-9.95,-.95],[3.32,-9.55,-1.75]]),ins[0],[.07,.22,.45,.74]),ins],3.21,2.91);
+  if(st.pha===s){
+   add('PHA','base','persistent hypoglossal artery',[...G([[24.9,-39.8,5],[22.4,-38.5,3.3],[17.2,-36.7,1.15],[13.2,-33.8,-1.45],[11.2,-30.35,-3.05],[8.36,-28.7,-4.23],[4,-27,-4.83]]),j],3.81,3.43);
+  }
+  const deficit=Math.max(0,x*asym,small?.61:0,bio(other)?.55:0);
+  const dom=Math.max(0,-x*asym,donor?.82:0,bio(s)?.62:0);
+  let a=deficit===1?0:deficit?2.36*(1-deficit*.89):2.36+.96*dom;
+  const a1=[term,...G([[11.65,6.37,12.32],[9.12,7.1,14.25],[6.36,7.09,17.62],[3.4,6.3,19.65]]),A[s]];
+  if(st['aFen'+s]){
+   add('A1:upper','aca','fenestrated A1',[term,a1[1],...G([[9.6,7.85,14.35],[7.1,8.5,16.9],[5.1,7.49,18.92]]),a1[4],A[s]],a*.76,a*.72);
+   add('A1:limb','aca','A1 fenestration',[a1[1],...G([[9.75,5.63,12.19],[7.35,5.08,14.53],[5.32,5.49,17.89]]),a1[4]],a*.59,a*.63);
+  }else add('A1','aca','A1',a1,a,a*.975);
+  pos['A1'+s]=st['aFen'+s]?t(7.1,8.5,16.9):a1[2];
+  // A second trunk takes over selected frontal or temporal branches.
+  if(mca==='accessory'){
+   add('Acc','base','accessory MCA',[a1[1],...G([[13.1,8.72,12],[17.2,9.42,11.33],[22.1,8.53,10.1],[27.7,8.16,9.36],[31.8,10.9,12.2],[34.5,15.22,15.13],[36.8,18.2,18.2],[39.38,19.3,19.7],[42.4,18.15,20.8]])],1.96,1.24);
+   tail('Acc:branch','base','accessory MCA frontal branch',[[34.5,15.22,15.13],[32.4,16.49,18.83],[30,19.25,20.1],[28.83,20.4,23.4],[30.7,22.5,26.5]],.83);
+  }
+  if(mca==='duplicate'){
+   add('Dup','base','duplicated MCA',[dmStart,...G([[15,1.62,10.7],[19.53,.1,9.21],[24.12,-1.15,7.82],[29.29,-2.6,6.95],[33.3,-4.54,7.51],[36.29,-4.78,9.81],[38.1,-2.04,12.8],[40.54,-1.6,16.3]])],2.08,.72);
+   tail('Dup:branch','base','temporal branch of duplicated MCA',[[33.3,-4.54,7.51],[37.27,-5.28,6.4],[42.54,-4.22,4.08],[45.7,-6.3,3.52],[49.43,-6.86,1.22]],1.18);
+  }
+  // MCA tree, with distinct superior and inferior divisions at the limen.
+  const r=i?0:1, bif=t(34.5-r*3,4.6+r*1.35,5.3),low=t(40+r,10,-1),high=t(39-r,15,11);
+  add('M1','base','M1',[term,...G([[18,4.75,10.2],[22.38,3.44,10.55],[26,2.51+r,9.32],[29.85,3.1+r,7.5]]),bif],mca?3.02:3.32,mca?2.56:2.87);
+  add('M2','base','MCA superior division',[bif,t(37-r,7.2,6.65),t(37.95-r,10.2,10.4),high,...G([[38.74,20.45,13.8],[42.13,23.6,14.55],[45.2,23.8,15.1],[46.6,20.35,16.27],[45,18,18.72],...(mca==="accessory"?[[44.36,21.6,20.8]]:[[42.4,18.15,20.8]]),[41,21.6,22.4],[43,28,23.45],[48,31,21.56],[49.6,35.4,21.3]])],2.23,.59,true);
+  add('M2:inferior','base','MCA inferior division',[bif,t(37.85,6.28,2.94),low,...G([[42.45,11,-5.54],[44.44,10.6,-11.47],[43.4,13.13,-15.7],[41.83,18.92,-18.5],[43.54,22.7,-19.43],[47.7,22,-21.26],[51,18.6,-23.6],[54.4,18,-24],[56.55,19.7,-26],[57.7,24,-31]])],2.05,.55,true);
+  tail('M2:insula','base','MCA branch',[[39-r,15,11],[35.05-r,21.1,9.8],[34.8,24.6,11.5],[36,26.83,12.5],[38.56,26.54,11.8],[39,24.4,10],[38.55,22.4,6],[39.9,20,4],[44.7,20.5,4.6],[48.4,24,5.55],[48.7,28,8],[50.4,31.5,9.63],[55.7,34.78,6],[56.2,39,3]],1.68,.36);
+  tail('M2:temporal','base','Temporal branch',[[40+r,10,-1],[43.3,9,1.2],[47,6.2,.7],[50.26,4.2,-1.6],[50.7,1.6,-3],[48.7,-1.45,-3.4],[49.4,-4.24,-7.5],[52,-5.4,-9.62],[55,-4.5,-10.6],[58,-5,-13.7],[59.4,-8,-19.8],[58.5,-11.3,-25]],1.51,.4);
+  tail(mca==='accessory'?'Acc:front':'M2:front','base','Frontal branch',[[42.4,18.15,20.8],[41,16.3,23.3],[38.65,17.1,27.5],[36,21.7,28],[31.59,23.5,29.8],[30.15,26.5,32.59],[32.6,29.24,35.69],[34,33.64,36.3],[31.4,37.1,39.5]],1.21);
+  tail('M2:parietal','base','Parietal branch',[[43.54,22.7,-19.43],[43.25,26.15,-20.46],[47.66,29,-18.5],[49.77,31.97,-15.5],[49.76,34,-12.42],[47,35.5,-9.45],[46.14,39,-6.64],[46.34,42.5,-1.7]],1.22,.32);
+  tail('M2:operculum','base','Opercular branch',[[44.44,10.6,-11.47],[47.5,12.5,-10.29],[49,16.75,-9],[54.48,17.38,-7],[57.55,16.16,-3],[59.4,17.36,0],[60.4,21,1.45],[61.8,22.41,4.8]],1.35);
+  tail('M2:superior','base','MCA branch',[[48.4,24,5.55],[52.47,23,6],[55.1,25.8,3.1],[54.11,29.25,-2.54],[53.2,33,-4],[55,37.2,-8]],.92,.31);
+  tail('M2:lateral','base','MCA branch',[[47,6.2,.7],[49.3,6.66,5],[52.8,9.68,7.8],[56.75,10.18,10.6],[58.1,8.31,13.32],[57.36,4.8,14.69],[58.45,1.42,13.44],[60.75,-1.5,10.3]],1.09,.35);
+  if(mca!=='duplicate')tail('M2:ant','base','Anterior temporal branch',[[26,2.51+r,9.32],[28.7,4.4,13.2],[28.1,9.87,16.96],[25,12.96,18.9],[23.57,16.3,21.7],[25,18,24.45],[26.3,22.5,25.5]],1.24);
+  tail('M2:ascending','base','MCA branch',[[43,28,23.45],[41.54,31.85,26.21],[38.87,33.4,28.42],[38.66,36.84,26.4],[40.73,41.15,25.54]],.86);
+  if(mca!=='duplicate')tail('M2:orbit','base','MCA branch',[[28.1,9.87,16.96],[30,11.1,19.2],[34.4,9.53,22.3],[35.49,11.2,23.6],[34.9,15.47,28.73],[32.1,17.34,33.05]],.86);
+  tail('M2:middle','base','MCA branch',[[43.4,13.13,-15.7],[43.13,16.05,-12.6],[45.34,19.43,-12.26],[49.67,20.24,-13.68],[51.82,25.54,-10.39],[53.07,26.41,-7.5],[56.77,27.7,-3.68]],.89);
+  tail('M2:post','base','MCA branch',[[47.7,22,-21.26],[49.66,22.6,-25.18],[49.45,26.44,-28.4],[46,28.6,-29.15],[44.11,32.63,-34.7],[44,36.84,-36.9]],.82);
+  tail('M2:temp2','base','MCA branch',[[49.4,-4.24,-7.5],[46.17,-6.4,-6.24],[46.51,-9.63,-5.05],[48.65,-13.36,-8],[50.33,-16.5,-13],[53.3,-16.57,-18]],.82);
+  tail('M2:lat2','base','MCA branch',[[50.26,4.2,-1.6],[52.66,5,-3.85],[53.54,8.77,-7.2],[55.89,9.65,-10.38],[57.74,12.22,-15.52],[61.2,13,-19.61]],.97);
+  if(!az){
+    const smallA=bio(other),start=A[s];
+    const q=[...G([[2.72,10.4,23.67],[2.96,13.8,27.1],[2.5,17.6,28.8],[2.22,22.59,27.9],[2.55,26.4,24.12],[1.74,29,17.16],[1.81,30.5,9.8],[2.43,32.5,3],[2.54,33.8,-6.5],[2.7,32,-13.6],[3.6,30.73,-17.21],[4.15,32.4,-22.1],[4.36,35,-27.36]])];
+    add('A2','aca',smallA?'small distal ACA':bio(s)?'bihemispheric ACA':'distal ACA',[start,...(smallA?q.slice(0,2):q)],smallA?1.33:bio(s)?3.1:2.29,smallA?1:.77);
+    pos['A2'+s]=q[1];
+    if(bio(s))add('A2:cross','aca','crossing ACA branch',[q[3],[-x*1.35,25.2,25.8],[-x*3,27.4,21],[-x*2,31,12],[-x*3.1,32.75,2],[-x*2,35,-5],[-x*3,33.7,-17.6]],1.98,.67);
+    tail('A2:frontal','aca','Frontopolar branch',[[2.72,10.4,23.67],[6.4,11.8,27.7],[8.7,11.52,32],[10.33,14.13,35.55],[10.5,18.56,39.4],[12.6,21.2,41.45]],smallA?.73:1.25);
+    tail('A2:callosal','aca','Callosomarginal branch',[[2.96,13.8,27.1],[5.45,18.4,32],[6.3,23.5,31],[4.8,29.5,29.6],[5.4,35.8,24.3],[8.55,39.7,18.8],[12.7,41.6,14.5],[13.4,44.5,12]],smallA?.95:1.56,.35);
+    if(!smallA)tail('A2:paracentral','aca','Paracentral branch',[[1.81,30.5,9.8],[3.4,35,9.7],[6.9,37.45,7.2],[7.4,40.6,3.34],[7.3,44,-4.1],[5.4,47,-6.9]],1.25);
+  }
+  // The PComm arises on the supraclinoid ICA proximal to its terminus.
+  const end=t(10.22,2.39,-6.25),fromP1=st['sca'+s];
+  const pcom=small?2.69:({absent:0,small:.54,adult:1.29,trans:1.98,partial:2.47,full:2.71})[p];
+  add('PComm','pca','posterior communicating artery (PComm)',[pc,...G([[10.66,.65,11.8],[8.9,.31,7.1],[7.93,.87,2.04],[8.86,1.44,-2.6]]),end],pcom,p==='trans'?pcom:pcom*.94);
+  const p1=t(3.4,3.14,-1.53),ost=t(6.56,3.3,-3.05);
+  const p1d=p==='full'?0:p==='partial'?1.03:p==='trans'?1.98:small?2.97:2.55;
+  add('P1','pca','P1',[top,p1,ost,t(8.83,2.8,-4.58),end],fromP1?Math.max(2.04,p1d+.18):p1d,p1d);
+  if(st.perch===s){
+   const fork=[x*.55,9.25,-6.15];
+   add('AOP','pca','artery of Percheron',[p1,[x*2.89,5.03,-3.03],[x*1.76,6.94,-4.16],fork],.9,.72);
+   for(const sideX of [-1,1])add('AOP:th'+sideX,'pca','paramedian thalamic branch',[fork,[sideX*1.9,10.57,-7.2],[sideX*3.53,12.64,-8.75],[sideX*4.47,15.99,-11.16],[sideX*5.65,17.7,-12.49]],.6,.27);
+   pos['AOP'+s]=[x*1.76,6.94,-4.16];
+  }
+  if(ach){
+   add('AChA','base','hyperplastic anterior choroidal artery',[achStart,...G([[13.33,2.18,10.19],[13.4,1.4,5.15],[12.85,1.36,-.19],[14.61,1.75,-4.78],[17.49,1.84,-7.51],[20.02,1.07,-10.91],[21.5,2.37,-14.4]])],1.93,1.45);
+   add('AChA:plexus','base','choroidal branch',G([[17.49,1.84,-7.51],[19.52,4.3,-9.45],[19,6.85,-13.43],[20.32,7.3,-16.71],[21.4,8.7,-19.42]]),.95,.38);
+  }
+  add('P2','pca','posterior cerebral artery',[end,...G([[13,2.24,-8.96],[15.84,2.93,-12.4],[18.2,4.7,-16.8],[18.7,6.76,-21.9],[16.34,8.53,-25.2],[12,9.5,-27.65],[9.6,10.84,-31.73],[10.7,12.69,-36.35],[10.88,15.3,-40.51]])],ach?2.17:2.51,.97);
+  tail(ach?'AChA:temporal':'P2:temporal',ach?'base':'pca',ach?'anterior choroidal temporal branch':'Posterior temporal branch',[...(ach?[]:[[15.84,2.93,-12.4]]),[21.5,2.37,-14.4],[24.87,.41,-18.85],[25.1,-.17,-23.54],[28.67,-1.17,-28.9],[31.97,-.94,-31.38],[32.47,2.31,-34.71],[34,3.5,-39.5]],1.48,.47);
+  tail('P2:occ','pca','Occipital branch',[[16.34,8.53,-25.2],[18.15,10.72,-29.74],[18.42,14.8,-33.81],[20.63,17.55,-39],[23.6,18.5,-40.7],[24.86,19.7,-45.9]],1.38,.32);
+  tail('P2:calcarine','pca','Calcarine branch',[[9.6,10.84,-31.73],[7.33,9.31,-36.77],[6.7,7,-43.91],[9.51,6.2,-47.31],[10.6,7.34,-49.87]],1.17,.46);
+  const {mode,c,superior,ai,stop,v,shortP,pd}=cerebellarDimensions(st,s);
+  const sc=superior?2.42:1.53;
+  const scaPath=[fromP1?ost:su,...G([...(fromP1?[[8.19,1.11,-3.6],[9.53,-.73,-5.65]]:[[3.44,-1.31,-1.5],[7.67,-1.18,-3.6]]),[12.57,-1.84,-8.1],[15.3,-.96,-12.89],[16.89,.23,-19.65],[15.2,-.32,-26.23],[11.24,-1.64,-33.15],[11.7,-2.11,-39]])];
+  add('SCA',fromP1?'pca':'cereb',fromP1?'superior cerebellar artery from P1':'superior cerebellar artery',scaPath,sc,superior?.88:.61);
+  tail('SCA:branch','cereb','SCA branch',[[15.3,-.96,-12.89],[20.73,-2.14,-16.72],[25.56,-3.07,-23.6],[29.68,-3.4,-25.86],[33.79,-4.35,-30.76],[37.02,-4.17,-36.24]],superior?1.68:1.04,.29);
+  if(superior)add('SCA:lateral','cereb','expanded SCA territory',G([[25.56,-3.07,-23.6],[28.61,-7.23,-24.11],[32.2,-9.88,-25.37],[34.09,-12.69,-28.29],[33.45,-14.01,-33.24],[30.5,-16.25,-36.2]]),1.56,.47);
+  const aTail=G([[18.01,-17.7,-20.6],[21.39,-18.58,-24.07],[26.6,-17.9,-29.89],[30.5,-18.74,-35.6]]);
+  const aPath=[m,...shift(G([[4.62,-15.49,-3.92],[9.27,-16.65,-5.73],[13,-16,-7.5],[16.8,-13,-9.8],[19.78,-12.76,-12.25],[20.63,-13.9,-14.3],[18.03,-15.59,-16.66]]),m[0],[.73,.4,.16,.04]),...aTail];
+  const limitedA=Math.max(0,-c,superior?.78:0),limitedP=Math.max(0,c,superior?.64:0);
+  const contract=(pts,anchor,amt)=>pts.map((pt,k)=>pt.map((v,j)=>lerp(v,anchor[j],amt*k/(pts.length-1))));
+  aPath.splice(8,4,...contract(aTail,aTail[0],limitedA*.73));
+  add('AICA','cereb',mode==='shared'?'AICA supplying PICA territory':'AICA',aPath,ai,ai*.44);
+  add('AICA:branch','cereb','AICA branch',contract(G([[18.01,-17.7,-20.6],[21.2,-14.59,-22.33],[24.87,-13.38,-25.1],[29.85,-14.48,-25.76],[32.98,-13.75,-31.44]]),aTail[0],limitedA*.78),ai*.48,.27,true);
+  const pk=t(8.52,-32,-8.4);
+  add('VA','vert','vertebral artery',[...G([[15.6,-45.36,-15.5],[13.13,-42,-12.1],[10.78,-38.35,-8.96],[9.44,-35.42,-8.2]]),pk],v,v*.96);
+  if(!stop)add('V4','vert','distal V4',[pk,t(6.47,-29.4,-7.1),t(3.57,-26.69,-5.32),j],v*.935,v*.904);
+  const pPath=[pk,...G([[11.79,-31.11,-10.19],[13,-29.96,-13.57],[12.1,-29.12,-18.9],[9.34,-30.84,-21.5],[7.48,-35.81,-23.4],[6.32,-36.24,-25.5],[5.3,-33.61,-27.35],[5.6,-28.03,-27.81],[8.61,-24.2,-28.65],[13.05,-23.35,-31.8],[17.36,-25.39,-35.4],[22.28,-27,-36.87],[26.3,-26.88,-39.24]])];
+  pPath.splice(9,5,...contract(pPath.slice(9),pPath[9],limitedP*.75));
+  add('PICA','cereb',shortP?'medullary PICA remnant':mode==='both'?'bihemispheric PICA':'PICA',shortP?pPath.slice(0,5):pPath,pd,pd*.41);
+  if(!shortP)add('PICA:branch','cereb','PICA branch',contract(G([[8.61,-24.2,-28.65],[8.6,-22.3,-33.1],[6.28,-21.91,-37.28],[7.4,-19.59,-42.6],[11.2,-18,-46.2]]),pPath[9],limitedP*.6),pd*.49,pd*.14,true);
+  // Preserve the medullary supply while varying the cerebellar arborization.
+  if(c>.02){
+   const extra=G([[18.01,-17.7,-20.6],[17.54,-21.65,-23.62],[18.81,-25.4,-27.64],[22.15,-27.86,-31.12],[26.94,-28.33,-35.83],[30.22,-25.15,-38.87]]);
+   add('AICA:lower','cereb','inferior hemispheric AICA branch',contract(extra,aTail[0],1-c),1.52*c,.42*c);
+   if(mode==='shared')add('AICA:vermian','cereb','inferior cerebellar branch from AICA',[extra[2],...G([[14.87,-26.77,-30.8],[10,-25.4,-32.73],[6.22,-27.31,-36.65],[3.67,-24.5,-39.83],[4.42,-22.66,-43]])],1.24,.4);
+  }
+  if(c<-.02){
+   const extra=G([[8.61,-24.2,-28.65],[13.77,-21.06,-28.12],[17.31,-19.7,-26.95],[21.73,-17.05,-26.3],[26.2,-16.49,-27.41],[30.81,-13.34,-29.42],[34.47,-12.54,-34.61]]);
+   add('PICA:lateral','cereb','lateral hemispheric PICA branch',contract(extra,pPath[9],1+c),pd*.59*-c,pd*.17*-c);
+  }
+  if(mode==='both'){
+   const branch=[pPath[8],[x*3.43,-26.77,-29.13],[x*.35,-25.83,-30.41],[-x*3.31,-25.69,-31.19],[-x*9.7,-24.52,-30.69],[-x*14.74,-25.08,-33.37],[-x*19.59,-27.81,-35.45],[-x*25.66,-26.16,-39.25]];
+   add('PICA:cross','cereb','crossing PICA branch',branch,pd*.68,.53);
+   add('PICA:vermis','cereb','contralateral vermian PICA branch',[branch[4],[-x*8.63,-22.66,-34.37],[-x*6.11,-22.57,-38.09],[-x*10.44,-19.28,-43.51]],pd*.42,.31);
+  }
+  pos['PICA'+s]=mode==='both'?pPath[8]:pPath[3];pos['AICA'+s]=aPath[3];pos['VA'+s]=t(10.78,-38.35,-8.96);
+ }
+ if(az){
+  vessel('Azy','aca','Azygos ACA',[A.R,[.2,11,25],[0,16.45,29],[-.25,22.9,28.62],[.45,28.35,20.42],[0,31.55,12],[-.65,33.76,2.21],[0,33.58,-7.73],[1,31.4,-16],[.3,33.4,-25.6]],3.22,1.15);
+  for(let x of [-1,1]){
+   vessel('Azy:fr'+x,'aca','Frontal branch',[[.2,11,25],[4*x,13.7,28],[6.8*x,20,32],[6*x,28.6,32],[9*x,36,25],[13*x,41,17]],1.6,.47,true);
+   vessel('Azy:s'+x,'aca','Paracentral branch',[[0,31.55,12],[5*x,35,10],[9*x,38,6],[10*x,42,-4],[12*x,45,-9]],1.23,.32,true);
+  }
+ }
+ return {art,width,pos};
+}
+
+// Supply-based isolation uses anatomy, never a simulated contrast injection.
+// A partial fetal PCA retains a P1 and has both supply paths.
+function inCirculation(key,mode,st){
+ if(mode==='all'||/^(PTA|PHA)/.test(key))return true;
+ const ant=mode==='anterior';
+ if(key.startsWith('P2')){
+  const pattern=st['p'+key.at(-1)];
+  return ant?(pattern==='full'||pattern==='partial'):pattern!=='full';
+ }
+ if(key.startsWith('PComm'))return ant||st.ica===key.at(-1)||st['p'+key.at(-1)]==='partial';
+ return /^(A1|A2|AComm|Azy|M1|M2|ICA|Acc|Dup|AChA)/.test(key)===ant;
+}
+// Orthographic software volume renderer. Intersect each viewing ray with the
+// envelope of a varying-radius swept sphere. All arteries share one depth buffer.
+const $=id=>document.getElementById(id),canvas=$('scene'),ctx=canvas.getContext('2d',{alpha:false}),world=$('world');
+let W=0,H=0,S=0,D=1,ox=0,oy=0,Z,X,Y,N,ID,img,live=[],hits=[];
+const blackPixel=new Uint32Array(Uint8Array.of(0,0,0,255).buffer)[0];
+let selectedVessel='',currentKeys=[],compareState=null;
+function spline({path:p,d,e,detail}){
+ const res=[];let dist=0;
+ for(let k=0;k<p.length-1;k++){
+  const u=p[k-1]||p[0],a=p[k],b=p[k+1],v=p[k+2]||b;
+  const n=Math.max(5,Math.ceil(Math.hypot(...a.map((x,j)=>x-b[j]))/.53));
+  for(let l=0;l<n;l++){
+   const t=l/n;
+   let P=a.map((x,j)=>x+.5*t*(b[j]-u[j]+t*(2*u[j]-5*x+4*b[j]-v[j]+t*(3*(x-b[j])+v[j]-u[j]))));
+   if(res.length)dist+=Math.hypot(...P.map((x,j)=>x-res[res.length-1][j]));
+   res.push([...P,dist]);
+  }
+ }
+ const end=p.at(-1);dist+=Math.hypot(...end.map((x,j)=>x-res.at(-1)[j]));res.push([...end,dist]);
+ for(const a of res){const t=a[3]/dist;a[3]=.5*lerp(d,e,Math.pow(t,detail?1.32:1))*(1+.012*Math.sin(19*t)*Math.sin(t*Math.PI))}
+ return res;
+}
+let state=base(),model=anatomy(state),tree=[],changeAt=-1000,transition=0;
+const rad=Math.PI/180, qaxis=(x,y,z,a)=>{const t=Math.sin(a/2);return [Math.cos(a/2),x*t,y*t,z*t]};
+const mul=([w,x,y,z],[v,a,b,c])=>[w*v-x*a-y*b-z*c,w*a+x*v+y*c-z*b,w*b+y*v+z*a-x*c,w*c+z*v+x*b-y*a];
+const rot=(pitch,yaw,roll=0)=>mul(qaxis(0,0,1,roll*rad),mul(qaxis(1,0,0,pitch*rad),qaxis(0,1,0,yaw*rad)));
+// Pitch the posterior projection so the reference basilar axis lies in the
+// image plane. Keep that axis fixed when a variant changes the vessel's course.
+const referenceArt=anatomy(base()).art;
+// Compare like segments, not total length, screen width or the previous frame.
+const referenceById=new Map(referenceArt.map(a=>[a.id,a]));
+function caliberChange(a){
+ const ref=referenceById.get(a.id);
+ if(!ref)return 0;
+ const delta=a.d-ref.d;
+ return Math.abs(delta)<1e-6?0:Math.sign(delta);
+}
+const largerRGB=[317,207,76],smallerRGB=[64,196,321],focusRGB=[203,158,312];
+function vesselMaterial(a,enabled){
+ const hue=a.detail?1-Math.min(1,a.d*.44):0;
+ const natural=[252,246-70*hue,233-100*hue];
+ const selected=selectedVessel===a.key;
+ const focus=selected||(!selectedVessel&&(currentKeys.includes(a.key)||!referenceById.has(a.id)));
+ const color=!enabled?null:a.change>0?largerRGB:a.change<0?smallerRGB:focus?focusRGB:null;
+ // Keep the direction visible when one vessel has been picked.
+ const strength=selectedVessel&&!selected ? .42 : 1;
+ const rgb=color?natural.map((v,i)=>lerp(v,color[i],strength)):natural;
+ return [...rgb,(1-hue*.115)*(enabled&&selected?1.15:1)];
+}
+function vesselName(a){
+ return hi&&!compareState&&a.change?a.name+(a.change>0?' · Larger than textbook':' · Smaller than textbook'):a.name;
+}
+const junction=referenceArt.find(a=>a.id==='BA:root').path[0];
+const apex=referenceArt.find(a=>a.id==='Tip:apex').path.at(-1);
+const basilarPitch=Math.atan2(apex[2]-junction[2],apex[1]-junction[1])/rad;
+const views={'Overview':rot(-24,-5),'Circle detail':rot(-78,0),'AP':rot(0,0),'Posterior':rot(0,180),'Basilar PA':rot(basilarPitch,180),'Right lateral':rot(0,90),'Left lateral':rot(0,-90),'Superior':rot(90,0,180),'Inferior':rot(-90,0),'Right oblique':rot(-23,40),'Left oblique':rot(-23,-40)};
+let isolated=false,circulation='all';
+let Q=views.Overview,view='Overview',zoom=1,pan=[0,0],camera,axes,scale,labels="key",detail=true,hi=true;
+function matrix([w,x,y,z]){return [1-2*(y*y+z*z),2*(x*y-w*z),2*(x*z+w*y),2*(x*y+w*z),1-2*(x*x+z*z),2*(y*z-w*x),2*(x*z-w*y),2*(y*z+w*x),1-2*(x*x+y*y)]}
+function project([x,y,z]){
+ const m=axes;
+ return [ox+S*(x*m[0]+y*m[1]+z*m[2]),oy-S*(x*m[3]+y*m[4]+z*m[5]),S*(x*m[6]+y*m[7]+z*m[8])];
+}
+const envelopeState={...base(),pta:'L',pR:'partial',pL:'partial'};
+// One object-space center and radius for the vertebrobasilar tree.
+// Allow for the sweep of distal branches as the model rotates about the midline.
+const posteriorPivot=[0,-9,-24];
+const posteriorRadius=Math.ceil(anatomy(envelopeState).art.reduce((radius,a)=>{
+ if(!inCirculation(a.key,'posterior',envelopeState))return radius;
+ for(const [x,y,z,r] of spline(a)){
+  radius=Math.max(radius,Math.hypot(x-posteriorPivot[0],y-posteriorPivot[1],z-posteriorPivot[2])+r);
+ }
+ return radius;
+},0));
+const circlePivot=[0,2,5];
+function frameGeometry(w,h){
+ if(isolated)return [Math.min(w/72,h/58),circlePivot];
+ if(circulation==='posterior'){
+  const usable=Math.max(1,Math.min(w-(w<560?32:20),h-16));
+  return [usable/(2*posteriorRadius),posteriorPivot];
+ }
+ return [Math.min(w/(detail?137:98),h/112),null];
+}
+function setup(fast){
+ const w=world.clientWidth,h=world.clientHeight;
+ const res=fast?Math.min(1,820/Math.sqrt(w*h)):Math.min(2.4,Math.max(1.65,devicePixelRatio),1680/Math.sqrt(w*h));
+ D=res;
+ const width=Math.max(1,Math.round(w*D)),height=Math.max(1,Math.round(h*D));
+ if(width!==W||height!==H){
+ W=canvas.width=width;H=canvas.height=height;
+ const l=W*H;
+ Z=new Float32Array(l);X=new Float32Array(l);Y=new Float32Array(l);N=new Float32Array(l);ID=new Uint16Array(l);
+ img=ctx.createImageData(W,H);hits=new Uint32Array(l);
+ // Use the same opaque black for the screen, PNG export and cleared pixels.
+ new Uint32Array(img.data.buffer).fill(blackPixel);
+ }else{
+  const data=new Uint32Array(img.data.buffer);
+  for(let k=0;k<count;k++){const j=hits[k];data[j]=blackPixel;ID[j]=0}
+ }
+ count=0;axes=matrix(Q);
+ // Camera orientation only changes the projection. Magnification is
+ // determined by the viewport, the active framing and the user's zoom.
+ const [baseScale,center]=frameGeometry(w,h);
+ scale=baseScale*zoom;S=scale*D;
+ ox=W/2+pan[0]*D;oy=H/2+pan[1]*D;
+ if(center){
+  const [x,y,z]=center;
+  ox-=S*(axes[0]*x+axes[1]*y+axes[2]*z);
+  oy+=S*(axes[3]*x+axes[4]*y+axes[5]*z);
+ }else oy+=S*2.25;
+}
+let count=0;
+function sweep(x,y,z,r,u,v,w,s,id){
+ const dx=u-x,dy=v-y,dz=w-z,dr=s-r,l=dx*dx+dy*dy-dr*dr;
+ const mx=Math.max(0,Math.ceil(Math.min(x-r,u-s))),xx=Math.min(W-1,Math.floor(Math.max(x+r,u+s)));
+ const my=Math.max(0,Math.ceil(Math.min(y-r,v-s))),yy=Math.min(H-1,Math.floor(Math.max(y+r,v+s)));
+ if(mx>xx||my>yy)return;
+ let factor=dz/Math.sqrt(l+dz*dz||1);
+ for(let j=my;j<=yy;j++){
+  const py=j-y;
+  for(let i=mx;i<=xx;i++){
+   const px=i-x;
+   let t=0;
+   if(l>.000001){
+    const h=px*dx+py*dy+r*dr;
+    const disc=h*h+l*(r*r-px*px-py*py);
+    if(disc<0)continue;
+    t=Math.min(1,Math.max(0,(h+factor*Math.sqrt(disc))/l));
+   }else t=dz>0?1:0;
+   const a=px-t*dx,b=py-t*dy,c=r+t*dr,f=c*c-a*a-b*b;
+   if(f<=0)continue;
+   const nz=Math.sqrt(f),dep=z+t*dz+nz,k=j*W+i;
+   if(ID[k]&&dep<Z[k])continue;
+   if(!ID[k])hits[count++]=k;
+   Z[k]=dep;ID[k]=id;X[k]=a/c;Y[k]=b/c;N[k]=nz/c;
+  }
+ }
+}
+function paint(fast,now){
+ setup(fast);
+ const u=transition?sat((now-changeAt)/transition):1,blend=u*u*(3-2*u);
+ // The superior axis in camera space follows the actual rotation, even
+ // after the camera menu switches to Custom. Keep the proximal A2 origins.
+ const clearPComms=circulation==='all'&&axes[7]>=Math.cos(30*rad);
+ const showColors=hi&&!compareState;
+ let hasCaliber=false;
+ const mat=[null];live=[null];
+ for(const a of tree){
+  if(!inCirculation(a.key,circulation,state)||!detail&&a.detail)continue;
+  const acaTrunk=a.key.startsWith('A2')||a.key==='Azy';
+  if(clearPComms&&acaTrunk&&(a.detail||a.id.includes(':cross')))continue;
+  if(isolated&&!(a.key.startsWith("SCA")&&(state["sca"+a.key.at(-1)]||state.pL==="full"&&state.pR==="full"))&&!/^(A1|A2|AComm|Azy|PComm|P1|P2|M1|Tip|BA|ICA|AOP|AChA|Acc|Dup)/.test(a.key))continue;
+  if(isolated&&(a.detail||a.id.includes(':root')||a.key.startsWith('ICA')&&!a.id.includes(':')))continue;
+  const id=live.push(a)-1, pts=a.pts,old=a.prev;
+  if(a.change)hasCaliber=true;
+  mat.push(vesselMaterial(a,showColors));
+  let A,B,C,R;
+  for(let k=0;k<pts.length;k++){
+   const p=pts[k];
+   if((isolated||clearPComms)&&acaTrunk&&p[1]>14.25)break;
+   if(isolated){
+    if(a.key.startsWith("SCA")&&Math.abs(p[0])>(state["sca"+a.key.at(-1)]?15:5.92))break;
+    if(/^(Acc|Dup)/.test(a.key)&&Math.abs(p[0])>29)break;
+    if(a.id.includes(':siphon')&&p[1]<-3.85)continue;
+    if((a.key.startsWith('P2')&&p[2]<-19.5)||(a.key.startsWith('M1')&&Math.abs(p[0])>29))break;
+   }
+   const q=old&&old.length===pts.length?old[k]:p;
+   let x=lerp(q[0],p[0],blend),y=lerp(q[1],p[1],blend),z=lerp(q[2],p[2],blend),radius=lerp(old?q[3]:0,p[3],blend);
+   if(radius<.022)continue;
+   let [a1,b1,c1]=project([x,y,z]),r1=Math.max(.48,radius*S);
+   if(R!==undefined)sweep(A,B,C,R,a1,b1,c1,r1,id);
+   A=a1;B=b1;C=c1;R=r1;
+  }
+ }
+ const key=$('caliberKey'),hideKey=!showColors||!hasCaliber;
+ if(key.hidden!==hideKey)key.hidden=hideKey;
+ const data=img.data, ss=1/S;
+ const near=Math.max(1,Math.round(S*.79)),far=Math.max(2,Math.round(S*2.25)),ns=[near,-near,near*W,-near*W,far-W*far,-far-W*far,far*W+far,far*W-far];
+ for(let l=0;l<count;l++){
+  const k=hits[l],id=ID[k],m=mat[id],z=Z[k];
+  let x=X[k],y=Y[k],n=N[k];
+  if(!fast){
+   const step=Math.max(1,Math.round(S*.16));
+   let nx=x*3,ny=y*3,nz=n*3;
+   for(let b=0;b<4;b++){
+    const j=k+(b<2?step:step*W)*(b%2?1:-1);
+    if(ID[j]&&Math.abs(Z[j]-z)<.48*S&&X[j]*x+Y[j]*y+N[j]*n>.6){nx+=X[j];ny+=Y[j];nz+=N[j]}
+   }
+   const length=Math.sqrt(nx*nx+ny*ny+nz*nz);x=nx/length;y=ny/length;n=nz/length;
+  }
+  const dot=Math.max(0,-.36*x-.51*y+.78*n);
+  const spec=Math.max(0,-.194*x-.27*y+.943*n);
+  let shade=0;
+  if(!fast)for(let j=0;j<8;j++){let kk=k+ns[j];if(ID[kk])shade+=sat((Z[kk]-z)*ss-(j<4?.36:.95),0,1)}
+  const depth=sat(.972+.0046*z*ss,.69,1);
+  const glint=Math.pow(spec,19);
+  let light=(.36+.57*dot+.108*glint+.105*(1-n)**3+.067*Math.max(0,x+y))*depth*(1-.037*shade);
+  const bright=light*m[3]*(1+(((Math.imul(k,1316999347)>>>17)&255)-127)*.000165);
+  const i=k*4;
+  data[i]=bright*m[0];data[i+1]=bright*m[1];data[i+2]=bright*m[2];data[i+3]=255;
+ }
+ ctx.putImageData(img,0,0);
+ if(!fast&&labels!=='none')paintLabels();
+ orient();
+}
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let raf=0,moveUntil=0;
+function invalidate(motion=false){
+ if(motion)moveUntil=performance.now()+110;
+ if(!raf)raf=requestAnimationFrame(frame);
+}
+function frame(now){
+ raf=0;
+ if(camera){
+  let u=reduced?1:sat((now-camera.start)/380);u=u*u*(3-2*u);
+  const q=camera.q.map((v,i)=>lerp(v,camera.dest[i],u)),len=Math.hypot(...q);
+  Q=q.map(v=>v/len);
+  if(u>=1)camera=null;
+ }
+ let moving=!!camera||now<moveUntil||now-changeAt<transition;
+ paint(moving,now);
+ if(moving)invalidate();
+}
+function matchSamples(prev,pts){
+ if(!prev||prev.length===pts.length)return prev;
+ return pts.map((p,k)=>{
+  const u=k*(prev.length-1)/(pts.length-1),i=Math.floor(u),j=Math.min(i+1,prev.length-1);
+  return prev[i].map((v,d)=>lerp(v,prev[j][d],u-i));
+ });
+}
+function changeModel(smooth=true){
+ const map=new Map(tree.map(a=>[a.id,a]));
+ model=anatomy(state);tree=model.art.map(a=>{const pts=spline(a);return {...a,change:caliberChange(a),pts,prev:matchSamples(map.get(a.id)?.pts,pts)}});
+ if(!compareState&&selectedVessel&&!tree.some(a=>a.key===selectedVessel))selectedVessel='';
+ transition=smooth&&!reduced?320:0;changeAt=performance.now();invalidate();
+}
+function setViewName(v){
+ view=v;$('view').value=v;
+ const caption=$('viewCaption');
+ if(!caption?.dataset||caption.dataset.label===v)return;
+ caption.dataset.label=v;
+ caption.dataset.short=({'Circle detail':'Detail','Right oblique':'R oblique','Left oblique':'L oblique','Right lateral':'R lateral','Left lateral':'L lateral','Basilar PA':'Basilar'})[v]||v;
+}
+function gotoView(v,animate=true,refit=false){
+ const cutaway=v==='Circle detail';
+ if(refit||cutaway!==isolated){zoom=1;pan=[0,0]}
+ isolated=cutaway;
+ const to=views[v],dest=to.reduce((s,n,i)=>s+n*Q[i],0)<0?to.map(n=>-n):to;
+ const same=dest.every((value,i)=>Math.abs(value-Q[i])<1e-7);
+ if(!animate||same||reduced){camera=null;Q=to}
+ else camera={q:Q,dest,start:performance.now()};
+ setViewName(v);invalidate();
+}
+function custom(){camera=null;if(view!=='Custom')setViewName('Custom')}
+function resizeZoom(by,cx=0,cy=0){
+ camera=null;const z=sat(zoom*by,.45,6),q=z/zoom;
+ pan=[cx-(cx-pan[0])*q,cy-(cy-pan[1])*q];zoom=z;invalidate(true)
+}
+function pick(x,y){
+ x=Math.round(x*D);y=Math.round(y*D);
+ let best=Infinity,obj;
+ for(let j=-9*D;j<=9*D;j+=1)for(let i=-9*D;i<=9*D;i+=1){
+  const k=Math.round(y+j)*W+Math.round(x+i);
+  if(i*i+j*j<best&&ID[k]){best=i*i+j*j;obj=live[ID[k]]}
+ }
+ return obj;
+}
+function paintLabels(){
+ const focused=labels==='key';
+ if(focused&&(compareState||!keyLabels.length))return;
+ const w=W/D,h=H/D,compact=w<530||h<355;
+ const names=['AComm','Azy','PTAR','PTAL','PHAR','PHAL','AOPR','AOPL','AccR','AccL','DupR','DupL','AChAR','AChAL','Fen','BA','A1R','A1L','PCommR','PCommL','P1R','P1L','VAR','VAL','PICAR','PICAL','AICAR','AICAL','ICAR','ICAL','M1R','M1L','A2R','A2L','P2R','P2L','SCAR','SCAL'];
+ const keys=focused?keyLabels:[...new Set([...keyLabels,...names])];
+ const marks=[],rays=[];
+ const compactTools=typeof handheld!=='undefined'&&handheld.matches&&!$('app').classList.contains('full');
+ const sample=(x,y)=>x<0||y<0||x>=w||y>=h?0:ID[Math.floor(y*D)*W+Math.floor(x*D)];
+ const cross=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+ function intersects(a,b,c,d){return cross(a,b,c)*cross(a,b,d)<0&&cross(c,d,a)*cross(c,d,b)<0}
+ ctx.save();ctx.scale(D,D);
+ ctx.font='500 '+(compact?12:focused?14:13)+'px -apple-system,BlinkMacSystemFont,Arial,sans-serif';
+ ctx.textBaseline='middle';
+ for(const key of keys){
+  const preferred=model.pos[key];
+  if(!preferred)continue;
+  // Pick a visible point on the rendered vessel. This keeps callouts
+  // off hidden branches and off the near side of an overlapping artery.
+  const anchors=[];
+  for(let i=1;i<live.length;i++){
+   const vessel=live[i];
+   if(vessel.key!==key||vessel.detail)continue;
+   for(const p of vessel.pts){
+    const [sx,sy]=project(p),x=sx/D,y=sy/D;
+    if(x<5||y<5||x>w-5||y>h-5||sample(x,y)!==i)continue;
+    const dist=Math.hypot(p[0]-preferred[0],p[1]-preferred[1],p[2]-preferred[2]);
+    anchors.push({x,y,dist});
+   }
+  }
+  if(!anchors.length)continue;
+  anchors.sort((a,b)=>a.dist-b.dist);
+  const name=key==='AComm'||key==='BA'?key:key==='Azy'?'Azygos':key==='Fen'?'Fenestration':key.at(-1)+' '+({Acc:'Acc MCA',Dup:'Dup MCA',AOP:'Percheron'}[key.slice(0,-1)]||key.slice(0,-1));
+  const len=ctx.measureText(name).width;
+  let pick=null,bestCost=Infinity;
+  const gap=compact?16:23, tried=[];
+  for(const {x,y,dist} of anchors){
+   if(tried.length>=(focused?22:6))break;
+   const penalty=(dist-anchors[0].dist)*2.25;
+   if(gap+penalty>=bestCost)break;
+   if(tried.some(([u,v])=>(x-u)**2+(y-v)**2<20))continue;
+   const origin=[x,y];tried.push(origin);
+   // Prefer short lines through open space. A centered vertical line
+   // can identify a midline artery without passing through its neighbors.
+   function consider(dx,dy,align,bias){
+    const distance=Math.hypot(dx,dy);
+    const cost=distance+penalty+bias;
+    if(cost>=bestCost)return;
+    const tx=x+dx,ty=y+dy+(align?0:Math.sign(dy)*11);
+    const left=tx+(align===1?5:align===-1?-5-len:-len/2),right=left+len;
+    if((right>w-(compactTools?105:51)&&ty>h-(compactTools?62:173))||(left<72&&ty>h-76)||left<6||right>w-6||ty<14||ty>h-14)return;
+    if(marks.some(([a,b,c])=>Math.abs(ty-b)<21&&left<c+8&&right>a-8))return;
+    const end=[tx,y+dy];
+    for(const [a,b] of rays){
+     if(intersects(origin,end,a,b))return;
+     const l=left-4,r=right+4,u=ty-9,v=ty+9;
+     if(intersects(a,b,[l,u],[r,u])||intersects(a,b,[l,v],[r,v])||
+        intersects(a,b,[l,u],[l,v])||intersects(a,b,[r,u],[r,v]))return;
+    }
+    // Follow this artery to its edge. Skip any ray that would point
+    // at a neighboring vessel, even if the two overlap in projection.
+    let start=0;
+    for(let t=.5;t<=distance;t+=.8){
+     const px=x+dx*t/distance,py=y+dy*t/distance;
+     const id=sample(px,py);
+     if(id&&(start||live[id].key!==key))return;
+     if(!id&&!start)start=t+.6;
+     if(marks.some(([a,b,c])=>px>a-4&&px<c+4&&Math.abs(py-b)<10))return;
+    }
+    if(!start||start>distance-(compact?8:11))return;
+    for(let j=left-3;j<right+3;j+=1.5)for(let k=-9;k<=9;k+=1.5)if(sample(j,ty+k))return;
+    bestCost=cost;
+    pick={left,right,ty,end,edge:[x+dx*start/distance,y+dy*start/distance]};
+   }
+   for(const sign of [1,-1]){
+    const dir=sign*(x>w/2?1:-1);
+    for(let n=0;n<4;n++){
+     const reach=gap+n*14;
+     if(reach+penalty>=bestCost)break;
+     consider(0,sign*reach,0,key==='AComm'?0:8);
+     if(focused){
+      for(const dx of [-.65,.65])consider(dx*reach,sign*reach,0,11);
+     }
+     for(let row=0;row<=10;row++){
+      const dy=(row%2?1:-1)*Math.ceil(row/2)*(compact?11:14);
+      consider(dir*reach,dy,dir,(sign<0?8:0)+Math.abs(dy)*.14+(key==='AComm'?10:0));
+     }
+    }
+   }
+  }
+  if(!pick)continue;
+  const {left,right,ty,end,edge}=pick;
+  marks.push([left,ty,right]);rays.push([edge,end]);
+  ctx.strokeStyle=focused?'rgba(211,208,223,.82)':'rgba(194,191,207,.64)';
+  ctx.lineWidth=focused?1:.85;ctx.beginPath();ctx.moveTo(...edge);ctx.lineTo(...end);ctx.stroke();
+  const direction=hi&&!compareState?live.find(a=>a&&a.key===key&&!a.detail)?.change:0;
+  ctx.fillStyle=direction>0?'#ffca83':direction<0?'#93d7ff':focused?'#dedce6':'#cac9d2';
+  ctx.fillText(name,left,ty+.6);
+ }
+ ctx.restore();
+}
+
+function orient(){
+ const pts=[];
+ for(let i=0;i<3;i++)for(const d of [-1,1])pts.push([axes[i]*d,-axes[i+3]*d,axes[i+6]*d,(d===1?'LSA':'RIP')[i]]);
+ $('orient').innerHTML=pts.sort((a,b)=>a[2]-b[2]).map(([x,y,z,t])=>Math.hypot(x,y)<.46?'':'<g opacity="'+(.76+z*.23)+'"><line x1="37" y1="37" x2="'+(37+19*x)+'" y2="'+(37+19*y)+'" stroke="'+(t==='S'?'#ba9cff':'#777483')+'"/><text font-size="12" font-weight="600" text-anchor="middle" fill="'+(t==='S'?'#c3abff':'#d7d5de')+'" x="'+(37+29*x)+'" y="'+(41+29*y)+'">'+t+'</text></g>').join('');
+}
+const paths={
+ cube:'M12 2 3 7v10l9 5 9-5V7z M3 7l9 5 9-5M12 12v10',book:'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',undo:'M3 10a9 9 0 1 1 2.3 8M3 4v6h6',camera:'M3 7h4l2-3h6l2 3h4q1 0 1 2v10q0 1-2 1H4q-2 0-2-1V9q0-2 1-2 M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0',down:'m6 9 6 6 6-6',layers:'m2 7 10-5 10 5-10 5z M2 12l10 5 10-5 M2 17l10 5 10-5',plus:'M12 5v14M5 12h14',minus:'M5 12h14',fit:'M3 9V4h5m8 0h5v5m0 6v5h-5M8 20H3v-5 M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',expand:'M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6',contract:'M9 3v6H3m18 0h-6V3M9 21v-6H3m12 6v-6h6',close:'M6 6l12 12M18 6 6 18',
+ labels:'M3 3h9l10 10-9 9L3 12z M9 8a1 1 0 1 1-2 0 1 1 0 1 1 2 0',compare:'M12 2v20M8 5H4a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h4M16 5h4a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-4',branch:'M12 22V12C12 8 5 9 5 3m7 12C13 11 19 11 19 5M9 9q2-3 1-6m6 9q3 1 6-2',spark:'M10 3c1 7 2 8 9 9-7 1-8 2-9 9-1-7-2-8-9-9 7-1 8-2 9-9M19 2v5m-2.5-2.5h5',balance:'M12 3v17M7 21h10M3 7l9-2 9 2M5 7l-4 8q4 4 8 0L5 7Zm14 0-4 8q4 4 8 0l-4-8ZM1 15h8m6 0h8',
+ aca:'M10 2c0 6 1 8-3 10L2 14m5-2q-2 3-2 9M14 2c0 6-1 8 3 10l5 2m-5-2q2 3 2 9M10 8h4',
+ pca:'M12 21V11C12 6 6 7 2 4M12 11C12 6 18 7 22 4M7 6c-4 3-4 6-4 10m14-10c4 3 4 6 4 10',
+ vert:'M12 2v6C12 13 5 13 5 21m7-13c0 5 7 5 7 13M7 15q-4 2-5-1m15 1q4 2 5-1',
+ cereb:'M12 2v8C12 15 9 16 8 21m4-11c0 5 3 6 4 11M12 7C8 9 4 4 2 10m10-3c4 2 8-3 10 3M9 17C3 17 6 11 2 14m13 3c6 0 3-6 7-3',
+ base:'M5 22v-6l4-3V9L6 6l2-4M19 22v-6l-4-3V9l3-3-2-4M12 20V9m-3 1h6'
+};
+const icon=k=>'<svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="'+paths[k]+'"/></svg>';
+function icons(root){root.querySelectorAll('[data-icon]').forEach(el=>el.insertAdjacentHTML('afterbegin',icon(el.dataset.icon)));root.querySelectorAll('.pick').forEach(el=>el.insertAdjacentHTML('beforeend',icon('down')))}
+const groups={aca:'ACOM',pca:'PCOM',vert:'VA',cereb:'AICA/PICA',base:'ICA/BA'};
+const groupTitles={
+ aca:'Anterior communicating artery and anterior cerebral arteries',
+ pca:'Posterior communicating and posterior cerebral arteries',
+ vert:'Vertebral arteries',
+ cereb:'Anterior inferior, posterior inferior and superior cerebellar arteries',
+ base:'Internal carotid, middle cerebral, anterior choroidal and basilar arteries'
+};
+const examples=[
+ ['Hypoplastic right A1','aca',{a:-68}],
+ ['Absent left A1','aca',{a:100}],
+ ['Hypoplastic AComm','aca',{acom:'thin'}],
+ ['Absent AComm','aca',{acom:'none'}],
+ ['Fenestrated AComm','aca',{acom:'split'}],
+ ['Fenestrated left A1','aca',{aFenL:true}],
+ ['Azygos ACA','aca',{aca:'azygos'}],
+ ['Right bihemispheric ACA','aca',{aca:'R'}],
+ ['Hypoplastic left PComm','pca',{pL:'small'}],
+ ['Right PComm not seen','pca',{pR:'absent'}],
+ ['Transitional right PCA','pca',{pR:'trans'}],
+ ['Partial fetal right PCA','pca',{pR:'partial'}],
+ ['Complete fetal left PCA','pca',{pL:'full'}],
+ ['Bilateral fetal PCAs','pca',{pL:'full',pR:'full'}],
+ ['Left SCA from P1','pca',{scaL:true}],
+ ['Artery of Percheron','pca',{perch:'R'}],
+ ['Left vertebral dominance','vert',{v:-72}],
+ ['Right vertebral dominance','vert',{v:72}],
+ ['Right vertebral ends in PICA','vert',{v:-63,end:'R',terminal:43}],
+ ['Dominant right AICA','cereb',{cR:95}],
+ ['Dominant left PICA','cereb',{cL:-95}],
+ ['Right AICA-PICA variant','cereb',{terrR:'shared'}],
+ ['Bihemispheric left PICA','cereb',{biP:'L'}],
+ ['Dominant left SCA','cereb',{terrL:'superior'}],
+ ['Hypoplastic right ICA','base',{ica:'R'}],
+ ['Persistent trigeminal artery','base',{pta:'L'}],
+ ['Persistent hypoglossal artery','base',{pha:'R'}],
+ ['Accessory left MCA','base',{mL:'accessory'}],
+ ['Duplicated right MCA','base',{mR:'duplicate'}],
+ ['Hyperplastic left AChA','base',{achL:true}],
+ ['Basilar fenestration','base',{fen:true}]
+];
+const opt=(items)=>Object.entries(items).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('');
+$('view').innerHTML=opt(Object.fromEntries(Object.keys(views).map(v=>[v,v])))+'<option value="Custom" disabled hidden>Custom</option>';
+$('exampleList').innerHTML=examples.map(([name,g],i)=>
+ (examples[i-1]?.[1]===g?'':'<h3 data-icon="'+g+'">'+groups[g]+'</h3>')+
+ '<button type="button" data-example="'+i+'">'+name+'</button>').join('');
+const slider=(id,name,a,b)=>'<div class="field caliber"><div class="lab"><label id="'+id+'Name" for="'+id+'">'+name+'</label><output id="'+id+'Out" for="'+id+'"></output></div><input id="'+id+'" class="range" type="range" min="-100" max="100" step="1" value="0"><div class="ends flex"><span>'+a+'</span><span>'+b+'</span></div></div>';
+const balance=(id,name)=>slider(id,name,'Left dominant','Right dominant');
+// Each cell describes a change from the baseline. Midline variants have a single control.
+const rows={
+ aca:[['aSmall','Hypoplastic A1'],['aAbsent','Absent A1'],['aFen','Fenestrated A1'],['bio','Bihemispheric ACA']],
+ pca:[['small','Hypoplastic PComm'],['absent','PComm not seen'],['trans','Transitional PCA'],['partial','Partial fetal PCA'],['full','Complete fetal PCA'],['sca','SCA from P1'],['perch','Artery of Percheron']],
+ vert:[['vSmall','Hypoplastic vertebral artery'],['end','Ends in PICA']],
+ cereb:[['aica','Dominant AICA'],['pica','Dominant PICA'],['shared','AICA-PICA variant'],['biP','Bihemispheric PICA'],['superior','Dominant SCA']],
+ base:[['ica','Hypoplastic ICA'],['pta','Persistent trigeminal artery'],['pha','Persistent hypoglossal artery'],['accessory','Accessory MCA'],['duplicate','Duplicated MCA'],['ach','Hyperplastic AChA']]
+};
+const bridges={thin:'Hypoplastic AComm',none:'Absent AComm',split:'Fenestrated AComm'};
+function variantGrid(group){
+ const head='<thead><tr><th scope="col">Variant</th>'+sides.map(s=>'<th scope="col" id="'+group+s+'Side">'+long[s]+'</th>').join('')+'</tr></thead>';
+ const body=rows[group].map(([id,title])=>{
+  const cells=sides.map(s=>'<td><label class="cell"><input type="checkbox" name="'+id+'" id="'+id+s+'" value="'+s+'" aria-labelledby="'+id+'Title '+group+s+'Side"></label></td>').join('');
+  return '<tr><th scope="row" id="'+id+'Title">'+title+'</th>'+cells+'</tr>';
+ }).join('');
+ return '<table class="variants" aria-label="'+groups[group]+' variants">'+head+'<tbody>'+body+'</tbody></table>';
+}
+const single=(id,name)=>'<label class="single"><input type="checkbox" name="'+id+'" id="'+id+'">'+name+'</label>';
+const fields={
+ aca:variantGrid('aca')+balance('aBalance','A1 balance')+'<div class="small" id="alock" hidden></div>'+single('azygos','Azygos ACA')+Object.entries(bridges).map(([id,name])=>single(id,name)).join(''),
+ pca:variantGrid('pca')+'<div class="small" id="plock" hidden></div>',
+ vert:variantGrid('vert')+balance('vBalance','Vertebral balance')+'<div class="small" id="vlock" hidden></div>',
+ cereb:variantGrid('cereb')+sides.map(s=>slider('c'+s,long[s]+'<span class="qualifier"> cerebellar supply</span>','PICA<span class="qualifier"> dominant</span>','AICA<span class="qualifier"> dominant</span>')).join(''),
+ base:variantGrid('base')+single('fen','Basilar fenestration')
+};
+$('sections').innerHTML=Object.entries(groups).map(([id,name])=>'<section class="block" id="block'+id+'"><button type="button" class="section-btn" title="'+groupTitles[id]+'" data-id="'+id+'" aria-controls="body'+id+'" data-icon="'+id+'"><span>'+name+'<small hidden id="sum'+id+'"></small></span>'+icon('down')+'</button><div class="body" id="body'+id+'" hidden>'+fields[id]+'</div></section>').join('');
+$('vesselNav').innerHTML=Object.entries(groups).map(([id,name])=>'<button type="button" data-id="'+id+'" aria-controls="body'+id+'" aria-label="'+name+'" title="'+groupTitles[id]+'" data-icon="'+id+'"><span>'+name+'</span></button>').join('');
+icons(document);
+let open='aca',last='aca',keyLabels=[];
+const tabs=matchMedia('(max-height:975px),(max-width:705px)');
+const handheld=matchMedia('(max-width:705px), (max-height:550px) and (orientation:landscape)');
+const landscapePhone=matchMedia('(min-width:560px) and (max-height:550px) and (orientation:landscape)');
+const shortPhone=matchMedia('(max-width:705px) and (max-height:755px) and (orientation:portrait)');
+const note=document.querySelector('.note'),presets=document.querySelector('.presets'),foot=document.querySelector('.foot');
+let notePreference;
+tabs.addEventListener('change',()=>{if(!open&&tabs.matches)section(last||'aca')});
+function setNoteOpen(expanded){
+ $('app').classList.toggle('note-short',!expanded);
+ $('noteMore').setAttribute('aria-expanded',expanded);
+ $('noteMore').setAttribute('aria-label',expanded?'Collapse explanation':'Show explanation');
+ $('noteText').scrollTop=0;
+}
+note.addEventListener('click',e=>{
+ if(handheld.matches&&e.target.closest('.note-head,#noteMore')){
+  notePreference=$('app').classList.contains('note-short');
+  setNoteOpen(notePreference);
+ }
+});
+function placeCaliberKey(){
+ const inFooter=handheld.matches&&!$('app').classList.contains('full');
+ if(inFooter)$('highlight').before($('caliberKey'));
+ else document.querySelector('.gestures').prepend($('caliberKey'));
+}
+function syncPhoneLayout(){
+ placeCaliberKey();
+ // Move the existing controls so selections survive changes in orientation.
+ if(handheld.matches){
+  if(!foot.contains(presets))foot.prepend(presets,$('clear'));
+  if(!open)section(last||'aca',false);
+ }else if(foot.contains(presets)){
+  document.querySelector('.heading').append($('clear'));
+  document.querySelector('.sidebar-head').append(presets);
+ }
+ if(landscapePhone.matches)$('sections').before(note);
+ else document.querySelector('.viewer').append(note);
+ setNoteOpen(!handheld.matches||(notePreference??!(shortPhone.matches||landscapePhone.matches&&innerHeight<420)));
+ $('sections').scrollTop=0;
+ if(!handheld.matches&&open)section(open);
+ if(open)revealChoice(open);
+}
+for(const query of [handheld,landscapePhone,shortPhone])query.addEventListener('change',syncPhoneLayout);
+const isBio=()=>sides.includes(state.aca);
+const sign=s=>s==='R'?-1:1,shortSide=v=>v<0?'R':'L',lower=s=>long[s].toLowerCase();
+function displayCirculation(mode){
+ circulation=mode;
+ $('circulation').value=mode;
+ const caption=$('territoryCaption');
+ caption.dataset.label=caption.dataset.short=$('circulation').selectedOptions[0].textContent;
+ document.querySelectorAll('[data-territory]').forEach(el=>el.setAttribute('aria-pressed',el.dataset.territory===mode));
+ $('tip').hidden=true;
+ invalidate();
+}
+// Entering a section or loading an example sets the initial projection.
+// Edits, comparisons, vessel inspection and saved views retain camera control.
+const sectionViews={
+ aca:['anterior','AP'],
+ pca:['all','Superior'],
+ vert:['posterior','Basilar PA'],
+ cereb:['posterior','Basilar PA'],
+ base:['all','Overview']
+};
+function defaultView(group,animate=true){
+ const [territory,projection]=sectionViews[group];
+ displayCirculation(territory);
+ gotoView(projection,animate,true);
+}
+function chooseCirculation(mode){
+ if(mode===circulation)return;
+ displayCirculation(mode);
+ if(isolated&&mode!=='all')gotoView('Overview');
+ if(mode==='anterior')section('aca');
+ if(mode==='posterior')section('vert');
+ last=open||last;
+ if(!compareState)showNote(last);
+}
+document.querySelectorAll('[data-territory]').forEach(el=>el.onclick=()=>chooseCirculation(el.dataset.territory));
+$('circulation').onchange=e=>chooseCirculation(e.target.value);
+function section(id,scroll=true){
+ if(isolated&&['vert','cereb','base'].includes(id))gotoView('Overview');
+ invalidate();
+ open=id;
+ document.querySelectorAll('.section-btn').forEach(el=>{
+  const expanded=el.dataset.id===id;
+  el.setAttribute('aria-expanded',expanded);el.parentElement.classList.toggle('open',expanded);el.nextElementSibling.hidden=!expanded
+ });
+ $('vesselNav').querySelectorAll('button').forEach(el=>el.setAttribute('aria-pressed',el.dataset.id===id));
+ if(tabs.matches){if(scroll)$('sections').scrollTop=0;return}
+ if(scroll&&id){
+  const panel=$('panel'),sections=$('sections'),el=$('block'+id);
+  const container=getComputedStyle(sections).overflowY==='auto'?sections:panel;
+  const dy=el.getBoundingClientRect().top-container.getBoundingClientRect().top-(container===panel?panel.firstElementChild.offsetHeight:0);
+  if(dy<0||dy+el.offsetHeight>container.clientHeight-(container===panel?panel.firstElementChild.offsetHeight:0))container.scrollTop+=dy;
+ }
+}
+function info(st){
+ const g={aca:[],pca:[],vert:[],cereb:[],base:[]}, item=(id,title,note,keys)=>g[id].push({title,note,keys});
+ const a=st.a,ab=Math.abs(a),aSide=shortSide(a),contra=opp(aSide),v=st.v,vs=shortSide(v);
+ if(a){
+  const title=(ab===100?'Absent ':ab>=48?'Hypoplastic ':'Smaller ')+lower(aSide)+' A1';
+  const path=st.aca==='azygos'?'the common ACA trunk':'the '+lower(aSide)+' A2 through the AComm';
+  item('aca',title,'The larger '+lower(contra)+' A1 '+(ab===100?'supplies ':'can help supply ')+path+'. The ICA on the dominant A1 side is often larger.',st.aca==='azygos'?['A1'+contra,'Azy']:['A1'+contra,'AComm'])
+ }
+ if(st.aca==='azygos')item('aca','Azygos ACA','A single midline distal ACA gives rise to branches for both hemispheres. There is no separate AComm in this example.',['Azy']);
+ else if(sides.includes(st.aca))item('aca',long[st.aca]+' bihemispheric ACA','Two A2 origins remain. The dominant '+lower(st.aca)+' ACA sends branches across the midline. The smaller ACA ends early.',['A1'+st.aca,'A2'+st.aca]);
+ if(st.acom==='thin')item('aca',bridges.thin,'A slender AComm connects the two ACAs. Its caliber alone cannot establish how much cross-flow it can carry.',['AComm','A1R','A1L']);
+ if(st.acom==='none')item('aca',bridges.none,'Each A1 continues into its own A2. There is no direct AComm route between them in this example.',['A1R','A1L']);
+ if(st.acom==='split')item('aca',bridges.split,'Two short channels separate and rejoin between the ACAs. Rotate the model to see the opening between them.',['AComm']);
+ for(const s of sides)if(st['aFen'+s])item('aca','Fenestrated '+lower(s)+' A1','The A1 splits into two limbs that rejoin before the AComm complex. Follow both limbs back to one trunk.',['A1'+s]);
+ const fetal=sides.filter(s=>['partial','full'].includes(st['p'+s]));
+ if(fetal.length===2){
+  const t=fetal.filter(s=>st['p'+s]==='full');
+  item('pca','Bilateral fetal PCAs',t.length===2?'Both P2s continue from large PComms. Neither P1 is visible. The smaller basilar ends at the SCAs.':(t.length?'Only the '+lower(opp(t[0]))+' P1 is visible.':'Both P1s are small.')+' Both PComms are prominent and the basilar is smaller.',['PCommR','PCommL']);
+ }else for(const s of fetal){
+  const full=st['p'+s]==='full';
+  item('pca',(full?'Complete':'Partial')+' fetal '+lower(s)+' PCA',full?'The PComm continues into P2 with no visible P1 connection. Carotid caliber tends to increase as basilar caliber decreases.':'The PComm is larger than P1. Carotid supply predominates in this example, with a small residual connection to the basilar artery.',['PComm'+s]);
+ }
+ for(const s of sides){
+  const p=st['p'+s];
+  if(p==='trans')item('pca','Transitional '+lower(s)+' PCA','The PComm and P1 have similar calibers. Both connect to P2. Their relative contributions can vary.',['PComm'+s,'P1'+s]);
+  if(['small','absent'].includes(p))item('pca',p==='absent'?long[s]+' PComm not seen':'Hypoplastic '+lower(s)+' PComm',p==='absent'?'The PCA arises from the basilar via P1. An angiographically absent PComm may be too small to see, particularly on TOF MRA.':'A slender PComm connects the ICA and PCA. The larger P1 provides the main route from the basilar.',['P1'+s]);
+  if(st['sca'+s])item('pca',long[s]+' SCA from P1','The SCA branches from the '+lower(s)+' P1. Rotate posteriorly to see this pattern of incomplete upper basilar fusion.',['SCA'+s,'P1'+s]);
+ }
+ if(st.perch)item('pca','Artery of Percheron','A single perforating trunk from the '+lower(st.perch)+' P1 branches to both paramedian thalami. Rotate to see its superior course.',['AOP'+st.perch,'P1'+st.perch]);
+ if(st.end)item('vert',long[st.end]+' vertebral ends in PICA','Only the '+lower(opp(st.end))+' vertebral reaches the basilar. Termination in PICA can also occur with a full-caliber vertebral artery.',['VA'+opp(st.end),'V4'+opp(st.end)]);
+ else if(v)item('vert',long[opp(vs)]+' vertebral dominance','Both vertebrals reach the basilar. It often bows toward the smaller vertebral artery, here on the '+lower(vs)+'.',['VA'+opp(vs),'V4'+opp(vs)]);
+ for(const s of sides){
+  const mode=cerebMode(st,s);
+  if(mode==='shared')item('cereb',long[s]+' AICA-PICA variant','A large AICA extends to the inferior cerebellar hemisphere and vermis. A short PICA remains along the medulla.',['AICA'+s,'PICA'+s]);
+  if(mode==='both')item('cereb',long[s]+' bihemispheric PICA','The '+lower(s)+' PICA crosses the midline and supplies both inferior cerebellar hemispheres. A small opposite medullary branch remains.',['PICA'+s,'PICA'+opp(s)]);
+  if(mode==='superior')item('cereb','Dominant '+lower(s)+' SCA','The superior cerebellar artery extends farther down the lateral hemisphere. AICA and PICA have smaller cortical distributions here.',['SCA'+s,'AICA'+s,'PICA'+s]);
+  if(!mode&&st['c'+s]){
+   const right=st['c'+s]>0,big=right?'AICA':'PICA';
+   const {ai,pd}=cerebellarDimensions(st,s),dominant=right?ai>pd:pd>ai;
+   const title=dominant?'Dominant '+lower(s)+' '+big:long[s]+' '+big+' territory';
+   const desc=right?'AICA branches extend farther inferiorly as PICA territory contracts.':'PICA branches extend laterally as AICA territory contracts.';
+   const note=!right&&pd<1.74?' The small vertebral limits PICA caliber, which stays below the reference.':'';
+   item('cereb',title,desc+note,[big+s]);
+  }
+ }
+ if(st.ica)item('base','Hypoplastic '+lower(st.ica)+' ICA','One possible pattern pairs cross-supply from the '+lower(opp(st.ica))+' A1 via the AComm with an enlarged '+lower(st.ica)+' PComm supporting the MCA.',['A1'+opp(st.ica),'AComm','PComm'+st.ica,'P1'+st.ica]);
+ if(st.pta)item('base',long[st.pta]+' persistent trigeminal artery','A channel from the cavernous ICA joins the basilar between AICA and SCA. The proximal basilar is small in this example.',['PTA'+st.pta]);
+ if(st.pha)item('base',long[st.pha]+' persistent hypoglossal artery','The cervical ICA connects through the hypoglossal canal to the lower basilar artery. Both vertebrals are small in this example.',['PHA'+st.pha]);
+ if(st.fen)item('base','Basilar fenestration','Two channels separate at the vertebrobasilar junction and rejoin along the proximal basilar artery.',['Fen']);
+ for(const s of sides){
+  if(st['m'+s]==='accessory')item('base',long[s]+' accessory MCA','A second trunk arises from A1, runs alongside M1 and contributes to frontal MCA territory.',['Acc'+s,'A1'+s,'M1'+s]);
+  if(st['m'+s]==='duplicate')item('base',long[s]+' duplicated MCA','A separate trunk from the distal ICA arises before the carotid terminus and supplies temporal cortex.',['Dup'+s,'ICA'+s,'M1'+s]);
+  if(st['ach'+s])item('base',long[s]+' hyperplastic AChA','The anterior choroidal artery takes over part of the inferior temporal territory. Trace it separately from the PComm to distinguish it from a fetal PCA.',['AChA'+s,'PComm'+s,'P2'+s]);
+ }
+ return g;
+}
+// Label only the anatomy discussed in the active teaching note.
+function labelsFor(note,notes,st){
+ if(!note)return [];
+ const k=note.keys[0],side=k.at(-1);
+ if(notes.aca.includes(note)){
+  if(st.aca==='azygos'&&k.startsWith('A1'))return [k,'Azy'];
+  if(note.keys.length===1||note.keys.includes('A1R')&&note.keys.includes('A1L'))return note.keys;
+  if(k==='Azy')return ['Azy'];
+  if(note.keys.some(key=>key.startsWith('A2')))return ['A2'+side,'A2'+opp(side)];
+  return [k,Math.abs(st.a)===100?'A2'+opp(side):'A1'+opp(side),st.aca==='azygos'?'Azy':'AComm'];
+ }
+ if(notes.vert.includes(note))return st.end?['VA'+st.end,'PICA'+st.end,'BA']:['VAR','VAL','BA'];
+ if(notes.cereb.includes(note)&&note.keys.length>1)return note.keys;
+ if(notes.cereb.includes(note))return ['AICA'+side,'PICA'+side];
+ if(notes.pca.includes(note)){
+  if(note.keys.length===2)return note.keys[1]==='PCommL'&&k==='PCommR'?['PCommR','PCommL','BA']:note.keys;
+  if(k.startsWith('P1'))return ['PComm'+side,k];
+  return ['PComm'+side,st['p'+side]==='full'?'P2'+side:'P1'+side,'BA'];
+ }
+ if(k==='Fen')return ['Fen'];
+ if(/^(AChA|Acc|Dup)/.test(k))return note.keys;
+ if(k.startsWith('PHA'))return [k,'VA'+side,'BA'];
+ if(k.startsWith('PTA'))return [k,'BA','ICA'+side];
+ if(st.ica)return ['ICA'+st.ica,'PComm'+st.ica,'AComm'];
+ return [];
+}
+function showReference(){
+ setExplanation('Reference anatomy','Showing the reference at your current angle. Select Return to see your variant.');
+}
+function setExplanation(title,body){
+ const heading=$('noteTitle'),text=$('noteText');
+ if(heading.textContent===title&&text.textContent===body)return;
+ heading.textContent=title;
+ text.textContent=body;
+ text.scrollTop=0;
+}
+function showNote(group,lastKey=''){
+ const notes=info(state),all=Object.values(notes).flat(),items=notes[group]||[];
+ const relevant=it=>notes.pca.includes(it)||it.keys.some(key=>inCirculation(key,circulation,state));
+ const visible=items.filter(relevant);
+ const specific=lastKey==='bridge'?bridges[state.acom]:lastKey.startsWith('limb')&&state['aFen'+lastKey.at(-1)]?'Fenestrated '+lower(lastKey.at(-1))+' A1':'';
+ const selected=visible.find(it=>it.title===specific)||visible.find(it=>it.keys[0]===lastKey)||visible.find(it=>it.keys.includes(lastKey))||visible.at(-1)||(!group&&all.find(relevant))||undefined;
+ const intros={
+  aca:state.ica?['A1 balance set by the ICA variant','The '+lower(opp(state.ica))+' A1 supports both sides through the AComm in this example.']:['Textbook A1 and AComm','Check a variant or move the slider toward the dominant side. Clear all checks for textbook anatomy.'],
+  pca:state.ica?['PComm collateral supply','The '+lower(state.ica)+' PComm is enlarged in the ICA variant. You can still change the other side.']:['Textbook PCA and PComm','Compare P1 with the PComm. A partial fetal PCA retains a small P1. In a complete fetal pattern, no P1 connection is visible.'],
+  vert:state.pha?['Small vertebral arteries','The persistent hypoglossal artery provides an additional route into the lower basilar.']:['Textbook vertebral balance','Move toward the dominant vertebral artery to see the basilar artery bow toward the smaller side.'],
+  cereb:['Cerebellar balance','Choose the dominant artery on either side, then adjust the balance with the sliders.'],
+  base:['Carotid and basilar anatomy','Choose a collateral pathway, change the MCA or anterior choroidal branches, or add a basilar fenestration.']
+ };
+ const [title,intro]=intros[group]||intros[circulation==='posterior'?'vert':'aca'];
+ keyLabels=labelsFor(selected,notes,state);
+ currentKeys=(selected?.keys||[]).filter(k=>inCirculation(k,circulation,state));
+ if(selected&&!currentKeys.length&&notes.pca.includes(selected)){
+  if(circulation==='posterior')currentKeys=['Tip','BA'];
+  else currentKeys=selected.keys.map(key=>'ICA'+key.at(-1));
+ }
+ for(let id in notes){let out=$('sum'+id);out.textContent=notes[id].map(t=>t.title).join(' · ');out.hidden=!notes[id].length;
+  $('vesselNav').querySelector('[data-id="'+id+'"]').classList.toggle('changed',!!notes[id].length);
+ }
+ $('clear').hidden=!all.length;
+ if(compareState)showReference();
+ else setExplanation(selected?.title||title,selected?.note||intro);
+}
+function updateRange(id,value,word,disabled=false){
+ let el=$(id);el.value=Math.round(value);el.style.setProperty('--pos',(el.value-el.min)/(el.max-el.min)*100+'%');el.disabled=disabled;
+ el.setAttribute('aria-valuetext',word);$(id+'Out').textContent=word;
+}
+// A signed value encodes one reciprocal pair. Positive favors the patient's right.
+function balanceText(x,allowAbsent){
+ if(!x)return 'Balanced';
+ const side=long[shortSide(x)];
+ return side+(allowAbsent&&Math.abs(x)===100?' absent':Math.abs(x)>=48?' hypoplastic':' smaller');
+}
+function check(id,on,disabled=false){
+ const el=$(id);
+ el.checked=!!on;
+ el.disabled=disabled;
+}
+function sync(){
+ const linked=!!state.ica||isBio()||reducedBridge(state);
+ const a=state.ica?sign(state.ica)*61:isBio()?-sign(state.aca)*62:state.a;
+ updateRange('aBalance',a,balanceText(a,true),linked);
+ $('aSmallTitle').textContent=!linked&&a&&Math.abs(a)<48?'Smaller A1':'Hypoplastic A1';
+ check('azygos',state.aca==='azygos',!!state.ica);
+  for(const id of Object.keys(bridges))check(id,state.acom===id,!!state.ica&&id!=='split');
+  $('vlock').hidden=!state.pha;
+  $('vlock').textContent=state.pha?'The hypoglossal artery example uses two small vertebrals. Clear it in ICA/BA to adjust them.':'';
+  $('vSmallTitle').textContent='Hypoplastic vertebral artery';
+ $('alock').hidden=!linked;
+ $('alock').textContent=state.ica?'Uncheck the hypoplastic ICA to edit the ACAs.':isBio()?'Uncheck the bihemispheric ACA to adjust A1 balance.':'Both A1s stay equal in this example. Clear the AComm variant to adjust A1 balance.';
+ const end=state.end, range=$('vBalance'), ends=range.nextElementSibling;
+ const vMin=end?'30':'-100';
+ if(range.min!==vMin)range.min=vMin;
+ $('vBalanceName').textContent=end?long[end]+' vertebral caliber':'Vertebral balance';
+ ends.firstElementChild.textContent=end?'Small':'Left dominant';
+ ends.lastElementChild.textContent=end?'Full caliber':'Right dominant';
+ const size=state.terminal;
+ updateRange('vBalance',end?size:state.v,end?(size<60?'Hypoplastic':size<100?'Smaller':'Full caliber'):balanceText(state.v,false),!!state.pha);
+ const slight=end?size>=60&&size<100:state.v&&Math.abs(state.v)<48;
+ $('vSmallTitle').textContent=(slight?'Smaller':'Hypoplastic')+' vertebral artery';
+ for(const s of sides){
+  check('aSmall'+s,!linked&&a&&Math.abs(a)<100&&shortSide(a)===s,linked);
+  check('aAbsent'+s,!linked&&a===sign(s)*100,linked);
+  check('bio'+s,state.aca===s,!!state.ica);
+  check('aFen'+s,state['aFen'+s]);
+  for(const pattern of pcaTypes)check(pattern+s,state['p'+s]===pattern,state.ica===s);
+  check('sca'+s,state['sca'+s]);
+  check('perch'+s,state.perch===s);
+  check('vSmall'+s,end?end===s&&size<100:state.v&&shortSide(state.v)===s,!!state.pha||!!end&&end!==s);
+  check('end'+s,end===s,!!state.pha);
+  const c=state['c'+s],mode=cerebMode(state,s);
+  check('aica'+s,c>0);
+  check('pica'+s,c<0);
+  check('shared'+s,mode==='shared');
+  check('biP'+s,state.biP===s);
+  check('superior'+s,mode==='superior');
+  updateRange('c'+s,c,c>0?'Toward AICA':c<0?'Toward PICA':'Balanced',!!mode);
+  for(const id of ['ica','pta','pha'])check(id+s,state[id]===s);
+  check('ach'+s,state['ach'+s]);
+  check('accessory'+s,state['m'+s]==='accessory');
+  check('duplicate'+s,state['m'+s]==='duplicate');
+ }
+ $('plock').hidden=!state.ica;
+ $('plock').textContent=state.ica?'The ICA variant enlarges the '+lower(state.ica)+' PComm.':'';
+ const shifted=(direction)=>sides.some(s=>{
+  const {ai,pd}=cerebellarDimensions(state,s);
+  return state['c'+s]*direction>0&&(ai-pd)*direction<=0;
+ });
+ $('aicaTitle').textContent=shifted(1)?'More AICA territory':'Dominant AICA';
+ $('picaTitle').textContent=shifted(-1)?'More PICA territory':'Dominant PICA';
+ check('fen',state.fen);
+}
+function quitCompare(){
+ if(compareState){state=compareState;compareState=null;$('compare').setAttribute('aria-pressed','false');$('compare').querySelector('span').textContent='Compare'}
+}
+function apply(g,key='',smooth=true){
+ last=g;sync();showNote(g,key);changeModel(smooth);
+}
+function revealChoice(group){
+ // Scroll only the controls, leaving the image and its toolbar fixed.
+ const list=$('sections'),body=$('body'+group);
+ const chosen=body.querySelector('input[type=checkbox]:checked');
+ if(!chosen)return;
+ const frame=list.getBoundingClientRect();
+ const rect=chosen.closest('tr,.single').getBoundingClientRect();
+ const top=frame.top+30, bottom=frame.bottom-6;
+ if(rect.top<top||rect.bottom>bottom)list.scrollTop+=rect.top-(top+bottom-rect.height)/2;
+}
+function preset([,g,patch]){
+ quitCompare();
+ state=Object.assign(base(),patch);selectedVessel='';
+ defaultView(g);
+ // Examples frame small windows in the circle. Ordinary edits retain the user's view.
+ if(state.aFenR||state.aFenL||state.acom==='split'||state.acom==='thin'||state.acom==='none')zoom=2.2;
+ if(state.perch)zoom=1.86;
+ if(state.scaR||state.scaL){gotoView('Posterior',true,true);zoom=2.12}
+ if(state.achR||state.achL){gotoView('Superior',true,true);zoom=1.58}
+ if(state.mR||state.mL){gotoView('AP',true,true);zoom=1.18}
+ apply(g);section(g);
+ revealChoice(g);
+}
+function controls(el){
+ if(el.disabled)return;
+ const group=el.closest('.block').querySelector('button').dataset.id;
+ if(isolated&&['vert','cereb','base'].includes(group))gotoView('Overview');
+ const {id,checked,name,value}=el, range=el.type==='range', s=range?id.at(-1):value;
+ quitCompare();
+ let key='';
+ if(group==='aca'){
+  if(range||name==='aSmall'||name==='aAbsent'){
+   state.a=range?+value:checked?sign(s)*(name==='aAbsent'?100:68):0;
+   if(state.a){
+    const weak=shortSide(state.a);
+    if(Math.abs(state.a)>=48){
+     state['aFen'+weak]=false;
+     if(state['m'+weak]==='accessory')state['m'+weak]='';
+    }
+    key='A1'+opp(weak);
+   }
+  }else if(name==='aFen'){
+   if(checked&&state.a*sign(s)>=48)state.a=0;
+   state['aFen'+s]=checked;
+   key='limb'+s;
+  }else if(Object.hasOwn(bridges,name)){
+   state.acom=checked?name:'';
+   if(checked){
+    if(state.aca==='azygos'||reducedBridge(state))state.aca='paired';
+    if(reducedBridge(state))state.a=0;
+    key='bridge';
+   }
+  }else{
+   state.aca=checked?(name==='azygos'?'azygos':s):'paired';
+   if(isolated&&checked)gotoView('Overview');
+   if(state.aca==='azygos'||isBio()&&reducedBridge(state))state.acom='';
+   if(isBio())state.a=0;
+   key=state.aca==='azygos'?'Azy':isBio()?'A2'+s:'';
+  }
+ }else if(group==='pca'){
+  if(pcaTypes.includes(name)){
+   state['p'+s]=checked?name:'adult';
+   if(checked&&name==='full'){
+    if(state.perch===s)state.perch='';
+    state['sca'+s]=false;
+   }
+   key=(name==='small'||name==='absent'?'P1':'PComm')+s;
+  }else{
+   if(checked&&state['p'+s]==='full')state['p'+s]='adult';
+   if(name==='perch'){state.perch=checked?s:'';key='AOP'+s}
+   if(name==='sca'){state['sca'+s]=checked;key='SCA'+s}
+  }
+ }else if(group==='vert'){
+  if(name==='end'){
+   // Use the same caliber when switching the terminating side.
+   if(checked&&!state.end)state.terminal=Math.round(100-Math.max(0,state.v*sign(s))*.7);
+   if(!checked){
+    // Keep the prior slider position if its rounded caliber still matches.
+    if(state.terminal===100)state.v=0;
+    else if(Math.round(100-state.v*sign(s)*.7)!==state.terminal)state.v=sign(s)*Math.round((100-state.terminal)/.7);
+    state.terminal=base().terminal;
+   }
+   state.end=checked?s:'';
+  }else if(state.end)state.terminal=range?+value:checked?50:100;
+  else state.v=range?+value:checked?sign(s)*72:0;
+ }else if(group==='cereb'){
+  state.biP='';
+  state['terr'+s]='';
+  state['c'+s]=0;
+  if(name==='biP'){
+   if(checked){
+    state.biP=s;state.cR=state.cL=0;state.terrR=state.terrL='';
+   }
+   key='PICA'+s;
+  }else if(name==='shared'||name==='superior'){
+   state['terr'+s]=checked?name:'';
+   key=(name==='shared'?'AICA':'SCA')+s;
+  }else{
+   const c=range?+value:checked?(name==='aica'?95:-95):0;
+   state['c'+s]=c;
+   key=(c>0?'AICA':'PICA')+s;
+  }
+ }else if(name==='fen'){
+  state.fen=checked;key='Fen';
+ }else if(name==='accessory'||name==='duplicate'){
+  if(checked&&name==='accessory'&&state.a*sign(s)>=48)state.a=0;
+  state['m'+s]=checked?name:'';
+  key=(name==='accessory'?'Acc':'Dup')+s;
+ }else if(name==='ach'){
+  state['ach'+s]=checked;key='AChA'+s;
+ }else{
+  for(const id of ['ica','pta','pha'])state[id]=checked&&name===id?s:'';
+  if(state.ica){
+   state.a=0;state.aca='paired';state['p'+s]='adult';key='AComm';
+   if(reducedBridge(state))state.acom='';
+  }
+  if(state.pha){state.v=0;state.end='';state.terminal=base().terminal;key='PHA'+s}
+  if(state.pta)key='PTA'+s;
+ }
+ if(circulation==='anterior'&&(group==='vert'||group==='cereb'||name==='fen'))displayCirculation('posterior');
+ if(circulation==='posterior'&&group==='aca')displayCirculation('anterior');
+ if(group==='base'&&name!=='fen'&&checked&&circulation!=='all')displayCirculation('all');
+ if(group==='pca'&&circulation!=='all')displayCirculation('all');
+ apply(group,key,!range);
+ if(range)invalidate(true);
+}
+// Normal is zero. Snap inside 3% of the track on each side, while
+// keyboard and assistive controls can still make one-step adjustments.
+let rangeDrag=null;
+$('sections').addEventListener('pointerdown',e=>{
+ if(e.target.type==='range')rangeDrag={el:e.target,id:e.pointerId};
+});
+function endRange(e){if(rangeDrag?.id===e.pointerId)rangeDrag=null}
+window.addEventListener('pointerup',endRange,true);
+window.addEventListener('pointercancel',endRange,true);
+window.addEventListener('blur',()=>rangeDrag=null);
+$('sections').addEventListener('input',e=>{
+ const el=e.target;
+ if(el.type!=='range')return;
+ if(rangeDrag?.el===el&&el.min==='-100'&&Math.abs(el.valueAsNumber)<=6)el.value=0;
+ controls(el);
+});
+$('sections').addEventListener('change',e=>{if(e.target.type!=='range')controls(e.target)});
+document.querySelectorAll('.section-btn,#vesselNav button').forEach(el=>el.onclick=()=>{
+ const id=el.dataset.id;
+ if(open===id&&!tabs.matches){section('');return}
+ if(last!==id)selectedVessel='';
+ last=id;defaultView(id);section(id);revealChoice(id);
+ if(!compareState)showNote(id);
+});
+$('example').onclick=()=>{
+ const dlg=$('exampleDialog');dlg.showModal();
+ const current=JSON.stringify(state);
+ $('exampleList').querySelectorAll('button').forEach((btn,i)=>{
+  if(JSON.stringify({...base(),...examples[i][2]})===current)btn.setAttribute('aria-current','true');
+  else btn.removeAttribute('aria-current');
+ });
+ dlg.scrollTop=0;
+};
+$('closeExamples').onclick=()=>$('exampleDialog').close();
+$('exampleList').onclick=e=>{
+ const btn=e.target.closest('button[data-example]');
+ if(!btn)return;
+ $('exampleDialog').close();
+ preset(examples[+btn.dataset.example]);
+};
+$('clear').onclick=()=>{quitCompare();state=base();selectedVessel='';apply(open||last)};
+$('highlight').onchange=e=>{hi=e.target.checked;$('tip').hidden=true;invalidate()};
+$('compare').onclick=()=>{
+ if(compareState){quitCompare();apply(last);return}
+ compareState=state;state=base();
+ $('compare').setAttribute('aria-pressed','true');$('compare').querySelector('span').textContent='Return';
+ showReference();
+ changeModel();
+};
+$('guide').onclick=()=>$('guideDialog').showModal();
+$('close').onclick=()=>$('guideDialog').close();
+$('guideDialog').onclick=e=>{if(e.target.id==='guideDialog'&&e.target.getBoundingClientRect().x>e.clientX)$('guideDialog').close()};
+$('view').onchange=e=>{gotoView(e.target.value);if(isolated&&!['pca','aca'].includes(open))section(circulation==='posterior'?'pca':'aca')};
+$('plus').onclick=()=>resizeZoom(1.24);$('minus').onclick=()=>resizeZoom(1/1.24);
+$('fit').onclick=()=>{zoom=1;pan=[0,0];camera=null;invalidate()};
+function setLabels(mode){
+ labels=mode===false?'none':mode===true?'all':mode||'key';
+ $('labels').value=labels;
+ $('labelControl').dataset.mode=labels;
+ $('labelControl').title='Labels · '+$('labels').selectedOptions[0].textContent;
+ $('tip').hidden=true;
+ invalidate();
+}
+$('labels').onchange=e=>setLabels(e.target.value);
+$('branches').onclick=()=>{if(isolated)gotoView('Overview');$('branches').setAttribute('aria-pressed',detail=!detail);invalidate()};
+function full(){
+ const active=$('app').classList.toggle('full');
+ placeCaliberKey();
+ $('expand').innerHTML=icon(active?'contract':'expand');$('expand').setAttribute('aria-pressed',active);$('expand').title=active?'Exit expanded view':'Expand model';$('expand').setAttribute('aria-label',$('expand').title);invalidate();
+}
+$('expand').onclick=full;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('app').classList.contains('full'))full()});
+$('reset').onclick=()=>{
+ if(!detail)$('branches').click();setLabels('key');
+ $('highlight').checked=hi=true;
+ preset(['','aca',{}]);$('sections').scrollTop=$('panel').scrollTop=0;
+};
+$('export').onclick=()=>{
+ paint(false,performance.now());
+ const a=document.createElement('a');a.download='MattVoxel_Circle_of_Willis.png';a.href=canvas.toDataURL('image/png');a.click()
+};
+const pointers=new Map();let drag=null,wasDrag=false;
+function loc(e){const r=canvas.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]}
+function pair(){const [[x,y],[u,v]]=Array.from(pointers.values());return [(x+u)/2,(y+v)/2,Math.max(3,Math.hypot(x-u,y-v))]}
+function tumble(dx,dy){custom();Q=mul(mul(qaxis(0,1,0,dx),qaxis(1,0,0,dy)),Q);const n=Math.hypot(...Q);Q=Q.map(x=>x/n);invalidate(true)}
+canvas.addEventListener('pointerdown',e=>{
+ if(pointers.size>=2)return;
+ camera=null;canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,loc(e));$('tip').hidden=true;
+ if(pointers.size===2){
+  // Measure both gestures from one starting pose. Two-finger translation
+  // does not accumulate little changes in scale as the two events arrive.
+  const [x,y,span]=pair();
+  drag.moved=true;drag.pinch={x,y,span,zoom,pan:[...pan]};
+ }else drag={origin:loc(e),moved:false,pan:e.shiftKey||e.button===2||e.button===1};
+});
+canvas.addEventListener('pointermove',e=>{
+ const [x,y]=loc(e);
+ if(!pointers.has(e.pointerId)){
+  if(e.pointerType==='touch'||pointers.size||!ID)return;
+  const a=pick(x,y),tip=$('tip');tip.hidden=!a;
+  if(a){tip.textContent=vesselName(a);tip.style.left=sat(x+13,4,world.clientWidth-tip.offsetWidth-4)+'px';tip.style.top=Math.max(0,y-37)+'px'}
+  return;
+ }
+ const [u,v]=pointers.get(e.pointerId);
+ if(!drag.moved&&Math.hypot(x-drag.origin[0],y-drag.origin[1])<3)return;
+ pointers.set(e.pointerId,[x,y]);
+ drag.moved=true;camera=null;
+ if(drag.pinch){
+  if(pointers.size!==2)return;
+  const start=drag.pinch,[i,j,span]=pair();
+  const change=span-start.span;
+  const threshold=Math.min(6,start.span*.04);
+  const delta=Math.sign(change)*Math.max(0,Math.abs(change)-threshold);
+  zoom=sat(start.zoom*(1+delta/start.span),.45,6);
+  const ratio=zoom/start.zoom,cx=start.x-world.clientWidth/2,cy=start.y-world.clientHeight/2;
+  pan=[i-start.x+cx-(cx-start.pan[0])*ratio,j-start.y+cy-(cy-start.pan[1])*ratio];
+  invalidate(true);
+ }else if(drag.pan||e.shiftKey){
+  pan[0]+=x-u;pan[1]+=y-v;invalidate(true);
+ }else{
+  // Smaller angular steps when the model is magnified.
+  const rate=Math.PI/(sat(Math.min(world.clientWidth,world.clientHeight),360,620)*Math.sqrt(Math.max(1,zoom)));
+  tumble((x-u)*rate,(y-v)*rate);
+ }
+});
+function endPointer(e){
+ if(!pointers.has(e.pointerId))return;pointers.delete(e.pointerId);
+ if(!drag.moved&&!drag.pan&&e.type==='pointerup'){
+  const a=pick(...loc(e));
+  if(!compareState){
+   selectedVessel=a&&a.key!==selectedVessel?a.key:'';
+   invalidate();
+  }
+  if(a){
+   section(a.section);if(!compareState){last=a.section;showNote(last,a.key)}
+   $('tip').textContent=vesselName(a);$('tip').hidden=false;
+   const [x,y]=loc(e);$('tip').style.left=sat(x+9,4,world.clientWidth-$('tip').offsetWidth-4)+'px';$('tip').style.top=Math.max(0,y-40)+'px';
+   clearTimeout(endPointer.timer);endPointer.timer=setTimeout(()=>$('tip').hidden=true,1800)
+  }
+ }
+ if(!pointers.size){wasDrag=drag.moved;drag=null}
+}
+for(let type of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(type,endPointer);
+canvas.onpointerleave=()=>$('tip').hidden=true;
+canvas.oncontextmenu=e=>e.preventDefault();
+canvas.ondblclick=()=>{if(!wasDrag)$('fit').click()};
+canvas.addEventListener('wheel',e=>{
+ e.preventDefault();
+ if(pointers.size||!e.deltaY)return;
+ const unit=e.deltaMode===1?16:e.deltaMode===2?world.clientHeight:1;
+ const step=sat(e.deltaY*unit*(e.ctrlKey?.006:.0013),-.14,.14);
+ const [x,y]=loc(e);
+ resizeZoom(Math.exp(-step),x-world.clientWidth/2,y-world.clientHeight/2);
+},{passive:false});
+canvas.onkeydown=e=>{
+ const map={ArrowLeft:[-.13,0],ArrowRight:[.13,0],ArrowUp:[0,-.13],ArrowDown:[0,.13]};
+ if(map[e.key])tumble(...map[e.key]);else if(['+','='].includes(e.key))resizeZoom(1.17);else if(e.key==='-')resizeZoom(.85);else if(e.key==='Home')gotoView('Overview',true,true);else return;e.preventDefault()
+};
+new ResizeObserver(()=>invalidate()).observe(world);
+$('offline').onclick=()=>{
+ const data={state:compareState||state,open:open||last,view,Q,zoom,isolated,labels,detail,hi,circulation,selectedVessel};
+ const src=sourcePage.replace(/const savedModel = [^;]*;/,'const savedModel = '+JSON.stringify(data)+';');
+ const url=URL.createObjectURL(new Blob([src],{type:'text/html;charset=utf-8'}));
+ const a=document.createElement('a');a.download='MattVoxel_Circle_of_Willis.html';a.href=url;a.click();setTimeout(()=>URL.revokeObjectURL(url),10000);
+};
+if(savedModel){
+ displayCirculation(savedModel.circulation||'all');
+ state=Object.assign(base(),savedModel.state);open=savedModel.open;last=open;
+ Q=savedModel.Q;zoom=savedModel.zoom;isolated=savedModel.isolated;labels=savedModel.labels;detail=savedModel.detail;hi=savedModel.hi;
+ selectedVessel=savedModel.selectedVessel||'';
+ setViewName(savedModel.view);$('branches').setAttribute('aria-pressed',detail);$('highlight').checked=hi;
+}else defaultView(open,false);
+setLabels(labels);
+section(open,false);sync();showNote(open);syncPhoneLayout();changeModel(false);
+
+</script></body></html>
