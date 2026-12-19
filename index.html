@@ -505,6 +505,44 @@ h3{font-size:1rem;font-weight:590;margin:20px 0 4px;color:#efebff}
  @media(max-width:900px){#vesselNav button{font-size:.73rem}}
 }
 @media (min-width:706px) and (min-height:976px){#vesselNav{display:none}}
+/* Keep all six groups accessible at a fixed height. */
+#vesselNav{display:grid;grid-template-columns:1fr 1fr .68fr 1.06fr 1.12fr .92fr}
+#vesselNav button{padding:0 1px;letter-spacing:-.025em;font-size:clamp(.72rem,3.42cqi,.82rem);white-space:nowrap}
+#vesselNav button span{line-height:1.18}
+#panel{container-type:inline-size}
+@media(min-width:706px) and (min-height:976px){
+ .section-btn,.block:not(.open){display:none}
+ #vesselNav{flex:none;min-height:66px;border-top:1px solid var(--line)}
+ .block{border:0}
+ #panel .body{padding-top:10px}
+}
+#cerebNav{display:grid;position:sticky;top:0;z-index:3;background:#15151c;grid-template-columns:1.14fr 1.14fr .74fr 1.05fr;gap:2px;padding:7px 9px;border-bottom:1px solid #2d2b39}
+#cerebNav button{min-width:0;font-weight:550;font-size:clamp(.735rem,3.55cqi,.85rem);letter-spacing:-.02em;color:#c1bdd0;padding:0 1px;height:36px;border:1px solid transparent;border-radius:7px;position:relative;white-space:nowrap}
+#cerebNav button:hover{background:#22212c}
+#cerebNav button[aria-pressed=true]{color:#e9dfff;background:#312449;border-color:#574077}
+#cerebNav button.changed[aria-pressed=false]::after{content:"";width:4px;height:4px;border-radius:100%;background:var(--gold);position:absolute;bottom:0}
+#cerebNav:not([hidden])~.block .variants thead th{top:51px}
+#panel #sections .body p.small{font-size:.85rem;color:#bfbccd;line-height:1.43;margin:12px 0 2px;padding:0}
+#panel .orbitTitle{font-size:1rem;font-weight:560;padding-top:7px;color:#eee9ff}
+#bodydivision .caliber,#bodyorbit .caliber,#bodypair .caliber{padding-bottom:10px}
+#sections #bodyorbit .caliber:has(:disabled){display:block;opacity:.58}
+#panel #sections .body .caliber .ends{color:#c2bece}
+#app.orbital .territories,#app.orbital .mobile-territory{display:none}
+#orbitFocus{display:flex;align-items:center;border-radius:9px;background:#111117;border:1px solid #383343;padding:2px;gap:2px}
+#orbitFocus button{border-radius:7px;border:none;font-weight:580;min-width:0;width:46px;height:32px;flex:1;padding:0}
+#orbitFocus button[aria-pressed=true]{background:#3b2a56;color:#ebdfff}
+@media(max-width:705px),(max-height:550px) and (orientation:landscape){
+ #cerebNav{padding:3px 6px}
+ #cerebNav button{height:40px}
+ #cerebNav:not([hidden])~.block .variants thead th{top:47px}
+ #orbitFocus button{width:auto;height:38px}
+ #bodydivision .caliber,#bodyorbit .caliber,#bodypair .caliber{padding-bottom:5px}
+ #panel #bodyorbit .orbitTitle{font-size:.92rem}
+}
+@container (max-width:320px){
+ #vesselNav button{font-size:.69rem}
+ #cerebNav button{font-size:.68rem}
+}
 </style>
 </head>
 <body>
@@ -521,13 +559,14 @@ h3{font-size:1rem;font-weight:590;margin:20px 0 4px;color:#efebff}
 <main class="viewer" aria-label="Interactive vascular model">
 <div class="toolbar">
 <div class="pick" data-icon="cube"><select id="view" aria-label="Anatomical view"></select><span class="phone-only" id="viewCaption" aria-hidden="true"></span></div>
+<div id="orbitFocus" role="group" aria-label="Orbit shown" hidden><button type="button" data-eye="R" aria-label="Right orbit" title="Right orbit">R</button><button type="button" data-eye="L" aria-label="Left orbit" title="Left orbit">L</button></div>
 <div class="territories" role="group" aria-label="Show circulation">
  <button data-territory="all" aria-label="Both circulations" title="Show both circulations" aria-pressed="true">All</button>
  <button data-territory="anterior" aria-label="Anterior circulation" title="Isolate anterior circulation" aria-pressed="false">Anterior</button>
  <button data-territory="posterior" aria-label="Posterior circulation" title="Isolate posterior circulation" aria-pressed="false">Posterior</button>
 </div>
 <div class="pick mobile-territory"><select id="circulation" aria-label="Show circulation">
- <option value="all">Both</option><option value="anterior">Anterior</option><option value="posterior">Posterior</option>
+ <option value="orbit" hidden>Orbit</option><option value="all">Both</option><option value="anterior">Anterior</option><option value="posterior">Posterior</option>
 </select><span class="phone-only" id="territoryCaption" aria-hidden="true"></span></div>
 <div class="flex">
 <button id="compare" data-icon="compare" aria-pressed="false" aria-label="Compare with reference" title="Toggle reference anatomy"><span>Compare</span></button>
@@ -560,13 +599,13 @@ h3{font-size:1rem;font-weight:590;margin:20px 0 4px;color:#efebff}
 <button class="presets" id="example" data-icon="layers" aria-haspopup="dialog" aria-controls="exampleDialog"><span class="desktop-only">Load an example</span><span class="phone-only">Examples</span></button>
 </div>
 <div id="vesselNav" role="group" aria-label="Vessel groups"></div>
-<div id="sections"></div>
+<div id="sections"><div id="cerebNav" role="group" aria-label="Cerebellar territories" hidden></div></div>
 <div class="foot"><label class="toggle" data-icon="spark"><span class="toggleText">Highlight<span class="desktop-only"> vessels</span></span><input aria-label="Highlight vessels" id="highlight" type="checkbox" checked></label></div>
 </aside>
 </div>
 <dialog id="exampleDialog" aria-labelledby="examplesTitle">
 <div class="guideTitle"><h2 id="examplesTitle">Load an example</h2><button id="closeExamples" data-icon="close" aria-label="Close examples"></button></div>
-<p>Choose an example to replace the current variants.</p>
+<p>Choose one of 43 examples to replace the current variants.</p>
 <div id="exampleList"></div>
 </dialog>
 <dialog id="guideDialog">
@@ -578,11 +617,16 @@ h3{font-size:1rem;font-weight:590;margin:20px 0 4px;color:#efebff}
 <p>Make the right A1 small. Follow the larger left A1 across the AComm toward the right A2 and compare the ICAs. Then load bilateral fetal PCAs. Trace both P2 segments to the carotids and compare the basilar caliber.</p>
 <h3>Read the patterns</h3>
 <p>ACOM includes midline variants below the A1 slider. PCOM includes the SCA origin and artery of Percheron. Their checkboxes indicate the side of the P1 origin. Choosing a complete fetal PCA removes branches that depend on that P1. ICA/BA also contains MCA and anterior choroidal (AChA) variants.</p>
+<h3>Cereb · branch balance and origins</h3>
+<p>Use PICA/PICA for side-to-side balance. The slider ends show a single PICA supplying both hemispheres. Changing this slider replaces the AICA/PICA territory settings and vice versa. Under SCA, vary the vermian and lateral hemispheric branches on either side. Separate basilar origins replace an SCA origin from P1 on that side.</p>
+<p>Under PICA/LSA, compare a lateral spinal artery (LSA) arising from the vertebral artery or PICA with a C1 origin and a double-origin PICA. In this model, selecting a low origin restores the vertebral connection to the basilar and a distal PICA on that side.</p>
+<h3>Orbit · MMA and ophthalmic supply</h3>
+<p>Choose R or L to isolate one orbit. Start in the middle with a small connection. Move toward the ophthalmic artery (OphA) to give it the frontal and then both dural branches. Move toward the middle meningeal artery (MMA) to enlarge its orbital connection and eventually replace the ICA origin. The meningolacrimal pattern is a separate route. The slider illustrates distinct anatomical arrangements. Its positions do not represent flow measurements or changes over time.</p>
 <h3>Compare cerebellar territories</h3>
 <p>Use the sliders to see branches extend into neighboring territories. The AICA-PICA example keeps a small medullary PICA. Bihemispheric PICA redistributes branches across both sides. The color compares each vessel with its own textbook caliber, even when it supplies a larger territory.</p>
 <div class="phone-only"><h3>On your phone</h3><p>Tap a vessel group to show its controls. A gold dot marks a group you’ve changed. Tap the active group again to restore its view. Drag with one finger to rotate, pinch to zoom and slide two fingers to pan. Tap the explanation title to fold it away.</p></div>
 <h3>Default views</h3>
-<p>Open a section or load an example to set the view. ACOM shows the ACA and AComm from the front (AP) with only the anterior circulation visible. PCOM shows both circulations from above (Superior). In this view the distal ACAs are hidden to expose the PComms. Rotate away from the top or isolate the anterior circulation to see the full ACAs. VA and AICA/PICA use Basilar PA, a posterior view tilted to the basilar artery with only the posterior circulation visible. ICA/BA opens the overview of both circulations.</p>
+<p>Open a section or load an example to set the view. ACOM shows the ACA and AComm from the front (AP) with only the anterior circulation visible. PCOM shows both circulations from above (Superior). In this view the distal ACAs are hidden to expose the PComms. Rotate away from the top or isolate the anterior circulation to see the full ACAs. VA and AICA/PICA use Basilar PA, a posterior view tilted to the basilar artery. PICA/PICA and PICA/LSA focus on the lower branches. SCA detail tilts the posterior projection to separate the two divisions. Orbit isolates one side in an oblique view. ICA/BA opens the overview of both circulations.</p>
 <p>Rotation and standard projections keep your zoom and pan. Use Fit and center to reset them. Circle detail frames the central vessels. Reopen a section to return to its default view.</p>
 <h3>Isolate a circulation</h3>
 <p>Anterior shows the carotid system and PComms. Posterior shows the vertebrobasilar system. A complete fetal PCA follows the ICA. The persistent hypoglossal artery appears in both views. A partial fetal PCA and a persistent trigeminal artery appear in both views. Select All (Both on smaller screens) to restore the combined anatomy.</p>
@@ -591,13 +635,19 @@ h3{font-size:1rem;font-weight:590;margin:20px 0 4px;color:#efebff}
 <h3>Build and compare</h3>
 <p>Loading an example replaces the current anatomy. Use Clear variants to keep your current view or Reset all to restore the starting view and anatomy. Gold means larger than the textbook caliber. Blue means smaller. Violet highlights a vessel of interest when there is no caliber change or no matching textbook segment. Tap a vessel to emphasize it as you rotate or zoom. Tap it again or tap the background to restore the other highlights. Turn off Highlight vessels to see the anatomy without color. Compare toggles the reference anatomy at the same viewing angle.</p>
 <h3>Inspect the model</h3>
-<p>Drag to rotate. Scroll or pinch to zoom. Pan with two fingers, a right drag, or Shift and drag. Tap a vessel to open its controls. Choose Circle detail for a cutaway of the central vessels. Select Overview and both circulations to restore the full model. The Labels menu defaults to Key vessels. It shows up to three names for the current variant and leaves the reference model clear. Choose Off to hide labels or All vessels for more detail. Labels appear where space allows. Hover over or tap a vessel to see its name. R and L refer to the patient.</p>
+<p>Drag to rotate. Scroll or pinch to zoom. Pan with two fingers, a right drag, or Shift and drag. Tap a vessel to open its controls. Choose Circle detail for a cutaway of the central vessels. Select Overview and both circulations to restore the full model. The Labels menu defaults to Key vessels. It shows up to three names for the current view or variant. Compare hides these labels. Choose Off to hide labels or All vessels for more detail. Labels appear where space allows. Hover over or tap a vessel to see its name. R and L refer to the patient.</p>
 <h3>Keep an interactive copy</h3>
 <p>Download the current configuration as a standalone HTML file. Open it in a browser to keep adjusting the vessels offline.</p>
 <button id="offline" style="margin-top:10px;border:1px solid #564279;color:#d4c5ff;padding:6px 12px;background:#2d2343">Save interactive copy</button>
 <h3>What the model represents</h3>
 <p>This original illustration shows selected developmental patterns. Linked calibers are qualitative examples. The model does not measure blood flow or predict collateral adequacy. A small vessel can be invisible on angiography. Fine branches are enlarged for visibility. The model omits small branches and limits combinations where its example supply routes would conflict.</p>
 <details><summary>Anatomy references</summary>
+<a href="https://neuroangio.org/anatomy-and-variants/superior-cerebellar-artery/" target="_blank" rel="noopener">Neuroangio · Vermian and hemispheric SCA divisions</a>
+<a href="https://neuroangio.org/spinal-vascular-anatomy/lateral-spinal-artery/" target="_blank" rel="noopener">Neuroangio · Lateral spinal artery and PICA</a>
+<a href="https://pubmed.ncbi.nlm.nih.gov/18795990/" target="_blank" rel="noopener">Double-origin PICA and the lateral spinal axis</a>
+<a href="https://neuroangio.org/anatomy-and-variants/middle-meningeal-artery/" target="_blank" rel="noopener">Neuroangio · Orbital and meningeal connections</a>
+<a href="https://neuroangio.org/anatomy-and-variants/ventral-ophthalmic-artery/" target="_blank" rel="noopener">Neuroangio · Ophthalmic variants</a>
+
 <a href="https://neuroangio.org/anatomy-and-variants/anterior-cerebral-artery/" target="_blank" rel="noopener">Neuroangio · A1 and AComm configurations</a>
 <a href="https://neuroangio.org/anatomy-and-variants/posterior-cerebral-artery/" target="_blank" rel="noopener">Neuroangio · PCA and thalamic perforators</a>
 <a href="https://neuroangio.org/anatomy-and-variants/basilar-artery/" target="_blank" rel="noopener">Neuroangio · Basilar fusion and SCA origins</a>
@@ -630,23 +680,26 @@ const sides=['R','L'], long={R:'Right',L:'Left'}, opp=s=>s==='R'?'L':'R', sat=(x
 const base=()=>({
  a:0,aca:'paired',acom:'',aFenR:false,aFenL:false,
  pR:'adult',pL:'adult',perch:'',scaR:false,scaL:false,
- v:0,end:'',terminal:48,cR:0,cL:0,terrR:'',terrL:'',biP:'',
+ v:0,end:'',terminal:48,pair:0,divR:0,divL:0,splitR:false,splitL:false,lsaR:'',lsaL:'',orbR:0,orbL:0,cR:0,cL:0,terrR:'',terrL:'',biP:'',
  ica:'',pta:'',pha:'',fen:false,mR:'',mL:'',achR:false,achL:false
 });
 const reducedBridge=st=>['thin','none'].includes(st.acom);
 const pcaTypes=['small','absent','trans','partial','full'];
+// One signed control covers both PICA territories, including bihemispheric supply.
+const pairValue=st=>st.biP?(st.biP==='R'?100:-100):st.pair;
 const cerebMode=(st,s)=>st.biP?(st.biP===s?'both':'remnant'):st['terr'+s];
-const cerebBalance=(st,s)=>({both:-.65,remnant:0,shared:1,superior:0})[cerebMode(st,s)]??st['c'+s]/100;
+const cerebBalance=(st,s)=>({both:0,remnant:0,shared:1,superior:0})[cerebMode(st,s)]??st['c'+s]/100;
 function cerebellarDimensions(st,s){
   const x=s==='R'?-1:1,other=opp(s);
   const mode=cerebMode(st,s),c=cerebBalance(st,s),superior=mode==='superior';
   const ai=superior?.87:1.43+(c>0?1.03:.96)*c;
-  const pi=superior?1.12:1.74-(c>0?1.2:.85)*c;
+  const weight=-x*pairValue(st)/100;
+  const pi=weight ? 1.74+weight*(weight>0?.88:1.11) : superior?1.12:1.74-(c>0?1.2:.85)*c;
   const stop=st.end===s,solo=st.end===other;
   const v=st.pha?(st.pha===s?1.54:2.02):stop?3.4*st.terminal/100:solo?4.29:3.4*(1-.7*Math.max(x*st.v/100,0)+.277*Math.max(-x*st.v/100,0));
   const shortP=mode==='remnant'||mode==='shared';
   const pd=Math.min(shortP?.63:pi,v*(stop?.98:1));
-  return {mode,c,superior,ai,stop,v,shortP,pd};
+  return {mode,c,superior,ai,stop,v,shortP,pd,weight};
 }
 function anatomy(st){
  const art=[], width={}, pos={}, coord={}; let n=0;
@@ -717,6 +770,51 @@ function anatomy(st){
   if(st.pha===s){
    add('PHA','base','persistent hypoglossal artery',[...G([[24.9,-39.8,5],[22.4,-38.5,3.3],[17.2,-36.7,1.15],[13.2,-33.8,-1.45],[11.2,-30.35,-3.05],[8.36,-28.7,-4.23],[4,-27,-4.83]]),j],3.81,3.43);
   }
+   // Focused ipsilateral ECA, maxillary, meningeal and orbital anatomy.
+  // The ophthalmic takeoff is a shared point on the carotid siphon.
+  const orbit=st['orb'+s],lacrimal=orbit==='lac',balance=lacrimal?0:orbit/100;
+  const meningo=balance===1,fromOph=balance===-1,frontal=balance<=-.6;
+  const orb=(k,n,path,d,e,detail=false)=>add(k,'orbit',n,path,d,e,detail);
+  const om=([l,h,z])=>[x*l,h,z];
+  const omap=pts=>pts.map(om);
+  const oa=t(10.42,-1.94,19.42),canal=om([15.2,.62,29.83]),apexO=om([20.8,.82,37.92]);
+  const retinal=om([22.94,.54,41.72]),lac=om([27.71,3.4,43.78]);
+  const max=om([40,-27,3.86]),md=om([34.85,-12.18,6.34]),ridge=om([38.64,-3.74,22.83]);
+  const mdFront=om([43.78,2.86,27.79]),mdBack=om([43.52,1.57,-1.91]);
+  const od=2.03-1.58*Math.max(0,balance)+.76*Math.max(0,-balance)-(lacrimal?.27:0);
+  const mm=2.17+(balance>0?.68:1.07)*balance+(lacrimal?.34:0);
+  orb('ECA','external carotid artery',omap([[34,-48,-1.18],[35.8,-42.5,-2.63],[38.85,-36.19,-2.32],[41.2,-31.53,-.46],[40,-27,3.86]]),3.58,3.16);
+  orb('IMAX','maxillary artery',[max,...omap([[38.78,-25.32,10.5],[39.47,-27.57,16.89],[37.82,-29.81,21.12],[36.11,-28.32,25.4],[32.75,-26.86,30.66]])],2.27,1.08);
+  orb('ECA:sta','superficial temporal artery',[max,...omap([[44.07,-24.6,2.26],[46.11,-21.64,-2.78],[48.2,-16.24,-5.21],[48.7,-11,-6.3]])],1.42,.46,true);
+  if(!fromOph){
+   orb('MMA','middle meningeal artery',[max,...omap([[37.6,-24.57,3.22],[34.62,-20.48,3.63],[33.71,-16.25,5.3]]),md],mm,mm*.91);
+   if(!frontal)orb('MMA:sphenoid','sphenoidal branch of MMA',[md,...omap([[36.7,-11.22,12.39],[40.45,-9.37,15.75],[41.1,-7.42,19.83]]),ridge],mm*.8,mm*.74);
+  }
+  orb('DurA','frontal division of MMA',[ridge,mdFront,...omap([[47.54,8.91,29.48],[48.4,14.51,29.15],[51.11,22.29,26.68],[50.17,29.8,21.8],[47.15,36.85,18.3]])],1.48,.41);
+  orb('DurA:twig','frontal dural branch',omap([[48.4,14.51,29.15],[47.9,18.3,33.37],[45.3,23.45,36.29],[42.1,26.33,37.15]]),.83,.28,true);
+  orb('DurP','parietal division of MMA',[fromOph?ridge:md,...(fromOph?omap([[43.15,-2.86,15.84],[45.43,-2.45,8.08]]):omap([[39.81,-9.8,1.31],[42.6,-4.37,-.25]])),mdBack,...omap([[46.2,8.22,-5.1],[48.05,16.48,-6.33],[46.8,20.53,-10],[45.53,25.37,-17.81]])],1.46,.42);
+  orb('DurP:twig','parietal dural branch',[mdBack,...omap([[43.84,5.6,-8.09],[42.58,7.25,-15],[42.21,11.51,-19.8]])],.8,.28,true);
+  if(!meningo)orb('OphA','ophthalmic artery from ICA',[oa,om([12.51,-.64,24.8]),canal,om([18.22,.38,34.12]),apexO],od,od*.9);
+  // The lacrimal-only connection is lateral. The larger orbital channel
+  // enters near the orbital apex, proximal to the modeled retinal branch.
+  const bridge=[ridge,...omap([[33.61,-2.24,26.14],[29.32,-2.5,29.49],[24.88,-2.33,33.91]]),apexO];
+  if(lacrimal)orb('MLac','meningolacrimal artery',[ridge,...omap([[36.4,-.7,29.34],[34.52,1.62,35.68],[31.24,2.65,40.22]]),lac],1.26,.99);
+  else if(meningo)orb('MOph','meningo-ophthalmic artery',bridge,2.07,1.92);
+  else if(frontal)orb('RecM','recurrent meningeal artery',bridge.slice().reverse(),fromOph?2.11:1.52,fromOph?1.97:1.37);
+  else {
+   const odLink=.43+Math.abs(balance)*1.59;
+   orb('MOrb','orbital anastomosis',bridge,odLink,odLink*.92);
+  }
+  orb('Orbit','intraorbital ophthalmic artery',[apexO,retinal,...omap([[22.38,3.1,45.79],[19.65,5.46,48.75],[16.48,6.13,50.38],[15.1,5.32,55.64],[14.19,4.08,59.25]])],lacrimal?1.49:1.77,.71);
+  if(!lacrimal)orb('Lacr','lacrimal artery',[retinal,om([25.23,1.52,43.14]),lac],1.04,.96);
+  orb('Lacr:gland','lacrimal gland branch',[lac,...omap([[31.67,4.72,47.7],[34.12,5.85,52.14],[35.27,5.53,56.58]])],.95,.45);
+  orb('Lacr:twig','lacrimal branch',omap([[34.12,5.85,52.14],[34.46,3.22,54.25],[35.52,2.11,56.84]]),.49,.24,true);
+  orb('CRA','central retinal artery',[retinal,...omap([[23.2,-1.59,44.37],[23.42,-2.64,47.76],[23.82,-2.5,52.26],[24.33,-2.68,55.87]])],.81,.44);
+  orb('Orbit:cil','posterior ciliary branch',omap([[22.38,3.1,45.79],[24.46,.87,49.49],[27.64,-.33,53.92],[28.4,-.63,56.61]]),.64,.27,true);
+  orb('Orbit:supra','supraorbital branch',omap([[19.65,5.46,48.75],[22,8.94,53.76],[23.31,10.23,59.92],[24.62,13.56,62.08],[24.01,19.06,61.88]]),.94,.32,true);
+  orb('Orbit:eth','ethmoidal branch',omap([[16.48,6.13,50.38],[12.32,5.54,51.19],[8.42,2.5,52.34],[6.75,-1.48,53.4]]),.64,.24,true);
+  pos['OphA'+s]=canal;
+  pos['MMA'+s]=om([33.71,-16.25,5.3]);
   const deficit=Math.max(0,x*asym,small?.61:0,bio(other)?.55:0);
   const dom=Math.max(0,-x*asym,donor?.82:0,bio(s)?.62:0);
   let a=deficit===1?0:deficit?2.36*(1-deficit*.89):2.36+.96*dom;
@@ -785,12 +883,24 @@ function anatomy(st){
   tail(ach?'AChA:temporal':'P2:temporal',ach?'base':'pca',ach?'anterior choroidal temporal branch':'Posterior temporal branch',[...(ach?[]:[[15.84,2.93,-12.4]]),[21.5,2.37,-14.4],[24.87,.41,-18.85],[25.1,-.17,-23.54],[28.67,-1.17,-28.9],[31.97,-.94,-31.38],[32.47,2.31,-34.71],[34,3.5,-39.5]],1.48,.47);
   tail('P2:occ','pca','Occipital branch',[[16.34,8.53,-25.2],[18.15,10.72,-29.74],[18.42,14.8,-33.81],[20.63,17.55,-39],[23.6,18.5,-40.7],[24.86,19.7,-45.9]],1.38,.32);
   tail('P2:calcarine','pca','Calcarine branch',[[9.6,10.84,-31.73],[7.33,9.31,-36.77],[6.7,7,-43.91],[9.51,6.2,-47.31],[10.6,7.34,-49.87]],1.17,.46);
-  const {mode,c,superior,ai,stop,v,shortP,pd}=cerebellarDimensions(st,s);
+  const {mode,c,superior,ai,stop,v,shortP,pd,weight}=cerebellarDimensions(st,s);
+  // Superior (vermian) and inferior (lateral hemispheric) SCA divisions.
+  const split=st['split'+s], div=st['div'+s]/100;
   const sc=superior?2.42:1.53;
-  const scaPath=[fromP1?ost:su,...G([...(fromP1?[[8.19,1.11,-3.6],[9.53,-.73,-5.65]]:[[3.44,-1.31,-1.5],[7.67,-1.18,-3.6]]),[12.57,-1.84,-8.1],[15.3,-.96,-12.89],[16.89,.23,-19.65],[15.2,-.32,-26.23],[11.24,-1.64,-33.15],[11.7,-2.11,-39]])];
-  add('SCA',fromP1?'pca':'cereb',fromP1?'superior cerebellar artery from P1':'superior cerebellar artery',scaPath,sc,superior?.88:.61);
-  tail('SCA:branch','cereb','SCA branch',[[15.3,-.96,-12.89],[20.73,-2.14,-16.72],[25.56,-3.07,-23.6],[29.68,-3.4,-25.86],[33.79,-4.35,-30.76],[37.02,-4.17,-36.24]],superior?1.68:1.04,.29);
-  if(superior)add('SCA:lateral','cereb','expanded SCA territory',G([[25.56,-3.07,-23.6],[28.61,-7.23,-24.11],[32.2,-9.88,-25.37],[34.09,-12.69,-28.29],[33.45,-14.01,-33.24],[30.5,-16.25,-36.2]]),1.56,.47);
+  const scaPath=[fromP1?ost:su,...G([...(fromP1?[[8.19,1.11,-3.6],[9.53,-.73,-5.65]]:[[3.44,-1.31,-1.5],[7.67,-1.18,-3.6]]),[12.57,-1.84,-8.1],[15.3,-.96,-12.89]])];
+  const fork=scaPath.at(-1);
+  const vd=(superior?1.38:1.12)*(1-.54*div),hd=(superior?1.76:1.08)*(1+.56*div);
+  if(!split)add('SCA',fromP1?'pca':'division',fromP1?'superior cerebellar artery from P1':'superior cerebellar artery',scaPath,sc,sc*.91);
+  // Separate origins retain the upper takeoff at the SCA level and use a
+  // second ostium on the distal basilar. Both follow the moving trunk.
+  const lowerOst=trunk(-5.23,-1.95);
+  const vp=[...(split?scaPath:[fork]),...G([[16.43,.82,-18.9],[14.9,1.73,-24.1],[11.9,1.2,-28.7],[8.7,1.9,-32.8],[5.4,2.86,-37.3],[3.18,1.64,-42.75],[2.1,1.3,-46.3+3*div]])];
+  const hp=[...(split?[lowerOst,...shift(G([[4.7,-4.95,-3.11],[9.3,-4.7,-6.01],[15.4,-4.08,-11.87]]),lowerOst[0],[.56,.18,0])]:[fork]),...G([[20.1,-3.45,-16.72],[24.75,-4.4,-22.45],[28.45,-4.01,-26.81],[33.41+1.8*div,-5.34,-31.41],[36.9+3*div,-6.8,-36.12]])];
+  add('Verm','division','SCA vermian division',vp,vd,vd*.38);
+  add('Hemi','division','SCA lateral hemispheric division',hp,hd,hd*.34);
+  add('Verm:med','division','superior vermian branch',[vp.at(-4),...G([[6.67,4.45,-35.2],[4.48,5.2,-38.31],[2.22,4.6,-39.86],[1.14,4.1,-43.6+3.2*div]])],vd*.56,vd*.14,true);
+  add('Hemi:lat','division','superior hemispheric branch',[hp.at(-3),...G([[28.8,-6.56,-32],[30.25,-7.51,-36.8],[32.7+2*div,-9.22,-40.53]])],hd*.56,hd*.18,true);
+  if(superior)add('Hemi:expanded','division','expanded SCA territory',[hp.at(-4),...G([[28.61,-8.23,-24.11],[32.2,-9.88,-25.37],[34.09,-12.69,-28.29],[33.45,-14.01,-33.24],[30.5,-16.25,-36.2]])],hd*.78,hd*.27);
   const aTail=G([[18.01,-17.7,-20.6],[21.39,-18.58,-24.07],[26.6,-17.9,-29.89],[30.5,-18.74,-35.6]]);
   const aPath=[m,...shift(G([[4.62,-15.49,-3.92],[9.27,-16.65,-5.73],[13,-16,-7.5],[16.8,-13,-9.8],[19.78,-12.76,-12.25],[20.63,-13.9,-14.3],[18.03,-15.59,-16.66]]),m[0],[.73,.4,.16,.04]),...aTail];
   const limitedA=Math.max(0,-c,superior?.78:0),limitedP=Math.max(0,c,superior?.64:0);
@@ -802,9 +912,29 @@ function anatomy(st){
   add('VA','vert','vertebral artery',[...G([[15.6,-45.36,-15.5],[13.13,-42,-12.1],[10.78,-38.35,-8.96],[9.44,-35.42,-8.2]]),pk],v,v*.96);
   if(!stop)add('V4','vert','distal V4',[pk,t(6.47,-29.4,-7.1),t(3.57,-26.69,-5.32),j],v*.935,v*.904);
   const pPath=[pk,...G([[11.79,-31.11,-10.19],[13,-29.96,-13.57],[12.1,-29.12,-18.9],[9.34,-30.84,-21.5],[7.48,-35.81,-23.4],[6.32,-36.24,-25.5],[5.3,-33.61,-27.35],[5.6,-28.03,-27.81],[8.61,-24.2,-28.65],[13.05,-23.35,-31.8],[17.36,-25.39,-35.4],[22.28,-27,-36.87],[26.3,-26.88,-39.24]])];
-  pPath.splice(9,5,...contract(pPath.slice(9),pPath[9],limitedP*.75));
-  add('PICA','cereb',shortP?'medullary PICA remnant':mode==='both'?'bihemispheric PICA':'PICA',shortP?pPath.slice(0,5):pPath,pd,pd*.41);
-  if(!shortP)add('PICA:branch','cereb','PICA branch',contract(G([[8.61,-24.2,-28.65],[8.6,-22.3,-33.1],[6.28,-21.91,-37.28],[7.4,-19.59,-42.6],[11.2,-18,-46.2]]),pPath[9],limitedP*.6),pd*.49,pd*.14,true);
+  // The C1 limb joins the medullary PICA. A dual origin retains a V4 root.
+  const spinal=st['lsa'+s],lowOrigin=spinal==='c1',dual=spinal==='double',lowLimb=lowOrigin||dual;
+  const fromLoop=spinal==='loop', c1=t(13.13,-42,-12.1),spinalFork=t(6.4,-42.36,-18.86);
+  const med=pPath[3],weak=Math.max(0,-weight);
+  const lat=contract(pPath.slice(9),pPath[9],Math.max(limitedP*.75,weak*.87));
+  pPath.splice(9,5,...lat);
+  if(shortP)pPath.splice(5);
+  const pName=shortP?'medullary PICA remnant':mode==='both'?'bihemispheric PICA':'PICA';
+  if(lowLimb){
+   add('SpP','spine',dual?'caudal PICA origin via lateral spinal artery':'C1 PICA via lateral spinal artery',
+    [c1,t(10.84,-43.27,-16.02),spinalFork,t(6.84,-38.25,-18.98),t(7.1,-34.68,-19.3),t(9.22,-31.6,-19.9),med],pd*(dual?.62:1),pd*(dual?.52:.88));
+   if(dual)add('PICA:upper','spine','rostral PICA origin from V4',pPath.slice(0,4),pd*.72,pd*.61);
+   else add('Med','spine','lateral medullary branch of V4',[pk,t(10.16,-31.29,-10.9),t(10.69,-30.31,-13.03),t(9.65,-28.92,-15.1)],.66,.24);
+  }
+  const lsOrigin=lowLimb?spinalFork:fromLoop?med:t(9.44,-35.42,-8.2);
+  add('LSA','spine','lateral spinal artery', [lsOrigin,...(lowLimb?[]:fromLoop?G([[9.71,-32.1,-18.04],[7.8,-36.7,-17.15],[6.58,-40.73,-18.4]]):G([[8.04,-36.58,-12.32],[6.2,-38.65,-15.65],[5.4,-41.26,-17.62]])),...G([[5.77,-45.35,-18.42],[5.16,-49.47,-18.82],[5.4,-53.86,-19.35],[4.82,-58.88,-20.18]])],fromLoop?.93:lowLimb?.82:.69,.37);
+  add('LSA:pial','spine','lateral spinal pial branch',G([[5.16,-49.47,-18.82],[4.74,-50.78,-20.68],[3.65,-51.69,-22.13],[1.85,-52.03,-23.14]]),.39,.15,true);
+  const pGroup=lowLimb?'spine':weight?'pair':'cereb';
+  add('PICA',pGroup,pName,lowLimb?pPath.slice(3):pPath,pd,pd*(shortP?.5:.41));
+  if(!shortP){
+   const vermis=contract(G([[8.61,-24.2,-28.65],[8.5,-22.3,-33.11],[6.25+weak*3,-21.97,-37.41],[5.6+weak*3,-19.74,-42.67],[3.17+weak*6,-18.21,-45.82]]),pPath[9],Math.max(limitedP*.6,weak*.85));
+   add('PICA:branch',pGroup,'inferior vermian PICA branch',vermis,pd*.52,pd*.15,true);
+  }
   // Preserve the medullary supply while varying the cerebellar arborization.
   if(c>.02){
    const extra=G([[18.01,-17.7,-20.6],[17.54,-21.65,-23.62],[18.81,-25.4,-27.64],[22.15,-27.86,-31.12],[26.94,-28.33,-35.83],[30.22,-25.15,-38.87]]);
@@ -815,12 +945,19 @@ function anatomy(st){
    const extra=G([[8.61,-24.2,-28.65],[13.77,-21.06,-28.12],[17.31,-19.7,-26.95],[21.73,-17.05,-26.3],[26.2,-16.49,-27.41],[30.81,-13.34,-29.42],[34.47,-12.54,-34.61]]);
    add('PICA:lateral','cereb','lateral hemispheric PICA branch',contract(extra,pPath[9],1+c),pd*.59*-c,pd*.17*-c);
   }
-  if(mode==='both'){
+  if(weight>0){
+   // A medial branch reaches the opposite vermis before the lateral territory.
+   const reach=sat((weight-.12)/.88);
    const branch=[pPath[8],[x*3.43,-26.77,-29.13],[x*.35,-25.83,-30.41],[-x*3.31,-25.69,-31.19],[-x*9.7,-24.52,-30.69],[-x*14.74,-25.08,-33.37],[-x*19.59,-27.81,-35.45],[-x*25.66,-26.16,-39.25]];
-   add('PICA:cross','cereb','crossing PICA branch',branch,pd*.68,.53);
-   add('PICA:vermis','cereb','contralateral vermian PICA branch',[branch[4],[-x*8.63,-22.66,-34.37],[-x*6.11,-22.57,-38.09],[-x*10.44,-19.28,-43.51]],pd*.42,.31);
+   const crop=(path,pct)=>{
+    const cut=(path.length-1)*pct,idx=Math.floor(cut),q=path.slice(0,idx+1);
+    if(cut>idx)q.push(path[idx].map((a,i)=>lerp(a,path[idx+1][i],cut-idx)));
+    return q;
+   };
+   if(reach>.025)add('Cross','pair','crossing PICA branch',crop(branch,reach),pd*.68*Math.sqrt(reach),.53*reach);
+   if(reach>4/7+.02)add('Cross:vermis','pair','contralateral vermian PICA branch',crop([branch[4],[-x*8.63,-22.66,-34.37],[-x*6.11,-22.57,-38.09],[-x*10.44,-19.28,-43.51]],(reach*7-4)/3),pd*.42*reach,.31*reach);
   }
-  pos['PICA'+s]=mode==='both'?pPath[8]:pPath[3];pos['AICA'+s]=aPath[3];pos['VA'+s]=t(10.78,-38.35,-8.96);
+  pos['PICA'+s]=weight>0?pPath[8]:pPath[3];pos['AICA'+s]=aPath[3];pos['VA'+s]=t(10.78,-38.35,-8.96);
  }
  if(az){
   vessel('Azy','aca','Azygos ACA',[A.R,[.2,11,25],[0,16.45,29],[-.25,22.9,28.62],[.45,28.35,20.42],[0,31.55,12],[-.65,33.76,2.21],[0,33.58,-7.73],[1,31.4,-16],[.3,33.4,-25.6]],3.22,1.15);
@@ -834,7 +971,10 @@ function anatomy(st){
 
 // Supply-based isolation uses anatomy, never a simulated contrast injection.
 // A partial fetal PCA retains a P1 and has both supply paths.
+const orbitalKey=k=>/^(OphA|Lacr|MMA|ECA|IMAX|MOrb|CRA|RecM|MOph|MLac|DurA|DurP|Orbit)/.test(k);
 function inCirculation(key,mode,st){
+ if(mode==='orbit')return (orbitalKey(key)||key.startsWith('ICA'))&&key.endsWith(orbitSide);
+ if(orbitalKey(key))return false;
  if(mode==='all'||/^(PTA|PHA)/.test(key))return true;
  const ant=mode==='anterior';
  if(key.startsWith('P2')){
@@ -900,7 +1040,9 @@ const junction=referenceArt.find(a=>a.id==='BA:root').path[0];
 const apex=referenceArt.find(a=>a.id==='Tip:apex').path.at(-1);
 const basilarPitch=Math.atan2(apex[2]-junction[2],apex[1]-junction[1])/rad;
 const views={'Overview':rot(-24,-5),'Circle detail':rot(-78,0),'AP':rot(0,0),'Posterior':rot(0,180),'Basilar PA':rot(basilarPitch,180),'Right lateral':rot(0,90),'Left lateral':rot(0,-90),'Superior':rot(90,0,180),'Inferior':rot(-90,0),'Right oblique':rot(-23,40),'Left oblique':rot(-23,-40)};
-let isolated=false,circulation='all';
+let isolated=false,circulation='all',orbitSide='R';
+views['SCA detail']=rot(-24,180);
+views.Orbit=rot(-31,52);
 let Q=views.Overview,view='Overview',zoom=1,pan=[0,0],camera,axes,scale,labels="key",detail=true,hi=true;
 function matrix([w,x,y,z]){return [1-2*(y*y+z*z),2*(x*y-w*z),2*(x*z+w*y),2*(x*y+w*z),1-2*(x*x+z*z),2*(y*z-w*x),2*(x*z-w*y),2*(y*z+w*x),1-2*(x*x+y*y)]}
 function project([x,y,z]){
@@ -912,7 +1054,7 @@ const envelopeState={...base(),pta:'L',pR:'partial',pL:'partial'};
 // Allow for the sweep of distal branches as the model rotates about the midline.
 const posteriorPivot=[0,-9,-24];
 const posteriorRadius=Math.ceil(anatomy(envelopeState).art.reduce((radius,a)=>{
- if(!inCirculation(a.key,'posterior',envelopeState))return radius;
+ if(a.key.startsWith('LSA')||!inCirculation(a.key,'posterior',envelopeState))return radius;
  for(const [x,y,z,r] of spline(a)){
   radius=Math.max(radius,Math.hypot(x-posteriorPivot[0],y-posteriorPivot[1],z-posteriorPivot[2])+r);
  }
@@ -920,6 +1062,12 @@ const posteriorRadius=Math.ceil(anatomy(envelopeState).art.reduce((radius,a)=>{
 },0));
 const circlePivot=[0,2,5];
 function frameGeometry(w,h){
+ if(circulation==='orbit')return [Math.min((w-22)/105,(h-10)/105),[orbitSide==='R'?-29:29,-6,20]];
+ if(!isolated&&circulation==='posterior'){
+  if(open==='spine')return [Math.min((w-29)/67,(h-14)/53),[0,-37,-21]];
+  if(open==='pair')return [Math.min((w-30)/80,(h-16)/50),[0,-28,-23]];
+  if(open==='division')return [Math.min((w-32)/88,(h-18)/49),[0,-6,-22]];
+ }
  if(isolated)return [Math.min(w/72,h/58),circlePivot];
  if(circulation==='posterior'){
   const usable=Math.max(1,Math.min(w-(w<560?32:20),h-16));
@@ -993,6 +1141,17 @@ function paint(fast,now){
  const mat=[null];live=[null];
  for(const a of tree){
   if(!inCirculation(a.key,circulation,state)||!detail&&a.detail)continue;
+  if(a.key.startsWith('LSA')&&open!=='spine'&&!state['lsa'+a.key.at(-1)])continue;
+  if(circulation==='posterior'&&['spine','pair','division'].includes(open)){
+    // Retain the parent vessel at each takeoff in the focused projections.
+    if(open==='division'){
+     if(a.id!=='BA'&&!/^(Tip|P1|SCA|Verm|Hemi)/.test(a.key))continue;
+    }else{
+     if(a.id!=='BA:root'&&!/^(Fen|PICA|Cross|V4|VA|SpP|Med|AICA|LSA)/.test(a.key))continue;
+     if(open==='spine'&&a.key.startsWith('AICA'))continue;
+     if(open==='pair'&&a.key.startsWith('LSA'))continue;
+    }
+  }
   const acaTrunk=a.key.startsWith('A2')||a.key==='Azy';
   if(clearPComms&&acaTrunk&&(a.detail||a.id.includes(':cross')))continue;
   if(isolated&&!(a.key.startsWith("SCA")&&(state["sca"+a.key.at(-1)]||state.pL==="full"&&state.pR==="full"))&&!/^(A1|A2|AComm|Azy|PComm|P1|P2|M1|Tip|BA|ICA|AOP|AChA|Acc|Dup)/.test(a.key))continue;
@@ -1116,6 +1275,7 @@ function paintLabels(){
  if(focused&&(compareState||!keyLabels.length))return;
  const w=W/D,h=H/D,compact=w<530||h<355;
  const names=['AComm','Azy','PTAR','PTAL','PHAR','PHAL','AOPR','AOPL','AccR','AccL','DupR','DupL','AChAR','AChAL','Fen','BA','A1R','A1L','PCommR','PCommL','P1R','P1L','VAR','VAL','PICAR','PICAL','AICAR','AICAL','ICAR','ICAL','M1R','M1L','A2R','A2L','P2R','P2L','SCAR','SCAL'];
+ for(const s of sides)for(const k of ['Verm','Hemi','LSA','SpP','Cross','MMA','OphA','Lacr','IMAX','ECA','CRA','DurA','DurP','MOrb','MLac','RecM','MOph'])names.push(k+s);
  const keys=focused?keyLabels:[...new Set([...keyLabels,...names])];
  const marks=[],rays=[];
  const compactTools=typeof handheld!=='undefined'&&handheld.matches&&!$('app').classList.contains('full');
@@ -1143,7 +1303,7 @@ function paintLabels(){
   }
   if(!anchors.length)continue;
   anchors.sort((a,b)=>a.dist-b.dist);
-  const name=key==='AComm'||key==='BA'?key:key==='Azy'?'Azygos':key==='Fen'?'Fenestration':key.at(-1)+' '+({Acc:'Acc MCA',Dup:'Dup MCA',AOP:'Percheron'}[key.slice(0,-1)]||key.slice(0,-1));
+  const name=key==='AComm'||key==='BA'?key:key==='Tip'?'BA tip':key==='Azy'?'Azygos':key==='Fen'?'Fenestration':key.at(-1)+' '+({Acc:'Acc MCA',Dup:'Dup MCA',AOP:'Percheron',Verm:'Vermian',Hemi:'Hemispheric',Cross:'Crossing PICA',SpP:'C1 limb',MOrb:'Orbital link',MOph:'Meningo-OphA',MLac:'Meningolacrimal',RecM:'Recurrent',DurA:'Frontal MMA',DurP:'Parietal MMA',Lacr:'Lacrimal'}[key.slice(0,-1)]||key.slice(0,-1));
   const len=ctx.measureText(name).width;
   let pick=null,bestCost=Infinity;
   const gap=compact?16:23, tried=[];
@@ -1225,16 +1385,28 @@ const paths={
  pca:'M12 21V11C12 6 6 7 2 4M12 11C12 6 18 7 22 4M7 6c-4 3-4 6-4 10m14-10c4 3 4 6 4 10',
  vert:'M12 2v6C12 13 5 13 5 21m7-13c0 5 7 5 7 13M7 15q-4 2-5-1m15 1q4 2 5-1',
  cereb:'M12 2v8C12 15 9 16 8 21m4-11c0 5 3 6 4 11M12 7C8 9 4 4 2 10m10-3c4 2 8-3 10 3M9 17C3 17 6 11 2 14m13 3c6 0 3-6 7-3',
+ orbit:'M2 11Q12 -2 22 11Q12 24 2 11ZM15.5 11a3.5 3.5 0 1 0-7 0a3.5 3.5 0 1 0 7 0ZM5 22q1-6 7-7',
+ division:'M12 22V9M12 10Q6 4 2 10m10 0q6-6 10 0M2 10l1 5m19-5-1 5M7 7 9 3m8 4-2-4',
+ spine:'M12 2v3L4 13v9m8-17 8 8v9M7 10l2 5v7m8-12-2 5v7',
+ pair:'M3 21q1-16 8-12m10 12q-1-16-8-12M4 15c4-3 4-11 12-11',
  base:'M5 22v-6l4-3V9L6 6l2-4M19 22v-6l-4-3V9l3-3-2-4M12 20V9m-3 1h6'
 };
 const icon=k=>'<svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="'+paths[k]+'"/></svg>';
 function icons(root){root.querySelectorAll('[data-icon]').forEach(el=>el.insertAdjacentHTML('afterbegin',icon(el.dataset.icon)));root.querySelectorAll('.pick').forEach(el=>el.insertAdjacentHTML('beforeend',icon('down')))}
-const groups={aca:'ACOM',pca:'PCOM',vert:'VA',cereb:'AICA/PICA',base:'ICA/BA'};
+const groups={aca:'ACOM',pca:'PCOM',vert:'VA',cereb:'AICA/PICA',pair:'PICA/PICA',division:'SCA',spine:'PICA/LSA',base:'ICA/BA',orbit:'MMA / OphA'};
+const brainGroups=['cereb','pair','division','spine'];
+const mainNav={aca:'ACOM',pca:'PCOM',vert:'VA',cereb:'Cereb',base:'ICA/BA',orbit:'Orbit'};
+let cerebTab='cereb';
+const isCereb=g=>brainGroups.includes(g);
 const groupTitles={
  aca:'Anterior communicating artery and anterior cerebral arteries',
  pca:'Posterior communicating and posterior cerebral arteries',
  vert:'Vertebral arteries',
  cereb:'Anterior inferior, posterior inferior and superior cerebellar arteries',
+ pair:'Territorial balance between the right and left PICAs',
+ division:'Vermian and hemispheric divisions of the superior cerebellar artery',
+ spine:'PICA and lateral spinal artery origins',
+ orbit:'Middle meningeal and ophthalmic arteries',
  base:'Internal carotid, middle cerebral, anterior choroidal and basilar arteries'
 };
 const examples=[
@@ -1260,15 +1432,27 @@ const examples=[
  ['Dominant right AICA','cereb',{cR:95}],
  ['Dominant left PICA','cereb',{cL:-95}],
  ['Right AICA-PICA variant','cereb',{terrR:'shared'}],
- ['Bihemispheric left PICA','cereb',{biP:'L'}],
  ['Dominant left SCA','cereb',{terrL:'superior'}],
+ ['Right PICA predominance','pair',{pair:73}],
+ ['Bihemispheric left PICA','pair',{biP:'L'}],
+ ['Prominent right vermian division','division',{divR:-86}],
+ ['Prominent left hemispheric division','division',{divL:86}],
+ ['Separate right SCA origins','division',{splitR:true}],
+ ['Left LSA from PICA','spine',{lsaL:'loop'}],
+ ['Right C1 PICA via LSA','spine',{lsaR:'c1'}],
+ ['Double-origin left PICA','spine',{lsaL:'double'}],
  ['Hypoplastic right ICA','base',{ica:'R'}],
  ['Persistent trigeminal artery','base',{pta:'L'}],
  ['Persistent hypoglossal artery','base',{pha:'R'}],
  ['Accessory left MCA','base',{mL:'accessory'}],
  ['Duplicated right MCA','base',{mR:'duplicate'}],
  ['Hyperplastic left AChA','base',{achL:true}],
- ['Basilar fenestration','base',{fen:true}]
+ ['Basilar fenestration','base',{fen:true}],
+ ['Right meningolacrimal artery','orbit',{orbR:'lac'}],
+ ['Dual left orbital supply','orbit',{orbL:58}],
+ ['Right ophthalmic artery from MMA','orbit',{orbR:100}],
+ ['Frontal MMA from left OphA','orbit',{orbL:-70}],
+ ['Entire right MMA from OphA','orbit',{orbR:-100}]
 ];
 const opt=(items)=>Object.entries(items).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('');
 $('view').innerHTML=opt(Object.fromEntries(Object.keys(views).map(v=>[v,v])))+'<option value="Custom" disabled hidden>Custom</option>';
@@ -1282,7 +1466,11 @@ const rows={
  aca:[['aSmall','Hypoplastic A1'],['aAbsent','Absent A1'],['aFen','Fenestrated A1'],['bio','Bihemispheric ACA']],
  pca:[['small','Hypoplastic PComm'],['absent','PComm not seen'],['trans','Transitional PCA'],['partial','Partial fetal PCA'],['full','Complete fetal PCA'],['sca','SCA from P1'],['perch','Artery of Percheron']],
  vert:[['vSmall','Hypoplastic vertebral artery'],['end','Ends in PICA']],
- cereb:[['aica','Dominant AICA'],['pica','Dominant PICA'],['shared','AICA-PICA variant'],['biP','Bihemispheric PICA'],['superior','Dominant SCA']],
+ cereb:[['aica','Dominant AICA'],['pica','Dominant PICA'],['shared','AICA-PICA variant'],['superior','Dominant SCA']],
+ pair:[['biP','Bihemispheric PICA']],
+ division:[['split','Separate SCA origins']],
+ spine:[['loop','LSA from PICA'],['c1','C1 PICA via LSA'],['double','Double-origin PICA']],
+ orbit:[['lac','Meningolacrimal artery'],['dual','Dual orbital supply'],['mo','OphA from MMA'],['front','Frontal MMA from OphA'],['whole','Entire MMA from OphA']],
  base:[['ica','Hypoplastic ICA'],['pta','Persistent trigeminal artery'],['pha','Persistent hypoglossal artery'],['accessory','Accessory MCA'],['duplicate','Duplicated MCA'],['ach','Hyperplastic AChA']]
 };
 const bridges={thin:'Hypoplastic AComm',none:'Absent AComm',split:'Fenestrated AComm'};
@@ -1300,13 +1488,18 @@ const fields={
  pca:variantGrid('pca')+'<div class="small" id="plock" hidden></div>',
  vert:variantGrid('vert')+balance('vBalance','Vertebral balance')+'<div class="small" id="vlock" hidden></div>',
  cereb:variantGrid('cereb')+sides.map(s=>slider('c'+s,long[s]+'<span class="qualifier"> cerebellar supply</span>','PICA<span class="qualifier"> dominant</span>','AICA<span class="qualifier"> dominant</span>')).join(''),
+ pair:balance('pairBalance','PICA balance')+variantGrid('pair')+'<p class="small">Move toward one PICA to extend its branches across the midline. The endpoints show bihemispheric supply.</p>',
+ division:sides.map(s=>slider('div'+s,long[s]+' SCA','Vermian','Lateral hemisphere')).join('')+variantGrid('division'),
+ spine:variantGrid('spine')+'<p class="small">With all boxes clear, each lateral spinal artery (LSA) arises from its vertebral artery.</p>',
+ orbit:'<div class="orbitTitle">MMA / ophthalmic artery</div>'+slider('orbBalance','Right side','OphA to dura','MMA to orbit')+variantGrid('orbit')+'<p class="small">Choose a side above the model or check a pattern to focus that orbit.</p>',
  base:variantGrid('base')+single('fen','Basilar fenestration')
 };
-$('sections').innerHTML=Object.entries(groups).map(([id,name])=>'<section class="block" id="block'+id+'"><button type="button" class="section-btn" title="'+groupTitles[id]+'" data-id="'+id+'" aria-controls="body'+id+'" data-icon="'+id+'"><span>'+name+'<small hidden id="sum'+id+'"></small></span>'+icon('down')+'</button><div class="body" id="body'+id+'" hidden>'+fields[id]+'</div></section>').join('');
-$('vesselNav').innerHTML=Object.entries(groups).map(([id,name])=>'<button type="button" data-id="'+id+'" aria-controls="body'+id+'" aria-label="'+name+'" title="'+groupTitles[id]+'" data-icon="'+id+'"><span>'+name+'</span></button>').join('');
+$('sections').insertAdjacentHTML('beforeend',Object.entries(groups).map(([id,name])=>'<section class="block" id="block'+id+'"><button type="button" class="section-btn" title="'+groupTitles[id]+'" data-id="'+id+'" aria-controls="body'+id+'" data-icon="'+id+'"><span>'+name+'<small hidden id="sum'+id+'"></small></span>'+icon('down')+'</button><div class="body" id="body'+id+'" hidden>'+fields[id]+'</div></section>').join(''));
+$('cerebNav').innerHTML=brainGroups.map(id=>'<button type="button" data-id="'+id+'" aria-controls="body'+id+'" title="'+groupTitles[id]+'">'+groups[id]+'</button>').join('');
+$('vesselNav').innerHTML=Object.entries(mainNav).map(([id,name])=>'<button type="button" data-id="'+id+'" aria-controls="body'+id+'" aria-label="'+name+'" title="'+groupTitles[id]+'" data-icon="'+id+'"><span>'+name+'</span></button>').join('');
 icons(document);
 let open='aca',last='aca',keyLabels=[];
-const tabs=matchMedia('(max-height:975px),(max-width:705px)');
+const tabs=matchMedia('all');
 const handheld=matchMedia('(max-width:705px), (max-height:550px) and (orientation:landscape)');
 const landscapePhone=matchMedia('(min-width:560px) and (max-height:550px) and (orientation:landscape)');
 const shortPhone=matchMedia('(max-width:705px) and (max-height:755px) and (orientation:portrait)');
@@ -1352,6 +1545,15 @@ const isBio=()=>sides.includes(state.aca);
 const sign=s=>s==='R'?-1:1,shortSide=v=>v<0?'R':'L',lower=s=>long[s].toLowerCase();
 function displayCirculation(mode){
  circulation=mode;
+ const orbital=mode==='orbit';
+ $('app').classList.toggle('orbital',orbital);
+ $('orbitFocus').hidden=!orbital;
+ for(const option of $('view').options){
+  if(option.value==='Circle detail')option.hidden=option.disabled=orbital;
+  if(option.value==='SCA detail')option.hidden=option.disabled=orbital;
+  if(option.value==='Orbit')option.hidden=option.disabled=!orbital;
+ }
+ updateEye();
  $('circulation').value=mode;
  const caption=$('territoryCaption');
  caption.dataset.label=caption.dataset.short=$('circulation').selectedOptions[0].textContent;
@@ -1366,8 +1568,25 @@ const sectionViews={
  pca:['all','Superior'],
  vert:['posterior','Basilar PA'],
  cereb:['posterior','Basilar PA'],
+ pair:['posterior','Basilar PA'],
+ division:['posterior','SCA detail'],
+ spine:['posterior','Basilar PA'],
+ orbit:['orbit','Orbit'],
  base:['all','Overview']
 };
+function updateEye(){
+ views.Orbit=rot(-31,orbitSide==='R'?52:-52);
+ document.querySelectorAll('[data-eye]').forEach(btn=>btn.setAttribute('aria-pressed',btn.dataset.eye===orbitSide));
+}
+function focusEye(s){
+ const changed=orbitSide!==s;
+ orbitSide=s;updateEye();selectedVessel='';
+ if(changed&&view==='Orbit')gotoView('Orbit',false,true);
+ invalidate();
+}
+document.querySelectorAll('[data-eye]').forEach(el=>el.onclick=()=>{
+ quitCompare();focusEye(el.dataset.eye);apply('orbit','',false);
+});
 function defaultView(group,animate=true){
  const [territory,projection]=sectionViews[group];
  displayCirculation(territory);
@@ -1385,14 +1604,17 @@ function chooseCirculation(mode){
 document.querySelectorAll('[data-territory]').forEach(el=>el.onclick=()=>chooseCirculation(el.dataset.territory));
 $('circulation').onchange=e=>chooseCirculation(e.target.value);
 function section(id,scroll=true){
- if(isolated&&['vert','cereb','base'].includes(id))gotoView('Overview');
+ if(isolated&&['vert','cereb','pair','division','spine','base','orbit'].includes(id))gotoView('Overview');
  invalidate();
  open=id;
  document.querySelectorAll('.section-btn').forEach(el=>{
   const expanded=el.dataset.id===id;
   el.setAttribute('aria-expanded',expanded);el.parentElement.classList.toggle('open',expanded);el.nextElementSibling.hidden=!expanded
  });
- $('vesselNav').querySelectorAll('button').forEach(el=>el.setAttribute('aria-pressed',el.dataset.id===id));
+ if(isCereb(id))cerebTab=id;
+ $('cerebNav').hidden=!isCereb(id);
+ $('cerebNav').querySelectorAll('button').forEach(el=>el.setAttribute('aria-pressed',el.dataset.id===id));
+ $('vesselNav').querySelectorAll('button').forEach(el=>el.setAttribute('aria-pressed',el.dataset.id===(isCereb(id)?'cereb':id)));
  if(tabs.matches){if(scroll)$('sections').scrollTop=0;return}
  if(scroll&&id){
   const panel=$('panel'),sections=$('sections'),el=$('block'+id);
@@ -1402,7 +1624,7 @@ function section(id,scroll=true){
  }
 }
 function info(st){
- const g={aca:[],pca:[],vert:[],cereb:[],base:[]}, item=(id,title,note,keys)=>g[id].push({title,note,keys});
+ const g={aca:[],pca:[],vert:[],cereb:[],pair:[],division:[],spine:[],orbit:[],base:[]}, item=(id,title,note,keys)=>g[id].push({title,note,keys});
  const a=st.a,ab=Math.abs(a),aSide=shortSide(a),contra=opp(aSide),v=st.v,vs=shortSide(v);
  if(a){
   const title=(ab===100?'Absent ':ab>=48?'Hypoplastic ':'Smaller ')+lower(aSide)+' A1';
@@ -1434,8 +1656,24 @@ function info(st){
  else if(v)item('vert',long[opp(vs)]+' vertebral dominance','Both vertebrals reach the basilar. It often bows toward the smaller vertebral artery, here on the '+lower(vs)+'.',['VA'+opp(vs),'V4'+opp(vs)]);
  for(const s of sides){
   const mode=cerebMode(st,s);
+  const side=long[s],div=st['div'+s],lsa=st['lsa'+s],orb=st['orb'+s];
+  if(!st.biP&&st.pair&&s===(st.pair>0?'R':'L')){
+   const across=Math.abs(st.pair)>=39;
+   item('pair',side+' PICA predominance',across?'A branch of the '+lower(s)+' PICA crosses the midline. The opposite PICA retains its own origin and a smaller cortical territory.':'The '+lower(s)+' PICA enlarges as the other narrows. Both retain their own cerebellar branches.', ['PICA'+s,'PICA'+opp(s),...(across?['Cross'+s]:[])]);
+  }
+  if(st['split'+s])item('division',side+' SCA · separate origins','Two trunks arise separately from the basilar artery. Follow the cranial trunk toward the vermis and the caudal trunk toward the hemisphere.', ['Verm'+s,'Hemi'+s]);
+  if(div)item('division',side+' SCA · '+(div>0?'hemispheric':'vermian')+' predominance',div>0?'The lateral branch enlarges over the cerebellar hemisphere. A thinner medial branch continues toward the vermis.':'The cranial branch enlarges toward the superior vermis. The lateral hemispheric branch remains distinct and smaller.',[(div>0?'Hemi':'Verm')+s,(div>0?'Verm':'Hemi')+s]);
+  if(lsa==='loop')item('spine',side+' LSA from PICA','The lateral spinal artery descends from the medullary loop of PICA along the upper cervical cord. Compare its origin with the other side.', ['LSA'+s,'PICA'+s]);
+  if(lsa==='c1')item('spine',side+' C1 origin of PICA','A low vertebral branch at C1 joins the lateral spinal axis and ascends to supply PICA. A small intradural vertebral branch supplies the lateral medulla here.', ['SpP'+s,'LSA'+s,'PICA'+s]);
+  if(lsa==='double')item('spine',side+' double-origin PICA','A caudal limb follows the lateral spinal axis from C1. It joins a separate V4 limb to form one distal PICA. Rotate to separate the two origins.', ['SpP'+s,'PICA'+s,'LSA'+s]);
+  if(orb==='lac')item('orbit',side+' meningolacrimal artery','The MMA supplies the lacrimal gland through a lateral orbital channel. The ophthalmic artery still arises from the ICA and supplies the retina.', ['MLac'+s,'OphA'+s,'CRA'+s]);
+  else if(orb===100)item('orbit',side+' meningo-ophthalmic artery','The MMA supplies the ophthalmic artery through the superior orbital fissure, including the retinal branch. There is no separate ICA origin in this example.', ['MOph'+s,'MMA'+s,'CRA'+s]);
+  else if(orb>0)item('orbit',side+(orb>=40?' dual orbital supply':' orbital connection'),'Both the ICA and MMA connect to the orbital circulation. As the MMA connection grows, the ICA origin of the ophthalmic artery narrows.', ['MOrb'+s,'OphA'+s,'MMA'+s]);
+  else if(orb===-100)item('orbit',side+' MMA from the ophthalmic artery','A recurrent branch of the ophthalmic artery supplies both frontal and parietal dura. The usual MMA trunk from the maxillary artery is absent.', ['RecM'+s,'OphA'+s,'DurP'+s]);
+  else if(orb<=-60)item('orbit',side+' frontal MMA from the OphA','The recurrent meningeal branch supplies the frontal dura. The parietal division still arises from the maxillary system.', ['RecM'+s,'DurA'+s,'MMA'+s]);
+  else if(orb<0)item('orbit',side+' recurrent meningeal connection','The orbital connection and ophthalmic artery enlarge. The maxillary origin of the MMA becomes smaller but still connects to both divisions.', ['MOrb'+s,'OphA'+s,'MMA'+s]);
   if(mode==='shared')item('cereb',long[s]+' AICA-PICA variant','A large AICA extends to the inferior cerebellar hemisphere and vermis. A short PICA remains along the medulla.',['AICA'+s,'PICA'+s]);
-  if(mode==='both')item('cereb',long[s]+' bihemispheric PICA','The '+lower(s)+' PICA crosses the midline and supplies both inferior cerebellar hemispheres. A small opposite medullary branch remains.',['PICA'+s,'PICA'+opp(s)]);
+  if(mode==='both')item('pair',long[s]+' bihemispheric PICA','The '+lower(s)+' PICA crosses the midline and supplies both inferior cerebellar hemispheres. A small opposite medullary branch remains.',['PICA'+s,'PICA'+opp(s)]);
   if(mode==='superior')item('cereb','Dominant '+lower(s)+' SCA','The superior cerebellar artery extends farther down the lateral hemisphere. AICA and PICA have smaller cortical distributions here.',['SCA'+s,'AICA'+s,'PICA'+s]);
   if(!mode&&st['c'+s]){
    const right=st['c'+s]>0,big=right?'AICA':'PICA';
@@ -1461,6 +1699,7 @@ function info(st){
 function labelsFor(note,notes,st){
  if(!note)return [];
  const k=note.keys[0],side=k.at(-1);
+ if(notes.orbit.includes(note)||notes.spine.includes(note)||notes.division.includes(note)||notes.pair.includes(note))return note.keys;
  if(notes.aca.includes(note)){
   if(st.aca==='azygos'&&k.startsWith('A1'))return [k,'Azy'];
   if(note.keys.length===1||note.keys.includes('A1R')&&note.keys.includes('A1L'))return note.keys;
@@ -1497,25 +1736,32 @@ function showNote(group,lastKey=''){
  const notes=info(state),all=Object.values(notes).flat(),items=notes[group]||[];
  const relevant=it=>notes.pca.includes(it)||it.keys.some(key=>inCirculation(key,circulation,state));
  const visible=items.filter(relevant);
- const specific=lastKey==='bridge'?bridges[state.acom]:lastKey.startsWith('limb')&&state['aFen'+lastKey.at(-1)]?'Fenestrated '+lower(lastKey.at(-1))+' A1':'';
+ const specific=lastKey.startsWith('split')?long[lastKey.at(-1)]+' SCA · separate origins':/^(Verm|Hemi)/.test(lastKey)?long[lastKey.at(-1)]+' SCA · '+(lastKey.startsWith('Verm')?'vermian':'hemispheric')+' predominance':lastKey==='bridge'?bridges[state.acom]:lastKey.startsWith('limb')&&state['aFen'+lastKey.at(-1)]?'Fenestrated '+lower(lastKey.at(-1))+' A1':'';
  const selected=visible.find(it=>it.title===specific)||visible.find(it=>it.keys[0]===lastKey)||visible.find(it=>it.keys.includes(lastKey))||visible.at(-1)||(!group&&all.find(relevant))||undefined;
  const intros={
   aca:state.ica?['A1 balance set by the ICA variant','The '+lower(opp(state.ica))+' A1 supports both sides through the AComm in this example.']:['Textbook A1 and AComm','Check a variant or move the slider toward the dominant side. Clear all checks for textbook anatomy.'],
   pca:state.ica?['PComm collateral supply','The '+lower(state.ica)+' PComm is enlarged in the ICA variant. You can still change the other side.']:['Textbook PCA and PComm','Compare P1 with the PComm. A partial fetal PCA retains a small P1. In a complete fetal pattern, no P1 connection is visible.'],
   vert:state.pha?['Small vertebral arteries','The persistent hypoglossal artery provides an additional route into the lower basilar.']:['Textbook vertebral balance','Move toward the dominant vertebral artery to see the basilar artery bow toward the smaller side.'],
+  pair:['Right and left PICAs','Move the slider to change the territory of each PICA. Watch the medial branch approach and cross the midline.'],
+  division:['SCA divisions','The upper division turns toward the vermis. The lower branch fans out over the hemisphere. Adjust either side independently.'],
+  spine:['PICA and lateral spinal artery','Follow the lateral spinal artery (LSA) down the upper cervical cord. Its origin can shift from the vertebral artery to the PICA loop.'],
+  orbit:[long[orbitSide]+' orbit · MMA and OphA','The ophthalmic artery (OphA) arises from the ICA. A small link joins the orbital and middle meningeal (MMA) territories in this example.'],
   cereb:['Cerebellar balance','Choose the dominant artery on either side, then adjust the balance with the sliders.'],
   base:['Carotid and basilar anatomy','Choose a collateral pathway, change the MCA or anterior choroidal branches, or add a basilar fenestration.']
  };
  const [title,intro]=intros[group]||intros[circulation==='posterior'?'vert':'aca'];
- keyLabels=labelsFor(selected,notes,state);
+ const referenceKeys={orbit:['MMA'+orbitSide,'OphA'+orbitSide,'MOrb'+orbitSide],division:['VermR','HemiR'],pair:['PICAR','PICAL'],spine:['LSAR','PICAR']};
+ keyLabels=selected?labelsFor(selected,notes,state):referenceKeys[group]||[];
  currentKeys=(selected?.keys||[]).filter(k=>inCirculation(k,circulation,state));
  if(selected&&!currentKeys.length&&notes.pca.includes(selected)){
   if(circulation==='posterior')currentKeys=['Tip','BA'];
   else currentKeys=selected.keys.map(key=>'ICA'+key.at(-1));
  }
  for(let id in notes){let out=$('sum'+id);out.textContent=notes[id].map(t=>t.title).join(' · ');out.hidden=!notes[id].length;
-  $('vesselNav').querySelector('[data-id="'+id+'"]').classList.toggle('changed',!!notes[id].length);
+  const nav=$(isCereb(id)?'cerebNav':'vesselNav');
+  nav.querySelector('[data-id="'+id+'"]').classList.toggle('changed',!!notes[id].length);
  }
+ $('vesselNav').querySelector('[data-id="cereb"]').classList.toggle('changed',brainGroups.some(id=>notes[id].length));
  $('clear').hidden=!all.length;
  if(compareState)showReference();
  else setExplanation(selected?.title||title,selected?.note||intro);
@@ -1571,6 +1817,15 @@ function sync(){
   check('aica'+s,c>0);
   check('pica'+s,c<0);
   check('shared'+s,mode==='shared');
+  const div=state['div'+s],orb=state['orb'+s];
+  updateRange('div'+s,div,!div?'Balanced':div<0?'Vermian':'Hemispheric');
+  check('split'+s,state['split'+s]);
+  for(const name of ['loop','c1','double'])check(name+s,state['lsa'+s]===name);
+  check('lac'+s,orb==='lac');
+  check('dual'+s,orb>0&&orb<100);
+  check('mo'+s,orb===100);
+  check('front'+s,orb<=-60&&orb>-100);
+  check('whole'+s,orb===-100);
   check('biP'+s,state.biP===s);
   check('superior'+s,mode==='superior');
   updateRange('c'+s,c,c>0?'Toward AICA':c<0?'Toward PICA':'Balanced',!!mode);
@@ -1587,6 +1842,11 @@ function sync(){
  });
  $('aicaTitle').textContent=shifted(1)?'More AICA territory':'Dominant AICA';
  $('picaTitle').textContent=shifted(-1)?'More PICA territory':'Dominant PICA';
+ const pp=pairValue(state),side=pp>0?'Right':'Left';
+ updateRange('pairBalance',pp,pp?side+(state.biP?' supplies both':' dominant'):'Balanced');
+ const orb=state['orb'+orbitSide];
+ $('orbBalanceName').textContent=long[orbitSide]+' side';
+ updateRange('orbBalance',orb==='lac'?0:orb,orb===0?'Textbook':orb<0?'Recurrent':orb===100?'Meningo-OphA':'Orbital link',orb==='lac');
  check('fen',state.fen);
 }
 function quitCompare(){
@@ -1602,12 +1862,14 @@ function revealChoice(group){
  if(!chosen)return;
  const frame=list.getBoundingClientRect();
  const rect=chosen.closest('tr,.single').getBoundingClientRect();
- const top=frame.top+30, bottom=frame.bottom-6;
+ const top=frame.top+30+$('cerebNav').offsetHeight, bottom=frame.bottom-6;
  if(rect.top<top||rect.bottom>bottom)list.scrollTop+=rect.top-(top+bottom-rect.height)/2;
 }
 function preset([,g,patch]){
  quitCompare();
  state=Object.assign(base(),patch);selectedVessel='';
+ if(g==='orbit')orbitSide=state.orbL?'L':'R';
+ if(g==='aca'){cerebTab='cereb';orbitSide='R'}
  defaultView(g);
  // Examples frame small windows in the circle. Ordinary edits retain the user's view.
  if(state.aFenR||state.aFenL||state.acom==='split'||state.acom==='thin'||state.acom==='none')zoom=2.2;
@@ -1621,7 +1883,7 @@ function preset([,g,patch]){
 function controls(el){
  if(el.disabled)return;
  const group=el.closest('.block').querySelector('button').dataset.id;
- if(isolated&&['vert','cereb','base'].includes(group))gotoView('Overview');
+ if(isolated&&['vert','cereb','pair','division','spine','base','orbit'].includes(group))gotoView('Overview');
  const {id,checked,name,value}=el, range=el.type==='range', s=range?id.at(-1):value;
  quitCompare();
  let key='';
@@ -1665,7 +1927,7 @@ function controls(el){
   }else{
    if(checked&&state['p'+s]==='full')state['p'+s]='adult';
    if(name==='perch'){state.perch=checked?s:'';key='AOP'+s}
-   if(name==='sca'){state['sca'+s]=checked;key='SCA'+s}
+   if(name==='sca'){if(checked)state['split'+s]=false;state['sca'+s]=checked;key='SCA'+s}
   }
  }else if(group==='vert'){
   if(name==='end'){
@@ -1677,20 +1939,48 @@ function controls(el){
     else if(Math.round(100-state.v*sign(s)*.7)!==state.terminal)state.v=sign(s)*Math.round((100-state.terminal)/.7);
     state.terminal=base().terminal;
    }
+   if(checked&&['c1','double'].includes(state['lsa'+s]))state['lsa'+s]='';
    state.end=checked?s:'';
   }else if(state.end)state.terminal=range?+value:checked?50:100;
   else state.v=range?+value:checked?sign(s)*72:0;
+ }else if(group==='orbit'){
+  const eye=range?orbitSide:s;
+  if(!range)focusEye(eye);
+  state['orb'+eye]=range?+value:checked?({lac:'lac',dual:58,mo:100,front:-70,whole:-100})[name]:0;
+ }else if(group==='division'){
+  if(range){
+   state['div'+s]=+value;
+   key=(+value>0?'Hemi':'Verm')+s;
+  }else{
+   state['split'+s]=checked;
+   if(checked)state['sca'+s]=false;
+   key='split'+s;
+  }
+ }else if(group==='spine'){
+  state['lsa'+s]=checked?name:'';
+  if(checked&&name!=='loop'){
+   if(state.end===s){state.end=''; state.terminal=base().terminal;state.v=0}
+   if(state['terr'+s]==='shared'||state.biP===opp(s)){
+    state['terr'+s]='';state.biP='';state.pair=0;
+   }
+  }
+  key='LSA'+s;
+ }else if(group==='pair'){
+  const pp=range?+value:checked?-sign(s)*100:0;
+  state.biP=Math.abs(pp)===100?(pp>0?'R':'L'):'';
+  state.pair=state.biP?0:pp;
+  if(pp){
+   state.cR=state.cL=0;state.terrR=state.terrL='';
+   if(state.biP&&['c1','double'].includes(state['lsa'+opp(state.biP)]))state['lsa'+opp(state.biP)]='';
+  }
+  key=pp?'PICA'+(pp>0?'R':'L'):'';
  }else if(group==='cereb'){
-  state.biP='';
+  state.biP='';state.pair=0;
   state['terr'+s]='';
   state['c'+s]=0;
-  if(name==='biP'){
-   if(checked){
-    state.biP=s;state.cR=state.cL=0;state.terrR=state.terrL='';
-   }
-   key='PICA'+s;
-  }else if(name==='shared'||name==='superior'){
+  if(name==='shared'||name==='superior'){
    state['terr'+s]=checked?name:'';
+   if(checked&&name==='shared'&&['c1','double'].includes(state['lsa'+s]))state['lsa'+s]='';
    key=(name==='shared'?'AICA':'SCA')+s;
   }else{
    const c=range?+value:checked?(name==='aica'?95:-95):0;
@@ -1714,7 +2004,7 @@ function controls(el){
   if(state.pha){state.v=0;state.end='';state.terminal=base().terminal;key='PHA'+s}
   if(state.pta)key='PTA'+s;
  }
- if(circulation==='anterior'&&(group==='vert'||group==='cereb'||name==='fen'))displayCirculation('posterior');
+ if(circulation==='anterior'&&(group==='vert'||isCereb(group)||name==='fen'))displayCirculation('posterior');
  if(circulation==='posterior'&&group==='aca')displayCirculation('anterior');
  if(group==='base'&&name!=='fen'&&checked&&circulation!=='all')displayCirculation('all');
  if(group==='pca'&&circulation!=='all')displayCirculation('all');
@@ -1738,8 +2028,8 @@ $('sections').addEventListener('input',e=>{
  controls(el);
 });
 $('sections').addEventListener('change',e=>{if(e.target.type!=='range')controls(e.target)});
-document.querySelectorAll('.section-btn,#vesselNav button').forEach(el=>el.onclick=()=>{
- const id=el.dataset.id;
+document.querySelectorAll('.section-btn,#vesselNav button,#cerebNav button').forEach(el=>el.onclick=()=>{
+ const id=el.parentElement.id==='vesselNav'&&el.dataset.id==='cereb'?cerebTab:el.dataset.id;
  if(open===id&&!tabs.matches){section('');return}
  if(last!==id)selectedVessel='';
  last=id;defaultView(id);section(id);revealChoice(id);
@@ -1855,7 +2145,9 @@ function endPointer(e){
    invalidate();
   }
   if(a){
-   section(a.section);if(!compareState){last=a.section;showNote(last,a.key)}
+   const detailPanel=['spine','pair','division'].includes(open);
+   const dest=circulation==='orbit'?'orbit':(circulation==='posterior'&&detailPanel)?open:a.section;
+   section(dest);if(!compareState){last=dest;showNote(last,a.key)}
    $('tip').textContent=vesselName(a);$('tip').hidden=false;
    const [x,y]=loc(e);$('tip').style.left=sat(x+9,4,world.clientWidth-$('tip').offsetWidth-4)+'px';$('tip').style.top=Math.max(0,y-40)+'px';
    clearTimeout(endPointer.timer);endPointer.timer=setTimeout(()=>$('tip').hidden=true,1800)
@@ -1881,12 +2173,13 @@ canvas.onkeydown=e=>{
 };
 new ResizeObserver(()=>invalidate()).observe(world);
 $('offline').onclick=()=>{
- const data={state:compareState||state,open:open||last,view,Q,zoom,isolated,labels,detail,hi,circulation,selectedVessel};
+ const data={state:compareState||state,orbitSide,open:open||last,view,Q,zoom,isolated,labels,detail,hi,circulation,selectedVessel};
  const src=sourcePage.replace(/const savedModel = [^;]*;/,'const savedModel = '+JSON.stringify(data)+';');
  const url=URL.createObjectURL(new Blob([src],{type:'text/html;charset=utf-8'}));
  const a=document.createElement('a');a.download='MattVoxel_Circle_of_Willis.html';a.href=url;a.click();setTimeout(()=>URL.revokeObjectURL(url),10000);
 };
 if(savedModel){
+ orbitSide=savedModel.orbitSide||'R';
  displayCirculation(savedModel.circulation||'all');
  state=Object.assign(base(),savedModel.state);open=savedModel.open;last=open;
  Q=savedModel.Q;zoom=savedModel.zoom;isolated=savedModel.isolated;labels=savedModel.labels;detail=savedModel.detail;hi=savedModel.hi;
@@ -1895,5 +2188,15 @@ if(savedModel){
 }else defaultView(open,false);
 setLabels(labels);
 section(open,false);sync();showNote(open);syncPhoneLayout();changeModel(false);
+// A shared example opens directly without changing a saved, offline model.
+if(!savedModel){
+ const demos={'pica-balance':'Right PICA predominance','sca':'Prominent right vermian division','pica-lsa':'Double-origin left PICA','mma-ophthalmic':'Right ophthalmic artery from MMA'};
+ function loadDemo(){
+  const example=examples.find(([name])=>name===demos[location.hash.slice(1)]);
+  if(example)preset(example);
+ }
+ loadDemo();
+ window.addEventListener('hashchange',loadDemo);
+}
 
 </script></body></html>
