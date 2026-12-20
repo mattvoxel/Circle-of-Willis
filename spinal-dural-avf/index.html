@@ -276,7 +276,7 @@ function icon(k){return '<svg aria-hidden="true" class="ico" viewBox="0 0 24 24"
 $$('i[data-i]').forEach(n=>n.outerHTML=icon(n.dataset.i));
 const plates='https://www.neuroangio.org/wp-content/uploads/';
 const sp=plates+'Spinal/',base1=plates+'Cases/DAVF_CASE_1_Slide_',base2=sp+'Spinal_ascending_pharyngeal_fistula_',base3='https://neuroangio.org/wp-content/uploads/Spinal/Spinal_cervical_dural_fistula_',base4=sp+'Spinal_dural_fistula_',base5=sp+'Dural_fistula_embo_spinal_veins/Spinal_Dural_';
-const fig=(url,name,caption,video='')=>({url,name,caption,video});
+const fig=(url,name,caption,video='',phase='')=>({url,name,caption,video,phase});
 const study=(label,body,plate)=>({label,body,plate});
 const cases=[
 {
@@ -284,21 +284,21 @@ const cases=[
  history:'A middle-aged man developed progressive leg weakness, sensory loss and urinary symptoms.',
  anchor:'CASE 1',
  steps:[
-  study('Localize the shunt','Two branches of the right T12 segmental artery converge at the nerve root sleeve. A single vein fills early and carries arterial blood toward the cord.',4),
-  study('Trace the collateral supply','Injection of the left T12 artery also fills the right-sided shunt through paravertebral collaterals. Closing only a proximal feeder could leave this route open.',0),
+  study('Localize the shunt','Two branches of the right T12 segmental artery converge at the nerve root sleeve. A single vein fills early and carries arterial blood toward the cord.',0),
+  study('Trace the collateral supply','Injection of the left T12 artery also fills the right-sided shunt through paravertebral collaterals. Closing only a proximal feeder could leave this route open.',1),
   study('Follow venous reflux','The draining vein loops back on itself and joins a dilated spinal vein. Delayed images show sparse radicular outflow and drainage extending cranially to the petrosal region.',2),
   study('Check venous return','After n-BCA embolization, neither T12 injection filled the shunt. The spinal vein reappeared in the venous phase of the anterior spinal artery injection. The patient improved.',8)
  ],
  figs:[
+  fig(base1+'5.jpg','Selective right T12 injection','Two small arterial pedicles converge on the same early draining vein. Compare the opposite-side injection in figure 2.'),
   fig(base1+'1.jpg','T12 segmental angiography','The left panel shows two feeders in yellow and the shunt in red. The right panel shows cross-filling from left T12.','y0RV8Hm-H60'),
-  fig(base1+'5.jpg','Selective right T12 injection','Two small arterial pedicles converge on the same early draining vein. Compare the opposite-side injection in figure 1.'),
   fig(base1+'2.jpg','Thoracic venous drainage','Only one upper thoracic radicular outlet is visible on the delayed run, approximately 40 seconds after injection.','hSyEbMtU8Yc'),
   fig(base1+'3.jpg','Craniocervical outflow','Delayed opacification reaches the region of the petrosal sinus.','pwYVtXdB8DI'),
-  fig(base1+'4.jpg','Before embolization','The anterior spinal artery (ASA) fills, but the expected delayed spinal vein is absent in this run.','_kLtdOytiaM'),
+  fig(base1+'4.jpg','Before embolization','The anterior spinal artery (ASA) fills, but the expected delayed spinal vein is absent in this run.','_kLtdOytiaM','before'),
   fig(base1+'6.jpg','Dominant inferior feeder','The microcatheter injection shows the common venous recipient beyond the fistulous zone.'),
   fig(base1+'7.jpg','Embolic cast','Compare the cast with the preceding microangiogram. The cast extends across the shunt into the proximal vein.','WNSPh-k4B-c'),
   fig(base1+'8.jpg','Bilateral control injections','Neither the right nor the left T12 injection shows residual shunting.'),
-  fig(base1+'9.jpg','After embolization','On the delayed image after anterior spinal artery (ASA) filling, the spinal vein is visible again.','F_mZXw_Ww1c')
+  fig(base1+'9.jpg','After embolization','On the delayed image after anterior spinal artery (ASA) filling, the spinal vein is visible again.','F_mZXw_Ww1c','after')
  ]
 },
 {
@@ -376,9 +376,9 @@ const cases=[
   fig(base5+'Fistula_Embo_myelogram.png','Myelography','Serpiginous intradural vessels parallel those on MRI.'),
   fig(base5+'Fisula_Embo_angio_fistula.png','Left T10 injection','The arterial injection rapidly fills a descending perimedullary vein.'),
   fig(base5+'Fisula_Embo_angio_fistula_distal.png','Right L5 venous outlet','Trace the descending venous column to the major visible outlet at right L5.'),
-  fig(base5+'Fisula_Embo_angio_ASA_pre_embo.png','Left L1 before treatment','The anterior spinal artery fills without the expected delayed venous return.'),
+  fig(base5+'Fisula_Embo_angio_ASA_pre_embo.png','Left L1 before treatment','The anterior spinal artery fills without the expected delayed venous return.','','before'),
   fig(base5+'Fisula_Embo_angio_micro_pre_nBCA.png','Selective microangiography','The orange arrow identifies an additional arterial contributor from below.'),
-  fig(base5+'Fisula_Embo_angio_ASA_post_embo.png','Left L1 after treatment','The spinal vein now fills on delayed images. Use Show before to compare the pretreatment run.'),
+  fig(base5+'Fisula_Embo_angio_ASA_post_embo.png','Left L1 after treatment','The spinal vein now fills on delayed images. Use Show before to compare the pretreatment run.','','after'),
   fig(base5+'Fisula_Embo_post_embo_CT.png','Coronal CT after embolization','CT shows a separate distal fragment of the cast in a loop of the posterior spinal vein.')
  ]
 }];
@@ -1072,8 +1072,8 @@ function showFig(n){
  $('figTitle').textContent=(figNo+1)+' / '+figs.length+'  ·  '+f.name;
  $('imgNote').textContent=f.caption;
  $('original').href=f.url;
- const pair=ci===0?[3,8]:ci===4?[4,6]:null;
- const compare=$('compare'),active=pair&&pair.includes(figNo);
+ const pair=['before','after'].map(phase=>figs.findIndex(item=>item.phase===phase));
+ const compare=$('compare'),active=Boolean(f.phase)&&pair.every(i=>i>=0);
  compare.hidden=!active;
  if(active){
   const after=figNo===pair[1];
