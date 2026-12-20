@@ -103,7 +103,7 @@ body.expanded{overflow:hidden}
 #figTitle{font-weight:560;font-size:1.02rem;flex:1;text-align:center}
 #imgNote{color:#c0c3d1;line-height:1.45;font-size:.93rem}
 .strip{gap:6px}.strip button{padding:0 11px;font-size:.8rem;min-height:33px}
-#credit{font-size:.78rem;color:var(--muted)}#credit a{font:inherit}
+#compare{font-size:.8rem;min-height:33px;border-color:#584576;color:#dfcbff;background:#251e37}#compare:hover{background:#473660}#credit{font-size:.78rem;color:var(--muted)}#credit a{font:inherit}
 dialog{color:#f2f1fb;background:#171822;border:1px solid #3b3b4a;border-radius:16px;padding:24px;width:min(500px,93vw);max-height:86dvh;box-shadow:0 18px 54px #000a}
 dialog::backdrop{background:#03040acc;backdrop-filter:blur(6px)}
 .dialogHead{justify-content:space-between;margin-bottom:15px;gap:10px}
@@ -114,7 +114,7 @@ dialog button.well{margin:6px 4px 0 0}dialog hr{margin:18px 0}
 @media(min-width:851px) and (max-height:805px){
 #app{grid-template-rows:59px minmax(0,1fr) 86px}
 nav{padding-top:9px;padding-bottom:9px}.toolbar{padding-top:12px}.viewbar{padding-bottom:12px}
-#notes{padding-top:20px}.pretitle{margin-bottom:7px}#history{margin-top:9px;font-size:.93rem}hr{margin:16px 0}.step{padding-bottom:9px}.step p{line-height:1.48;padding-top:4px;font-size:.9rem}.footer{padding-top:10px;padding-bottom:12px}#steps{margin-top:8px}
+#notes{padding-top:20px}.pretitle{margin-bottom:7px}#history{margin-top:9px;font-size:.93rem}hr{margin:16px 0}.step{padding-bottom:8px}.step:last-child{padding-bottom:0}.step p{line-height:1.48;padding-top:4px;font-size:.9rem}.footer{padding-top:10px;padding-bottom:12px}#steps{margin-top:8px}
 }
 @media(min-width:851px) and (max-width:1120px){
 :root{--side:341px;--gap:15px}.cluster button span,#tip,.legend{display:none}.cluster button{padding:0 8px}.case-link{gap:7px}.case-link .mini{width:33px}.footer{gap:6px}
@@ -145,6 +145,13 @@ hr{margin:17px 0}.pretitle{display:none}
 .viewbar{gap:4px}.view-select{padding:0 9px;font-size:.81rem;gap:5px}.view-select .ico:first-child{width:16px}
 #play{font-size:.81rem;padding:0 12px;min-width:100px;gap:6px}.zoom button{width:31px}
 #media{gap:7px;padding:10px var(--gap)}#figTitle{font-size:.88rem}#imgNote{font-size:.85rem}#credit{font-size:.71rem}.mediaHead button{min-height:31px}.mediaFoot{gap:5px}.strip button{font-size:.78rem;padding:0 7px}.mediaFoot a{font-size:.75rem}#selected{font-size:.83rem}
+}
+@media(max-width:550px){
+.mediaFoot:has(#compare:not([hidden])){flex-wrap:wrap;row-gap:6px}
+.mediaFoot:has(#compare:not([hidden])) #compare{order:4}
+.mediaFoot:has(#compare:not([hidden])) #movie:not([hidden]){margin-left:auto}
+.mediaFoot:has(#compare:not([hidden])) #original{margin-left:6px}
+.mediaFoot:has(#compare:not([hidden])) #compare{width:100%;min-height:30px}
 }
 @media(max-width:390px){
 :root{--gap:8px}header{gap:9px;padding:0 10px}h1{padding-left:9px;font-size:.98rem}.tools button,.tools #reset{width:32px}
@@ -202,6 +209,7 @@ hr{margin:17px 0}.pretitle{display:none}
 <figure id="imagePane"><p id="msg" role="status"></p><img id="plate" alt="" referrerpolicy="no-referrer" draggable="false" hidden></figure>
 <p id="imgNote"></p>
 <div class="mediaFoot"><div class="strip"><button class="well" id="imgMinus" aria-label="Zoom image out"><i data-i="minus"></i></button><button class="well" id="imgFit">Fit</button><button class="well" id="imgPlus" aria-label="Zoom image in"><i data-i="plus"></i></button></div>
+<button id="compare" class="well" hidden></button>
 <a id="movie" target="_blank" rel="noopener noreferrer">Watch run<i data-i="ext"></i></a>
 <a target="_blank" id="original" rel="noopener noreferrer">Open figure<i data-i="ext"></i></a></div>
 <p id="credit">Original images by Maksim Shapiro, MD · <a href="https://neuroangio.org/spinal-vascular-anatomy/spinal-dural-avf/cases-spinal-dural-avf/" rel="noopener noreferrer" target="_blank">Neuroangio.org</a></p>
@@ -290,7 +298,7 @@ const cases=[
   fig(base1+'6.jpg','Dominant inferior feeder','The microcatheter injection shows the common venous recipient beyond the fistulous zone.'),
   fig(base1+'7.jpg','Embolic cast','Compare the cast with the preceding microangiogram. The cast extends across the shunt into the proximal vein.','WNSPh-k4B-c'),
   fig(base1+'8.jpg','Bilateral control injections','Neither the right nor the left T12 injection shows residual shunting.'),
-  fig(base1+'9.jpg','After embolization','The spinal vein now opacifies on the delayed image after ASA filling. Compare with figure 5.','F_mZXw_Ww1c')
+  fig(base1+'9.jpg','After embolization','On the delayed image after anterior spinal artery (ASA) filling, the spinal vein is visible again.','F_mZXw_Ww1c')
  ]
 },
 {
@@ -355,13 +363,13 @@ const cases=[
 },
 {
  id:'left-t10',short:'Left T10',sub:'Caudal drainage',site:'Thoracic',title:'Left T10 fistula',
- history:'A woman in her 60s had exertional leg weakness that improved with rest, gluteal heaviness and mild urinary leakage. The neurologic examination was normal.',
+ history:'A woman in her 60s reported leg weakness with walking, gluteal heaviness and urinary leakage. Her neurologic exam was normal.',
  anchor:'CASE 6',
  steps:[
-  study('Locate the low shunt point','The left T10 injection shows a shunt just below the root sleeve. MRI and myelography show prominent perimedullary veins, and MRI shows cord edema.',2),
+  study('Locate the low shunt point','Left T10 angiography localizes the shunt just below the root sleeve. MRI shows dilated perimedullary veins and cord edema.',2),
   study('Identify the second feeder','A smaller dural artery enters from below. The low position raised the possibility of an epidural fistula, although no epidural venous pouch was apparent.',5),
   study('Follow flow toward L5','The dominant venous route descends to a right L5 emissary vein. A separate left L1 injection opacifies the artery of Adamkiewicz without the usual spinal venous phase.',3),
-  study('Compare the venous phases','Part of the embolic cast extended into a surface vein. The left L1 injection nevertheless showed restored venous return through a loop previously filled by the shunt.',6)
+  study('Compare the venous phases','Part of the embolic cast extended into a surface vein. The left L1 injection still showed restored venous return through a loop previously filled by the shunt.',6)
  ],
  figs:[
   fig(base5+'Fistula_Embo_MRI.png','Thoracolumbar MRI','Dilated veins surround the edematous cord.'),
@@ -370,7 +378,7 @@ const cases=[
   fig(base5+'Fisula_Embo_angio_fistula_distal.png','Right L5 venous outlet','Trace the descending venous column to the major visible outlet at right L5.'),
   fig(base5+'Fisula_Embo_angio_ASA_pre_embo.png','Left L1 before treatment','The anterior spinal artery fills without the expected delayed venous return.'),
   fig(base5+'Fisula_Embo_angio_micro_pre_nBCA.png','Selective microangiography','The orange arrow identifies an additional arterial contributor from below.'),
-  fig(base5+'Fisula_Embo_angio_ASA_post_embo.png','Left L1 after treatment','The spinal vein now fills on delayed images. Compare with the pretreatment run in figure 5.'),
+  fig(base5+'Fisula_Embo_angio_ASA_post_embo.png','Left L1 after treatment','The spinal vein now fills on delayed images. Use Show before to compare the pretreatment run.'),
   fig(base5+'Fisula_Embo_post_embo_CT.png','Coronal CT after embolization','CT shows a separate distal fragment of the cast in a loop of the posterior spinal vein.')
  ]
 }];
@@ -617,7 +625,7 @@ function anatomy(){
   }
   tag('Spinal vein',vein[8],1,-8,blue,'Spinal vein');
   tag('Draining vein',drain[5],-1,-36,blue,'Draining vein',post?3:1);
-  tag('Anterior spinal artery',asa[6],-1,-12,common,'ASA',2);
+  tag('Anterior spinal artery',asa[8],-1,-12,common,'ASA',2);
   if(step===2)tag('Caudal branch',[2.7,-23,5.1],1,2,blue,'Caudal vein',2);
  }else if(ci===1){
   const B=[24,21,15];
@@ -855,18 +863,19 @@ function callouts(w,h){
   if(w/2-abs(x-w/2)<tw+pad+17&&s*(x-w/2)>0){txt=item.short;tw=ctx.measureText(txt).width}
   if((s<0?x:w-x)<tw+pad+12){if(item.priority>0)continue;s=-s}
   const heightPad=small?15:22;
-  const ty=clamp(y+item.dy*clamp(h/550,.56,1.5),heightPad,h-heightPad-((s<0||w>1120)&&abs(x-w*.5)>w*.23?45:0));
+  const cap=s<0?(small?69:91):w>1120?67:heightPad;
+  const ty=clamp(y+item.dy*clamp(h/550,.56,1.5),heightPad,h-cap);
   (s<0?left:right).push({x,y,ty,s,txt,tw,priority:item.priority,col:item.col,orig:item.name})
  }
  for(const list of [left,right]){
   list.sort((a,b)=>a.ty-b.ty);
   let last=12-space;
   for(let item of list){item.ty=max(last+space,item.ty);last=item.ty}
-  last=h-12+space;
+  last=h-(list===left?(small?69:91):w>1120?67:13)+space;
   for(let j=list.length-1;j>=0;j--){const o=list[j];o.ty=min(o.ty,last-space);last=o.ty}
   for(const {x,y,ty,s,txt,tw,col,priority,orig} of list){
    const stem=small?12:mid?25:38,edge=s<0?pad+tw:w-pad-tw;
-   const pos=w/2+s*min(w*(small?.31:.32),k*(small?33:35));
+   const pos=w/2+s*min(w*(small?.33:.335),k*(small?40:52));
    let tx=s<0?max(edge,min(pos,x-stem)):min(edge,max(pos,x+stem));
    let end=tx-s*8,elbow=end-s*min(abs(x-end)*.47,small?16:42);
    if(ty<9||abs(end-x)<4)continue;
@@ -889,7 +898,7 @@ function compass(){
  const items=[];
  for(const [i,tag] of ['RL','IS','PA'].entries())for(const s of [1,-1]){
   const x=r[i]*s,y=-r[i+3]*s,z=r[i+6]*s;
-  if(hypot(x,y)<.32)continue;
+  if(hypot(x,y)<.46)continue;
   items.push([z,x,y,tag[(s+1)/2],i])
  }
  for(const [z,x,y,label,i] of items.sort((a,b)=>a[0]-b[0])){
@@ -909,7 +918,7 @@ function requestDraw(fast=false){
 let runFrame=0,startTime=0;
 function particles(now){
  flo.clearRect(0,0,W,H);
- if(!playing||step===3||media)return;
+ if(!playing||step===3||media||!rotation)return;
  flo.save();flo.lineCap='round';flo.lineJoin='round';
  for(const item of trace){
   const {points:p,dist,range:[lo,hi],object:o}=item;
@@ -957,7 +966,7 @@ function play(on){
 }
 function showAngle(s){$('viewName').textContent=s;$('view').value=s}
 function setAngle(name,fit=true){
- const views={Oblique:[[21,10],[-17,6],[23,6],[-31,10],[-14,15]][ci],Anterior:[0,0],Posterior:[180,0],Left:[-90,0],Right:[90,0],Axial:[0,-90]};
+ const views={Oblique:[[21,10],[-17,6],[5,6],[24,10],[-14,15]][ci],Anterior:[0,0],Posterior:[180,0],Left:[-90,0],Right:[90,0],Axial:[0,-90]};
  [yaw,pitch]=views[name]||views.Oblique;
  showAngle(name);
  if(fit){zoom=1;panX=panY=0}
@@ -1063,6 +1072,15 @@ function showFig(n){
  $('figTitle').textContent=(figNo+1)+' / '+figs.length+'  ·  '+f.name;
  $('imgNote').textContent=f.caption;
  $('original').href=f.url;
+ const pair=ci===0?[3,8]:ci===4?[4,6]:null;
+ const compare=$('compare'),active=pair&&pair.includes(figNo);
+ compare.hidden=!active;
+ if(active){
+  const after=figNo===pair[1];
+  compare.textContent=after?'Show before':'Show after';
+  compare.title='Compare anterior spinal artery injections before and after embolization';
+  compare.onclick=()=>{showFig(pair[after?0:1]);setHash()}
+ }
  $('movie').hidden=!f.video;
  if(f.video)$('movie').href='https://www.youtube.com/watch?v='+f.video;
  $('movie').firstChild.nodeValue=ci===3?'Surgery video':'Watch run';
@@ -1100,7 +1118,10 @@ function updateText(){
  $('mobileCases').value=ci;
  $$('.case-link').forEach((b,i)=>b.setAttribute('aria-current',String(i===ci)));
  $('steps').innerHTML=c.steps.map((t,i)=>'<div class="step"><button class="step-h" aria-expanded="false" aria-controls="info'+i+'"><span class="num">'+(i+1)+'</span>'+t.label+icon('down')+'</button><p id="info'+i+'" hidden>'+t.body+'</p></div>').join('');
- $$('.step-h').forEach((b,i)=>b.onclick=()=>changeStep(i));
+ $$('.step-h').forEach((b,i)=>b.onclick=()=>{
+  changeStep(i);
+  if(matchMedia('(max-width:850px)').matches&&$('viewer').getBoundingClientRect().bottom<180)$('viewer').scrollIntoView({block:'start'})
+ });
  document.title=c.title+' | Spinal dural AVF | MattVoxel'
 }
 function changeStep(n,record=true){
