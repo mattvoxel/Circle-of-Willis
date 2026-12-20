@@ -199,6 +199,58 @@ aside{scroll-padding-top:80px;overscroll-behavior:contain}
  #viewer .toolbar>button{padding-inline:4px}
  #viewer .toolbar .chooser:not(.slim){min-width:78px}
 }
+
+#boneControls{display:flex;align-items:center;gap:7px;flex:0 1 auto;min-width:0;margin-left:auto}
+#boneControls button{min-height:33px;gap:6px;padding:0 7px;font-size:inherit;color:#a3a0b4;white-space:nowrap}
+#boneControls button[aria-pressed=true]{color:#cbd9f4;background:#191d29;border-color:#353c50}
+#boneControls button:not([aria-pressed=true]) svg{opacity:.65}
+#boneControls .ico{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linejoin:round}
+#boneFade{appearance:none;width:clamp(76px,9vw,130px);height:32px;min-width:42px;margin:0 3px;touch-action:pan-y;background:linear-gradient(90deg,#9aabcb var(--alpha),#363848 var(--alpha)) no-repeat center / 100% 4px;outline-offset:0}
+#boneFade::-webkit-slider-thumb{appearance:none;width:15px;height:15px;background:#c1d4ef;border:1px solid #eef5ff;border-radius:50%;box-shadow:0 1px 4px #0008}
+#boneFade::-moz-range-thumb{width:15px;height:15px;background:#c1d4ef;border:1px solid #eef5ff;border-radius:50%}
+#legend{min-height:50px;gap:clamp(10px,1.25vw,20px)}
+#viewer{container-name:viewer;container-type:inline-size}
+@container viewer (max-width:600px){
+ #legend{font-size:.79rem;padding-inline:10px;gap:11px}
+ #legend>span{white-space:nowrap;gap:4px}
+ #legend i{width:11px}
+ #boneControls{gap:4px}
+ #boneControls button{min-width:32px;min-height:32px;padding:0 5px}
+ #boneControls button span{display:none}
+ #boneFade{width:84px;max-width:100%}
+}
+@container viewer (max-width:420px){
+ #legend{padding-inline:8px;gap:8px}
+ #boneFade{width:68px}
+ #legend:has(.traced:not([hidden])) #boneFade{width:55px}
+}
+@container viewer (max-width:353px){
+ #legend{font-size:.72rem;padding-inline:5px;gap:6px}
+ #legend i{width:9px}
+ #boneFade{width:52px}
+ #legend:has(.traced:not([hidden])) #boneFade{width:43px}
+}
+@media(max-width:760px),(max-height:510px),(min-width:761px) and (max-height:760px){
+ #legend{min-height:39px;padding-block:3px}
+}
+@media(orientation:landscape) and (max-height:510px){
+ #legend{min-height:33px;padding-block:0}
+ #boneControls button{min-height:28px}
+}
+
+@container viewer (max-width:340px){
+ #legend:has(.traced:not([hidden])){gap:4px;font-size:.68rem}
+ #legend:has(.traced:not([hidden]))>span{gap:2px}
+}
+
+@media(min-width:761px) and (min-height:511px){
+ @container viewer (max-width:605px){
+  #nav{grid-template-columns:repeat(4,36px);bottom:7px;right:9px}
+  #nav button{width:36px;min-height:35px;height:35px;border:0}
+  #nav button+button{border-left:1px solid #2e2d38}
+  #orient{bottom:3px;left:6px;width:58px;height:58px}
+ }
+}
 </style>
 </head>
 <body>
@@ -230,7 +282,10 @@ aside{scroll-padding-top:80px;overscroll-behavior:contain}
 <div id="nav"><button id="plus" data-i="plus" aria-label="Zoom in" title="Zoom in"></button><button id="minus" data-i="minus" aria-label="Zoom out" title="Zoom out"></button><button id="fit" data-i="fit" title="Fit and center" aria-label="Fit and center"></button><button id="expand" data-i="expand" title="Expand model" aria-label="Expand model" aria-pressed="false"></button></div>
 <div id="badge" hidden>Classic anatomy</div>
 </div>
-<div id="legend"><span id="key"><i></i><span id="colorName">In focus</span></span><span class="larger"><i></i>Larger</span><span class="smaller"><i></i>Smaller</span><span class="traced" hidden><i></i>Trace</span><span class="hint">Drag to rotate<span> · Scroll to zoom</span></span></div>
+<div id="legend"><span id="key"><i></i><span id="colorName">In focus</span></span><span class="larger"><i></i>Larger</span><span class="smaller"><i></i>Smaller</span><span class="traced" hidden><i></i>Trace</span><div id="boneControls" role="group" aria-label="Bone reference">
+<button type="button" id="bones" title="Hide bones" aria-label="Hide bones" aria-pressed="true"><svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="M15 4.5a3 3 0 1 1 6 0 3 3 0 0 1-1.5 5.6 4 4 0 0 1-1.8-.5l-8.1 8.1c.3.5.5 1.1.5 1.8A3 3 0 0 1 4.5 21a3 3 0 0 1 0-6l1.7.1 8.9-8.9z"/></svg><span>Bones</span></button>
+<input id="boneFade" type="range" min="0" max="85" value="39" step="1" aria-label="Bone opacity" title="Bone opacity">
+</div></div>
 <div id="readout" aria-live="polite"><div id="note"><h2 id="title"></h2><p id="message"></p></div><button id="unselect" data-i="close" hidden aria-label="Clear selection"></button></div>
 </section>
 <aside aria-label="Variant builder">
@@ -259,6 +314,9 @@ aside{scroll-padding-top:80px;overscroll-behavior:contain}
 <div class="row"><h2 id="helpTitle">Cerebellar arteries</h2><button data-i="close" aria-label="Close guide" data-close></button></div>
 <p>Drag to rotate. Pinch or scroll to zoom. Use two fingers or Shift and drag to pan. Select a branch to name it. The compass shows the patient’s right and left.</p>
 <p>For SCA and PICA / LSA, choose the side to edit. Each side keeps its own settings. Compare temporarily shows classic anatomy. Trace supply outlines one route in mint without changing the variant.</p>
+<h3>Bone reference</h3>
+<p>Tap the bone icon to hide or show the skull base. Drag the slider beside it to adjust opacity. The bones rotate and zoom with the vessels. With labels enabled, hover over a bone or tap it to see its name.</p>
+<p>Look for the sloping clivus, petrous ridges and foramen magnum. The PICA views add the atlas (C1). The lateral spinal view also shows the axis (C2) and dens. Bone surfaces are schematic landmarks, not a segmentation of a patient scan.</p>
 <h3>Superior cerebellar artery (SCA)</h3>
 <p>Follow the distal basilar artery (BA) to the SCA below the posterior cerebral artery. Vary the relative caliber of the rostral vermian and caudal hemispheric branches. Compare an early fork with separate BA origins or an origin from the first segment of the posterior cerebral artery (P1).</p>
 <h3>Posterior inferior cerebellar arteries (PICAs)</h3>
@@ -272,6 +330,7 @@ aside{scroll-padding-top:80px;overscroll-behavior:contain}
 <a target="_blank" rel="noopener noreferrer" href="https://pubmed.ncbi.nlm.nih.gov/7354893/">Microsurgical anatomy of the superior cerebellar artery</a>
 <a target="_blank" rel="noopener noreferrer" href="https://pubmed.ncbi.nlm.nih.gov/23172540/">Bihemispheric posterior inferior cerebellar artery</a>
 <a target="_blank" rel="noopener noreferrer" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4757150/">Double origin of the posterior inferior cerebellar artery</a>
+<a target="_blank" rel="noopener noreferrer" href="https://pubmed.ncbi.nlm.nih.gov/15269464/">Vertebral artery in relationship to C1 and C2</a>
 </dialog>
 <dialog id="downloads" aria-labelledby="saveTitle"><div class="row"><h2 id="saveTitle">Save this view</h2><button data-i="close" aria-label="Close save options" data-close></button></div>
 <button id="image" data-i="camera">Save image<span>PNG</span></button>
@@ -295,7 +354,7 @@ const variantsByMode=[
  [['descending','LSA from PICA'],['c1','PICA from C1'],['c2','PICA from C2'],['double','Double origin · V4 and C1 unite'],['split','Duplicated PICA · separate trunks']]
 ];
 const ranges=[['Branch balance','Vermian','Hemispheric'],['PICA balance','Left PICA','Right PICA'],['Limb balance','V4 limb','C1 limb']];
-const V4=[8,0,11],M=[15,2,4],J=[15,-3,-4],T=[10,7,-25],C1=[14,-15,-4],C2=[17,-31,4];
+const V4=[8,0,11],M=[15,2,4],J=[15,-3,-4],T=[10,7,-25],C1=[14,-15,-4],C2=[17.8,-27.7,4.6];
 const B=[0,7,13],A=[0,16,14],O=[0,11,14],U=[0,12.8,14],DWN=[0,8,14];
 const upperLoop=[J,[14,-7,-8],[11,-12,-12],[6.4,-14,-15],[4.4,-10,-16],[5.1,-1,-15],[8.1,5,-15],[11,10,-19],[10,9,-23],T];
 function anatomy(mode,state,side,isolate){
@@ -382,7 +441,7 @@ function anatomy(mode,state,side,isolate){
    const signed=s===dom?mag:-mag,omit=both&&s===other;
    const du=1+signed*.39,fromC2=k==='c2',descending=k==='descending';
    const a=(...args)=>add(s,...args);
-   const VAstart=paired?[[17,-26,-2],[17.4,-21,-3],[16.8,-17.4,-4],C1]:[[17,-41,4],C2,[18,-26,5],[19,-19,3],[17.4,-15.5,0],C1];
+   const VAstart=paired?[[18,-26,5],[19,-19,3],[17.4,-15.5,0],C1]:[[17,-41,4],C2,[18.4,-24.5,4.5],[19,-19,3],[17.4,-15.5,0],C1];
    const junction=fromC2?C2:C1;
    const d=low?3.18:3.55;
    a('VA','Vertebral artery','VA',paired?VAstart:VAstart.slice(0,2),3.9,3.84);
@@ -405,7 +464,7 @@ function anatomy(mode,state,side,isolate){
    if(!paired){
     if(!descending){
      const rc=cervical?(double?1.59+.74*n:split?1.8:2.42):1.18;
-     a('Root',fromC2?'C2 radiculopial artery':'C1 radiculopial artery',fromC2?'C2 feeder':'C1 feeder',fromC2?[junction,[14,-30,1],[11,-29,-3],[8,-30,-6],cord]:[junction,[11,-16,-6],[9,-17.6,-7],cord],rc,rc*.9);
+     a('Root',fromC2?'C2 radiculopial artery':'C1 radiculopial artery',fromC2?'C2 feeder':'C1 feeder',fromC2?[junction,[15.2,-26.4,.6],[11,-26,-3.6],[8,-28,-6.1],cord]:[junction,[11,-16,-6],[9,-17.6,-7],cord],rc,rc*.9);
     }else{
      a('Down','Descending lateral spinal artery from PICA','LSA origin',[M,[12,-3,2],[9,-6,-1],[6,-11,-4],cord],1.42,1.07);
     }
@@ -416,7 +475,7 @@ function anatomy(mode,state,side,isolate){
     if(cervical){
      const cD=double?1.47+.68*n:split?1.62:2.11;
      const asc=[cord,...(fromC2?[[6.7,-27,-5],[5.5,-22,-6],[6,-17,-6]]:[]),[6.5,-13,-5],[8,-9,-4],[11,-6,-5]];
-     if(split)asc.push([13,-7,-9],[15,-11,-12],[13,-12,-17],[12,-8,-20],[14,-2,-21],[16,3,-23],[17,4,-26]);
+     if(split)asc.push([12,-7,-9],[12.5,-10,-12],[12,-12,-17],[12,-8,-20],[14,-2,-21],[16,3,-23],[17,4,-26]);
      else asc.push(J);
      a('Asc',split?'C1 PICA via lateral spinal artery':'Ascending lateral spinal channel',split?'C1 PICA':double?'C1 limb':'Ascending LSA',asc,cD,cD*.92,false,Math.sign(cD-1.47));
     }
@@ -550,6 +609,11 @@ function fitScene(){
  }
  for(const branch of tree)if(!branch.detail||detail)for(const p of branch.pts)include(p,p[3]);
 
+ if(boneStrength)for(let i=0;i<=mode+1;i++){
+  if(!bSurfaces[i])continue;
+  const v=bSurfaces[i].v;
+  for(let j=0;j<v.length;j+=7)include([v[j],v[j+1]-(mode===0?18:0),v[j+2]],.5);
+ }
  const sc=Math.min((w-20)/(r-l),(h-16)/(b-t))*.92;
  zoom=sat(sc/baseSize,.45,6);pan=[-(r+l)*zoom*baseSize/2,-(b+t)*zoom*baseSize/2];invalidate()
 }
@@ -567,7 +631,9 @@ function frameGeometry(w,h){
    return [(l+r)/2,r-l];
   });
   const center=[0,1,2].map(i=>bounds.reduce((sum,b,j)=>sum+b[0]*m[3*j+i],0));
-  frameBox={id,center,w:bounds[0][1]+10,h:bounds[1][1]+9};
+  const up=fitView==='Oblique'?(mode===0?4.3:mode===2?1.6:0):0;
+  for(let i=0;i<3;i++)center[i]+=m[3+i]*up;
+  frameBox={id,center,w:bounds[0][1]+(isolate?13:20),h:bounds[1][1]+(mode===2?16:mode===0?26:16)};
  }
  return [Math.min((w-18)/frameBox.w,(h-10)/frameBox.h),frameBox.center];
 }
@@ -585,10 +651,10 @@ function landmark(){
   const dir=side==='R'?-1:1;
   ctx.font='500 12px -apple-system,BlinkMacSystemFont,Arial,sans-serif';ctx.textBaseline='middle';
   ctx.fillStyle='#9794ab';ctx.strokeStyle='#68627f';ctx.setLineDash([2,3]);
-  for(const [level,[x,y,z]] of [['C1',C1],['C2',C2]]){
-   const [X,Y]=project([x*dir,y,z]),sign=X<W/2?-1:1;
-   const tx=X/D+sign*(scale*10+15);
-   if(tx<19||tx>W/D-19)continue;
+  for(const [level,[x,y,z]] of [['C1',boneStrength?[20,-21,4]:C1],['C2',boneStrength?[16,-34,6]:C2]]){
+   const [X,Y]=project([x*dir,y,z]),sign=Math.abs(axes[0])>.28?Math.sign(dir*axes[0]):X<W/2?-1:1;
+   const tx=sat(X/D+sign*(scale*9+14),24,W/D-24);
+   if(sign*(tx-X/D)<10||Y/D<12||Y/D>H/D-10)continue;
    levelRects.push([tx-(sign>0?0:19),Y/D,tx+(sign>0?19:0)]);
    ctx.textAlign=sign>0?'left':'right';ctx.fillText(level,tx,Y/D);
    ctx.beginPath();ctx.moveTo(X/D,Y/D);ctx.lineTo(tx-sign*3,Y/D);ctx.stroke();
@@ -662,6 +728,7 @@ function build(smooth=false){
  sync();
 }
 function sync(){
+ syncBoneUI();
  const n=mode===1?state.n:state[side].n,kind=activeVariant();
  $('tip').hidden=true;
  for(const b of document.querySelectorAll('[data-side]')){
@@ -772,6 +839,358 @@ function sweep(x,y,z,r,u,v,w,s,id){
   }
  }
 }
+function boneFactory(){
+const sat=(x,l=0,h=1)=>Math.min(h,Math.max(l,x)),lerp=(x,y,t)=>x+(y-x)*t;
+
+// Closed isosurfaces for schematic craniovertebral landmarks, in patient space.
+// Positive Y is cranial. Positive Z points anteriorly. Distances are model units.
+const boneShapes=(()=>{
+ const sq=v=>v*v;
+ function join(a,b,k=1.8){
+  const t=Math.max(0,k-Math.abs(a-b));
+  return Math.min(a,b)-t*t/(4*k);
+ }
+ const cut=(a,b,k=.55)=>-join(-a,b,k);
+ const clip=(a,b,k=.8)=>-join(-a,-b,k);
+ function oval(x,y,z,w,h,d){
+  return (Math.sqrt(sq(x/w)+sq(y/h)+sq(z/d))-1)*Math.min(w,h,d);
+ }
+ function rod(x,y,z,x0,y0,z0,dx,dy,dz,r0,r1=r0){
+  x-=x0;y-=y0;z-=z0;
+  const t=sat((x*dx+y*dy+z*dz)/(dx*dx+dy*dy+dz*dz));
+  return Math.sqrt(sq(x-t*dx)+sq(y-t*dy)+sq(z-t*dz))-r0-(r1-r0)*t;
+ }
+ // Shallow paired cerebellar fossae and an internal occipital crest.
+ function occipital(xx,y,z){
+  const x=Math.abs(xx);
+  const wave=.35*Math.sin(.34*x+.19*z)*Math.sin(.21*z-.25*y)+.2*Math.sin(.18*xx+.26*y);
+  const ridge=Math.max(0,1-x*.21)*sat((-z-15)/14);
+  const r=Math.sqrt(sq(x/54)+sq((z+9)/46)+sq((y-20-ridge*2.9)/38));
+  const sulcus=1.38*sat((-z-20)/11)*Math.exp(-sq((y-8.4-1.8*Math.sin(.15*x))/2.22));
+  let bowl=(1-r)*39+sulcus;
+  const thick=3.2+1.9*ridge+.8*sat((z+40)/22);
+  let q=clip(-bowl-thick+sulcus*.33,bowl,1.2);
+  q=clip(q,y-(14+.12*x+1.7*Math.cos(.16*x)),1.9);
+  q=clip(q,z-(17-.48*x),2.1);
+  if(x<32&&z>-15){
+   // Basiocciput, sloping clivus and dorsum sellae with posterior clinoids.
+   const base=oval(x,y+10,z-12,21,7.4,11);
+   q=join(q,base,3);
+   q=join(q,oval(x-19,y+11.5,z+4,6.2,3.55,10.35),1.7);
+   const h=sat((y+12)/47),w=15-6*h+1.7*Math.sin(6.28*h);
+   const plane=z-(18.5+11.4*h+1.4*Math.sin(h*4.1))-.009*x*x;
+   let cl=clip(Math.abs(plane)-(4.5-2.4*h),x-w,2.2);
+   cl=clip(cl,Math.abs(y-10)-23,1.95);
+   cl=clip(cl,Math.abs(plane*.78)+x*.72-w*.85,1.9);
+   q=join(q,cl,3.5);
+   q=join(q,rod(x,y,z,0,33,29.5,7.1,1.2,.1,1.7,2.1),1.5);
+   q=join(q,oval(x-7.6,y-35.6,z-30.4,2.3,1.9,2.6),1);
+   // Occipital condyles converge anteriorly and have distinct lower facets.
+   const cx=x-(15-.21*(z-5));
+   let cond=oval(cx,y+12,z-6,5.3,6.5,9);
+   cond=clip(cond,-16.6-y+.07*(z-6)+.18*cx,1.5);
+   q=join(q,cond,2.2);
+   q=join(q,oval(cx-1,y+5,z-7.7,5.7,5.4,7),2);
+   q=join(q,oval(x-22,y+9,z-3,6,5.5,7.7),1.7);
+   q=cut(q,rod(x,y,z,11,-7,4.5,10,.3,7,1.75,1.62),.85);
+   q=cut(q,oval(x-23,y+5,z-10,4.2,11,4.8),.9);
+  }
+  // An uninterrupted aperture around the medulla and proximal V4 segments.
+  const width=14.72-.122*z;
+  const fm=(Math.sqrt(sq(x/width)+sq((z+1.25)/19.05))-1)*15;
+  q=cut(q,fm,1.35);
+  // Leave the suboccipital corridor between the condyle and posterior arch open.
+  const notch=rod(x,y,z,13,-15.7,-5.5,10,-3.2,8.7,4.1,6.4);
+  q=cut(q,notch,2.65);
+  return q+wave*.76;
+ }
+ // Petrous temporal pyramids. Anterior edge and roof meet at the petrous ridge.
+ function petrous(xx,y,z){
+  const x=Math.abs(xx),u=x-11,t=sat(u/39);
+  const v=z-(24.8-u*.69),apex=20.1+5.6*t+1.4*Math.sin(4.4*t);
+  const depth=5.3+9*t;
+  let p=clip(10-y-(14*t+5.1),y-apex+Math.abs(v-.9)*(.86-.16*t),2.1);
+  p=clip(p,Math.abs(v)-(depth-.15*Math.abs(y-8)),2.25);
+  p=clip(p,10-x+.08*(y-17),2.7);
+  p=clip(p,x-51.5+.095*(y-13),3.8);
+  p=join(p,oval(x-42,y-6,z-1.6,12.3,15.6,13),3);
+  p=join(p,oval(x-35,y-21,z-7.8,7,4.55,4.75),1.65);
+  let mast=rod(x,y,z,46,10,-2,1.7,-21,-1.5,7,3.6);
+  mast=join(mast,oval(x-48,y+1,z+3,6.5,12,6),1.85);
+  p=join(p,mast,2);
+  // Internal acoustic meatus, jugular notch and medial carotid canal.
+  p=cut(p,rod(x,y,z,21,10,3,13,2.4,11,3,2.25),.9);
+  p=cut(p,oval(x-24,y+2,z-11,4.8,7.5,5.6),1.35);
+  p=cut(p,rod(x,y,z,14,12,28,15,-6,-6,2.6,2.35),.9);
+  p=cut(p,rod(x,y,z,30,7,22,2,-11,-5,2.5,2.7),.8);
+  // Sigmoid sulcus near the medial aspect of the mastoid.
+  p=cut(p,rod(x,y,z,45,18,-13,-6,-17,2.5,4.6,4.9),1.4);
+  p=cut(p,rod(x,y,z,39,1,-10.5,-13,-8,13,4.8,3.8),1);
+  return p+.205*Math.sin(.43*xx+.28*y)*Math.sin(.37*z+y*.12)+.16*Math.cos(.36*x+.44*z);
+ }
+ // C1 ring, lateral masses, anterior/posterior tubercles, transverse processes.
+ function atlas(xx,y,z){
+  const x=Math.abs(xx),h=y+20.9;
+  const cx=x+.215*(z-6)-13;
+  let m=oval(cx,h,z-6,5.9,5.75,9.1);
+  m=clip(m,h-3.6-.09*cx-.024*sq(z-6),1.15);
+  m=clip(m,-h-4.25+.08*cx,1);
+  const r=Math.sqrt(sq(x/13.2)+sq((z-1.6)/16.4));
+  const w=z>4?2.21:1.98;
+  const arch=(Math.sqrt(sq((r-1)*13.7/w)+sq((h-.07*z)/(z>4?4.2:3.1)))-1)*w;
+  m=join(m,arch,1.7);
+  m=join(m,oval(x,h-1.5,z-19.1,3.8,3.05,2.2),1.2);
+  m=join(m,oval(x,h+.75,z+15.4,4,3.3,2.15),1.2);
+  const tip=oval(x-20.4,h+.28,z-3.85,9.2,3.42,6.2);
+  m=join(m,tip,1.85);
+  m=join(m,rod(x,h,z,18,-.5,-.45,10,-.6,2.8,2,1.4),1.15);
+  m=cut(m,oval(x-18.8-h*.09,h,z-3.65+.15*h,3.98,15,3.95),.76);
+  // The vertebral artery grooves the superior surface of the posterior arch.
+  m=cut(m,rod(x,h,z,19,6,.5,-8,-1.1,-6.8,3.81,3.18),1);
+  m=cut(m,rod(x,y,z,10,-26,-4,7,-.4,6,2.27,2.66),1.5);
+  return m+.12*Math.sin(.61*xx+.31*z)*Math.cos(.79*z-.32*h);
+ }
+ // C2 body with dens, paired superior facets, neural arch and bifid spinous tip.
+ function axis(xx,y,z){
+  const x=Math.abs(xx),h=y+34.5;
+  let b=oval(x,h+.9,z-12,9.4,8.4,8.3);
+  b=clip(b,-h-7.5+.07*z,1.55);
+  const od=rod(x,h,z,0,3,12,0,15.2,-.4,4.5,4.25);
+  b=join(b,od,2.8);
+  b=join(b,oval(x,h-18.3,z-11.9,4.5,4.1,4.2),1.2);
+  const c=x-11.3;
+  let facet=oval(c,h-3.7,z-6.75,6.35,6.5,8.95);
+  facet=clip(facet,h-7.3+.19*c+.045*(z-6),1.45);
+  b=join(b,facet,2.4);
+  b=join(b,oval(x-16.6,h+.7,z-4.4,6.8,4.45,6.15),1.9);
+  b=join(b,oval(x-12.9,h+2,z+.8,4.2,5.4,7.5),2.1);
+  b=join(b,rod(x,h,z,13,-1,-4,-10,-3,-9,3.3,3.7),1.6);
+  b=join(b,rod(x,h,z,2.1,-3,-12,-1.2,-1.3,-6,3.6,3.2),2.1);
+  b=join(b,rod(x,h,z,1.1,-4.3,-17,2.7,-2.2,-7,3.2,2.35),1.7);
+  b=join(b,oval(x-3.6,h+6,z+23.9,2.8,3.5,3),.9);
+  b=join(b,oval(x-12,h+4.25,z+2.8,4.9,4.7,5.8),2.2);
+  b=cut(b,oval(x-17.26-.055*h,h,z-4.25-.035*h,4.07,18,3.84),.9);
+  b=cut(b,rod(x,y,z,10,-26,-4,7,-.4,6,1.91,2.55),1.5);
+  return b+.15*Math.cos(.36*xx+.34*z)*Math.sin(.64*z-.38*h);
+ }
+ return {occipital,petrous,atlas,axis};
+})();
+
+// One vertex per intersected cell. Each sign-changing grid edge connects
+// the four adjacent vertices. The gradient supplies smooth surface normals.
+function contour(field,bounds,step,kind){
+ const [x0,x1,y0,y1,z0,z1]=bounds;
+ const nx=1+Math.ceil((x1-x0)/step),ny=1+Math.ceil((y1-y0)/step),nz=1+Math.ceil((z1-z0)/step);
+ const plane=nx*ny,sz=plane*nz;
+ const grid=new Float32Array(sz),index=new Int32Array(sz);
+ const edges=[0,1,2,3,4,5,6,7,0,2,1,3,4,6,5,7,0,4,1,5,2,6,3,7];
+ const corners=[0,1,nx,nx+1,plane,plane+1,plane+nx,plane+nx+1];
+ const verts=[],faces=[],v=new Float32Array(8);
+ for(let k=0;k<nz;k++){
+  const z=z0+k*step;
+  for(let j=0;j<ny;j++){
+   const y=y0+j*step;
+   for(let i=0,idx=k*plane+j*nx;i<nx;i++,idx++){
+    grid[idx]=field(x0+i*step,y,z);
+   }
+  }
+ }
+ function quad(p,u,w){
+  const a=index[p],b=index[p-u],c=index[p-u-w],d=index[p-w];
+  faces.push(a,b,c,a,c,d);
+ }
+ for(let k=0;k<nz-1;k++)for(let j=0;j<ny-1;j++)for(let i=0,p=k*plane+j*nx;i<nx-1;i++,p++){
+  const sign=grid[p]<0;
+  if((grid[p+1]<0)===sign&&(grid[p+nx]<0)===sign&&(grid[p+nx+1]<0)===sign&&
+     (grid[p+plane]<0)===sign&&(grid[p+plane+1]<0)===sign&&
+     (grid[p+plane+nx]<0)===sign&&(grid[p+plane+nx+1]<0)===sign)continue;
+  for(let m=0;m<8;m++)v[m]=grid[p+corners[m]];
+  let ax=0,ay=0,az=0,n=0;
+  for(let e=0;e<24;e+=2){
+   const a=edges[e],b=edges[e+1];
+   if((v[a]<0)===(v[b]<0))continue;
+   const t=v[a]/(v[a]-v[b]);
+   ax+=(a&1)+(e<8?t:0);
+   ay+=((a>>1)&1)+(e>=8&&e<16?t:0);
+   az+=(a>>2)+(e>=16?t:0);n++;
+  }
+  const x=x0+(i+ax/n)*step,y=y0+(j+ay/n)*step,z=z0+(k+az/n)*step;
+  const dx=v[1]+v[3]+v[5]+v[7]-v[0]-v[2]-v[4]-v[6];
+  const dy=v[2]+v[3]+v[6]+v[7]-v[0]-v[1]-v[4]-v[5];
+  const dz=v[4]+v[5]+v[6]+v[7]-v[0]-v[1]-v[2]-v[3];
+  const inv=1/(Math.sqrt(dx*dx+dy*dy+dz*dz)||1);
+  const nx1=dx*inv,ny1=dy*inv,nz1=dz*inv;
+  // Recesses, articular margins and openings retain contrast through the wash.
+  const a=field(x+nx1*2.2,y+ny1*2.2,z+nz1*2.2);
+  const b=field(x+nx1*5,y+ny1*5,z+nz1*5);
+  let ao=.54+.28*sat(a/2.2)+.18*sat(b/5);
+  if(kind===0)ao*=.62+.38*sat((z+36)/25);
+  if(kind===1)ao*=.9;
+  index[p]=verts.length/7;
+  verts.push(x,y,z,nx1,ny1,nz1,ao);
+  if(j&&k&&(v[1]<0)!==sign)quad(p,nx,plane);
+  if(k&&i&&(v[2]<0)!==sign)quad(p,plane,1);
+  if(i&&j&&(v[4]<0)!==sign)quad(p,1,nx);
+ }
+ return {v:new Float32Array(verts),t:new Uint32Array(faces),kind};
+}
+const boneInfo=[
+ ['occipital',[-61,61,-26,41,-63,43],1.15],
+ ['petrous',[-59,59,-19,33,-20,36],.99],
+ ['atlas',[-33,33,-29,-13,-21,25],.66],
+ ['axis',[-27,27,-47,-9,-31,25],.68]
+];
+function makeBone(i){
+ const [name,bounds,step]=boneInfo[i];
+ return contour(boneShapes[name],bounds,step,i);
+}
+return makeBone;
+}
+
+const bSurfaces=[],boneCanvas=document.createElement('canvas');
+const boneContext=boneCanvas.getContext('2d');
+let boneDepth,bonePeak,boneShade,bonePart,bonePixels,boneCache='',boneWorker;
+let boneStrength=39,lastBoneStrength=39;
+function startBones(){
+ // Generate the surfaces off the interaction thread. Offline copies carry
+ // exactly the same geometry code and need no requests for 3D assets.
+ const queue=mode===2?[2,3,0,1]:[0,1,2,3];
+ function accept(m){
+  bSurfaces[m.kind]=m;
+  if(m.kind<=mode+1){boneCache='';invalidate()}
+ }
+ function local(){
+  let gen=boneFactory();
+  function next(){
+   const i=queue.shift();
+   if(i===undefined)return;
+   if(!bSurfaces[i])accept(gen(i));
+   setTimeout(next,12);
+  }
+  next();
+ }
+ const script='const make=('+boneFactory.toString()+')();onmessage=({data})=>{for(const i of data){const m=make(i);postMessage(m,[m.v.buffer,m.t.buffer])}}';
+ let url;
+ try{
+  url=URL.createObjectURL(new Blob([script],{type:'text/javascript'}));
+  boneWorker=new Worker(url);
+  const stop=()=>{boneWorker.terminate();URL.revokeObjectURL(url);boneWorker=null};
+  boneWorker.onerror=()=>{stop();local()};
+  boneWorker.onmessage=e=>{accept(e.data);if(bSurfaces.filter(Boolean).length===4)stop()};
+  boneWorker.postMessage(queue);
+ }catch{if(url)URL.revokeObjectURL(url);setTimeout(local,0)}
+}
+function boneRaster(mesh,w,h,ratio){
+ const v=mesh.v,t=mesh.t;
+ const shift=mode===0?18:0;
+ const m=axes,s=S*ratio,x0=ox*ratio,y0=oy*ratio;
+ const p=mesh.p||(mesh.p=new Float32Array(v.length/7*5));
+ for(let i=0,j=0;i<v.length;i+=7,j+=5){
+  const x=v[i],y=v[i+1]-shift,z=v[i+2];
+  const a=v[i+3],b=v[i+4],c=v[i+5];
+  const u=a*m[0]+b*m[1]+c*m[2],f=a*m[3]+b*m[4]+c*m[5],n=a*m[6]+b*m[7]+c*m[8];
+  p[j]=x0+s*(x*m[0]+y*m[1]+z*m[2]);
+  p[j+1]=y0-s*(x*m[3]+y*m[4]+z*m[5]);
+  p[j+2]=m[6]*x+m[7]*y+m[8]*z;
+  const edge=1-Math.abs(n),diff=Math.max(0,-.39*u+.60*f+.68*n);
+  const glint=Math.max(0,-.26*u+.45*f+.85*n);
+  p[j+3]=(.135+.63*diff+.26*edge*edge+.48*edge**5+.165*glint**12)*v[i+6]*(mesh.kind>=2?1.15:1);
+  p[j+4]=n;
+ }
+ for(let i=0;i<t.length;i+=3){
+  const a=5*t[i],b=5*t[i+1],c=5*t[i+2];
+  if(p[a+4]<0&&p[b+4]<0&&p[c+4]<0)continue;
+  const ax=p[a],ay=p[a+1],bx=p[b],by=p[b+1],cx=p[c],cy=p[c+1];
+  const xl=Math.max(0,Math.ceil(Math.min(ax,bx,cx))),xr=Math.min(w-1,Math.floor(Math.max(ax,bx,cx)));
+  const yl=Math.max(0,Math.ceil(Math.min(ay,by,cy))),yr=Math.min(h-1,Math.floor(Math.max(ay,by,cy)));
+  if(xl>xr||yl>yr)continue;
+  const ux=bx-ax,uy=by-ay,vx=cx-ax,vy=cy-ay,det=ux*vy-uy*vx;
+  if(Math.abs(det)<1e-6)continue;
+  const du=vy/det,dv=-uy/det,eu=-vx/det,ev=ux/det;
+  const az=p[a+2],dz1=p[b+2]-az,dz2=p[c+2]-az;
+  const as=p[a+3],ds1=p[b+3]-as,ds2=p[c+3]-as;
+  for(let y=yl;y<=yr;y++){
+   let u=(xl-ax)*du+(y-ay)*eu,v=(xl-ax)*dv+(y-ay)*ev;
+   for(let x=xl,k=y*w+xl;x<=xr;x++,k++,u+=du,v+=dv){
+    if(u<-.0001||v<-.0001||u+v>1.0001)continue;
+    const z=az+dz1*u+dz2*v,light=as+ds1*u+ds2*v;
+    if(light>bonePeak[k])bonePeak[k]=light;
+    if(z>boneDepth[k]){boneDepth[k]=z;boneShade[k]=light;bonePart[k]=mesh.kind}
+   }
+  }
+ }
+}
+function paintBones(fast){
+ if(!boneStrength||!bSurfaces.length)return;
+ const ratio=Math.min(1,Math.sqrt((fast?370000:1820000)/(W*H)));
+ const w=Math.max(1,Math.round(W*ratio)),h=Math.max(1,Math.round(H*ratio));
+ const key=[mode,W,H,w,h,S,ox,oy,...axes].join('/');
+ if(key!==boneCache){
+  if(boneCanvas.width!==w||boneCanvas.height!==h||!bonePixels){
+   boneCanvas.width=w;boneCanvas.height=h;
+   bonePixels=boneContext.createImageData(w,h);
+   bonePart=new Uint8Array(w*h);boneDepth=new Float32Array(w*h);bonePeak=new Float32Array(w*h);boneShade=new Float32Array(w*h);
+  }
+  boneDepth.fill(-1000);bonePeak.fill(0);boneShade.fill(0);
+  for(let i=0;i<=mode+1;i++)if(bSurfaces[i])boneRaster(bSurfaces[i],w,h,ratio);
+  const d=bonePixels.data,delta=Math.max(2,Math.round(1.38*S*ratio));
+  for(let i=0,j=0;i<w*h;i++,j+=4){
+   if(boneDepth[i]<-900){d[j+3]=0;continue}
+   const z=boneDepth[i];
+   let rim=0;
+   if(!fast){
+    const near=Math.min(boneDepth[i-1],boneDepth[i+1],boneDepth[i-w],boneDepth[i+w]);
+    rim=.27*sat((z-near-1.4)*.34);
+    const u=delta*w;
+    if(i>u&&i<w*h-u){
+     const zz=boneDepth;
+     const ao=sat((zz[i+u]-z-1)*.42)+sat((zz[i-u]-z-1)*.42)+sat((zz[i+delta]-z-1)*.42)+sat((zz[i-delta]-z-1)*.42);
+     const cv=sat((z-zz[i+u]-1)*.44)+sat((z-zz[i-u]-1)*.44)+sat((z-zz[i+delta]-1)*.44)+sat((z-zz[i-delta]-1)*.44);
+     rim+=.076*cv-.068*ao;
+    }
+   }
+   const value=.70*boneShade[i]+.33*bonePeak[i]+rim+.018;
+   const grain=fast?0:(((Math.imul(i,1831565813)>>>14)&255)-127)*.039;
+   d[j]=174*value+grain;d[j+1]=195*value+grain;d[j+2]=222*value+grain;
+   d[j+3]=255;
+  }
+  boneContext.putImageData(bonePixels,0,0);boneCache=key;
+ }
+ ctx.save();ctx.globalAlpha=boneStrength/100;
+ ctx.drawImage(boneCanvas,0,0,W,H);ctx.restore();
+}
+
+
+function boneAt(x,y){
+ if(!boneStrength||labels==='none'||!boneCache||!boneDepth)return '';
+ const w=boneCanvas.width,h=boneCanvas.height;
+ const k=Math.floor(y*h/world.clientHeight)*w+Math.floor(x*w/world.clientWidth);
+ const depth=boneDepth[k];if(!(depth>-900))return '';
+ const ux=(x*D-ox)/S,uy=(oy-y*D)/S;
+ const px=Math.abs(ux*axes[0]+uy*axes[3]+depth*axes[6]);
+ const py=ux*axes[1]+uy*axes[4]+depth*axes[7]+(mode===0?18:0);
+ const pz=ux*axes[2]+uy*axes[5]+depth*axes[8];
+ switch(bonePart[k]){
+  case 0:
+   if(pz>16&&px<13)return py>31?'Dorsum sellae':'Clivus';
+   if(py< -11&&px>10&&px<20&&pz>0&&pz<13)return 'Occipital condyle';
+   if(py< -5&&Math.hypot(px/15,pz/18)<1.15)return 'Foramen magnum rim';
+   return 'Occipital bone';
+  case 1:return 'Temporal bone';
+  case 2:return 'C1 · Atlas';
+  case 3:return py> -26&&px<6?'C2 · Dens':'C2 · Axis';
+ }
+ return '';
+}
+let boneTipTimer;
+function showName(x,y,text,timed){
+ clearTimeout(boneTipTimer);
+ const tip=$('tip');tip.hidden=!text;
+ if(!text)return;
+ tip.textContent=text;tip.style.left=sat(x+13,4,world.clientWidth-tip.offsetWidth-4)+'px';
+ tip.style.top=Math.max(0,y-37)+'px';
+ if(timed)boneTipTimer=setTimeout(()=>tip.hidden=true,1850);
+}
 function paint(fast,now){
  setup(fast);
  const u=transition?sat((now-changeAt)/transition):1,blend=u*u*(3-2*u);
@@ -828,7 +1247,7 @@ function paint(fast,now){
  ctx.save();ctx.globalCompositeOperation='destination-over';
  // Paint behind the opaque vessel surface, leaving the depth and hit maps untouched.
  if(outline){ctx.fillStyle=traceColor;ctx.fill(outline)}
- landmark();ctx.fillStyle='#06060b';ctx.fillRect(0,0,W,H);ctx.restore();
+ landmark();paintBones(fast);ctx.fillStyle='#06060b';ctx.fillRect(0,0,W,H);ctx.restore();
  if(!fast&&labels!=='none')paintLabels();
  orient();
 }
@@ -877,7 +1296,7 @@ function paintLabels(){
  const keys=[...new Set(focused?keyLabels:[...keyLabels,...Object.keys(names)])];
  const marks=[...levelRects],rays=[];
 
- const compactTools=w<600;
+ const compactTools=w<=605;
  const sample=(x,y)=>x<0||y<0||x>=w||y>=h?0:ID[Math.floor(y*D)*W+Math.floor(x*D)];
  const cross=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
  function intersects(a,b,c,d){return cross(a,b,c)*cross(a,b,d)<0&&cross(c,d,a)*cross(c,d,b)<0}
@@ -921,7 +1340,7 @@ function paintLabels(){
     if(cost>=bestCost)return;
     const tx=x+dx,ty=y+dy+(align?0:Math.sign(dy)*11);
     const left=tx+(align===1?5:align===-1?-5-len:-len/2),right=left+len;
-    if((right>w-(compactTools?105:51)&&ty>h-(compactTools?62:173))||(left<72&&ty>h-76)||left<6||right>w-6||ty<14||ty>h-14)return;
+    if((right>w-(compactTools?163:65)&&ty>h-(compactTools?59:185))||(left<72&&ty>h-76)||left<6||right>w-6||ty<14||ty>h-14)return;
     if(marks.some(([a,b,c])=>Math.abs(ty-b)<21&&left<c+8&&right>a-8))return;
     const end=[tx,y+dy];
     for(const [a,b] of rays){
@@ -1010,8 +1429,7 @@ canvas.addEventListener('pointermove',e=>{
  const [x,y]=loc(e);
  if(!pointers.has(e.pointerId)){
   if(e.pointerType==='touch'||pointers.size||!ID)return;
-  const a=pick(x,y),tip=$('tip');tip.hidden=!a;
-  if(a){tip.textContent=vesselName(a);tip.style.left=sat(x+13,4,world.clientWidth-tip.offsetWidth-4)+'px';tip.style.top=Math.max(0,y-37)+'px'}
+  const a=pick(x,y);if(a)showName(x,y,vesselName(a),false);else showName(x,y,boneAt(x,y),false);
   return;
  }
  const [u,v]=pointers.get(e.pointerId);
@@ -1042,8 +1460,10 @@ function endPointer(e){
  pointers.delete(e.pointerId);
  if(!drag.moved&&!drag.pan&&e.type==='pointerup'){
   const picked=pick(...loc(e));
-  selected=picked&&picked.key!==selected?picked.key:'';
-  trace='';sync();
+  const [mx,my]=loc(e);
+  const landmarkName=!picked&&!selected?boneAt(mx,my):'';
+  if(landmarkName)showName(mx,my,landmarkName,true);
+  else{selected=picked&&picked.key!==selected?picked.key:'';trace='';sync()}
  }
  if(!pointers.size){wasDrag=drag.moved;drag=null}
 }
@@ -1066,6 +1486,26 @@ canvas.onkeydown=e=>{
 new ResizeObserver(()=>invalidate()).observe(world);
 for(const el of document.querySelectorAll('[data-i]'))el.insertAdjacentHTML('afterbegin',icon(el.dataset.i));
 
+function syncBoneUI(){
+ $('tip').hidden=true;
+ const btn=$('bones'),rng=$('boneFade');
+ btn.setAttribute('aria-pressed',boneStrength>0);
+ btn.title=boneStrength?'Hide bones':'Show bones';
+ btn.setAttribute('aria-label',btn.title);
+ rng.value=boneStrength;rng.style.setProperty('--alpha',100*boneStrength/85+'%');
+ rng.setAttribute('aria-valuetext',boneStrength+'%');
+ rng.title='Bone opacity · '+boneStrength+'%';
+}
+$('bones').onclick=()=>{
+ if(boneStrength){lastBoneStrength=boneStrength;boneStrength=0}
+ else boneStrength=lastBoneStrength||39;
+ syncBoneUI();invalidate();
+};
+$('boneFade').oninput=e=>{
+ boneStrength=Number(e.target.value);
+ if(boneStrength)lastBoneStrength=boneStrength;
+ syncBoneUI();invalidate();
+};
 function edit(smooth=true){
  comparing=false;trace=selected='';build(smooth);
 }
@@ -1119,13 +1559,14 @@ document.addEventListener('keydown',e=>{
 });
 
 $('reset').onclick=()=>{
+ boneStrength=lastBoneStrength=39;
  state=emptyState();side='R';isolate=mode===2;detail=hi=true;trace=selected='';comparing=false;labels='key';
  if($('app').classList.contains('full'))full();
  gotoView(DEFAULT_VIEW,false,true);build();document.querySelector('aside').scrollTop=0;
 };
 function snapshot(){
  const pose=camera?camera.dest:Q;
- return {mode,state,side,trace,selected,labels,isolate,detail,hi,view,fitView,comparing,Q:pose.map(n=>+n.toFixed(6)),zoom:+zoom.toFixed(4),pan:[pan[0]/world.clientWidth,pan[1]/world.clientHeight].map(n=>+n.toFixed(5))};
+ return {mode,state,side,trace,selected,labels,isolate,detail,hi,boneStrength,lastBoneStrength,view,fitView,comparing,Q:pose.map(n=>+n.toFixed(6)),zoom:+zoom.toFixed(4),pan:[pan[0]/world.clientWidth,pan[1]/world.clientHeight].map(n=>+n.toFixed(5))};
 }
 function restore(data){
  const val=v=>Number.isInteger(v)?sat(v,-100,100):0;
@@ -1139,6 +1580,8 @@ function restore(data){
  labels=['all','none'].includes(data.labels)?data.labels:'key';
  isolate=mode!==1&&data.isolate===true;detail=data.detail!==false;hi=data.hi!==false;
  comparing=data.comparing===true;
+ if(Number.isFinite(data.boneStrength))boneStrength=sat(data.boneStrength,0,85);
+ if(Number.isFinite(data.lastBoneStrength))lastBoneStrength=sat(data.lastBoneStrength,1,85);
  const valid=v=>[...$('view').options].some(o=>o.value===v);
  const choice=valid(data.view)?data.view:DEFAULT_VIEW;
  gotoView(choice==='Custom'?DEFAULT_VIEW:choice,false,true);
@@ -1219,6 +1662,6 @@ function load(){
  build();document.querySelector('aside').scrollTop=0;
 }
 matchMedia('(max-width:1040px),(max-height:510px)').addEventListener('change',sync);
-window.addEventListener('hashchange',load);load();
+window.addEventListener('hashchange',load);load();startBones();
 </script>
 </body></html>
