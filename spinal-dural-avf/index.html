@@ -1,0 +1,1222 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0c0d13">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Explore five dural fistulas with spinal venous drainage. Rotate the 3D anatomy, follow shunt flow and compare the original angiograms.">
+<title>Spinal dural AVF | MattVoxel</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2048%2048%22%20aria-hidden%3D%22true%22%3E%3Cpath%20fill%3D%22%23724adb%22%20d%3D%22M3%2030.5v4L24%2046l21-11.5v-4L24%2041.8z%22%2F%3E%3Cpath%20fill%3D%22%23956df9%22%20d%3D%22M3%2030.5%2024%2019l21%2011.5L24%2042z%22%2F%3E%3Cpath%20fill%3D%22%23090b12%22%20d%3D%22m3%2025%2021%2011.5L45%2025v2.5L24%2039%203%2027.5z%22%2F%3E%3Cpath%20fill%3D%22%238c60ec%22%20d%3D%22M3%2021v4l21%2011.5L45%2025v-4L24%2032z%22%2F%3E%3Cpath%20fill%3D%22%23b199ff%22%20d%3D%22M3%2021%2024%209.5%2045%2021%2024%2032.5z%22%2F%3E%3Cpath%20fill%3D%22%23090b12%22%20d%3D%22M3%2015.5%2024%2027l21-11.5V18L24%2029.5%203%2018z%22%2F%3E%3Cpath%20fill%3D%22%23ad8eff%22%20d%3D%22M3%2011.5v4L24%2027V23z%22%2F%3E%3Cpath%20fill%3D%22%238361de%22%20d%3D%22M45%2011.5v4L24%2027V23z%22%2F%3E%3Cpath%20fill%3D%22%23d1beff%22%20d%3D%22M3%2011.5%2024%200l21%2011.5L24%2023Z%22%2F%3E%3C%2Fsvg%3E">
+<style>
+:root{color-scheme:dark;--ink:#f4f4fa;--muted:#abaec0;--low:#9295a8;--lilac:#c4afff;--line:#2a2b36;--violet:#ab8aff;--panel:#11121a;--border:#363744;--button:#191a24;--gap:clamp(18px,2vw,34px);--side:clamp(368px,29.5vw,452px);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:var(--ink);background:#090a0f;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}body,h1,h2,h3,p,figure{margin:0}
+[hidden]{display:none!important}button,input,select{font:inherit;color:inherit;cursor:pointer;accent-color:var(--violet)}
+a{color:var(--lilac);text-decoration:none}a:hover{text-decoration:underline}
+button,select,.button{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid transparent;border-radius:9px;min-height:38px;background:none;padding:0 12px;font-size:.88rem;line-height:1.2;font-weight:530;color:#c6c7d4;white-space:nowrap;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:background .15s,color .15s,border-color .15s}
+button:disabled{opacity:.4;cursor:default}
+button:hover:not(:disabled),.button:hover,select:hover{background:#232430;color:#fff;text-decoration:none}
+:is(button,select,a,input,canvas):focus-visible{outline:2px solid #d7c5ff;outline-offset:2px}
+svg{display:block;flex:none}.ico{height:18px;width:18px;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;fill:none}
+#app{display:grid;grid-template-columns:minmax(0,1fr) var(--side);grid-template-rows:66px minmax(0,1fr) 103px;height:100vh;height:100dvh;overflow:hidden}
+header,nav,.brand,.controls,.strip,.row,.tabbar,.toolbar,.cluster,.viewbar,.legend,.tools,.mediaFoot,.case-link,.footer,.step-h,.pretitle,.dialogHead,.mediaHead,.view-select{display:flex;align-items:center}
+header,nav{background:#0e0f16;grid-column:1/-1;padding:0 var(--gap)}
+header{gap:22px;border-bottom:1px solid var(--line);grid-row:1;z-index:5}
+.brand{gap:9px;font-size:1.29rem;font-weight:670;letter-spacing:-.048em}.brand b{color:var(--violet);font-weight:inherit}.brand svg{width:34px;height:34px}
+h1{font-size:1.13rem;font-weight:580;letter-spacing:-.024em;padding-left:22px;border-left:1px solid #393a46;line-height:1.5}
+.tools{margin-left:auto;gap:5px}.tools button{padding:0 11px}
+#reset,.well{background:#181923;border-color:#343542}#reset{margin-left:5px;padding:0 14px}
+#viewer{position:relative;min-height:0;min-width:0;grid-column:1;grid-row:2;display:flex;flex-direction:column;background:radial-gradient(ellipse at 50% 45%,#101523 0%,#080a11 53%,#05060a 80%);isolation:isolate}
+.toolbar{justify-content:space-between;gap:6px;padding:17px var(--gap) 0;position:relative;z-index:3;flex:none;pointer-events:none}
+.toolbar>*{pointer-events:auto}
+.tabbar,.cluster,.view-select,.zoom,.pop{border:1px solid #2c2e3a;background:#101119f5;border-radius:11px}
+.tabbar,.cluster{padding:3px;gap:2px}.tabbar button,.cluster button{min-height:33px;padding:0 12px;font-size:.84rem;border-radius:7px;gap:7px}
+.tabbar button[aria-pressed=true]{background:#302546;color:#dfd0ff;border-color:#523e75}
+.cluster button[aria-pressed=true],button[aria-expanded=true]{color:var(--lilac)}
+.cluster i{height:20px;width:1px;background:#30313b;margin:0 3px}.cluster .sq{padding:0;width:34px}
+#stage{position:relative;min-height:0;flex:1;margin:0;overflow:hidden}
+#scene,#motion{position:absolute;width:100%;height:100%;display:block;touch-action:none;inset:0}
+#scene{cursor:grab;mask-image:linear-gradient(transparent,#000 6%,#000 94%,transparent)}#scene:active,#imagePane.dragging{cursor:grabbing}#motion{pointer-events:none}
+#scene:focus-visible{outline-offset:-3px}
+#popwrap{position:relative}.pop{position:absolute;right:0;top:calc(100% + 10px);width:225px;padding:9px;box-shadow:0 12px 34px #0009;background:#191a25;z-index:6}
+.pop label{display:flex;align-items:center;justify-content:space-between;padding:9px 10px;cursor:pointer;font-size:.91rem;gap:10px;border-radius:6px}
+.pop label:hover{background:#252637}.pop input{width:17px;height:17px;margin:0}
+.viewbar{padding:0 var(--gap) 17px;justify-content:space-between;position:relative;z-index:2;gap:12px}
+.view-select{position:relative;gap:8px;min-height:40px;padding:0 11px;color:#ddddea;font-weight:520;font-size:.86rem}
+.view-select .ico:last-of-type{width:14px;color:#bfc1cf}.view-select select{position:absolute;inset:0;opacity:0;width:100%;height:100%}
+.view-select:focus-within{outline:2px solid var(--violet)}
+.controls{gap:8px}.zoom{display:flex;padding:2px;align-items:center}
+.zoom button{padding:0;width:34px;min-height:34px}
+.zoom button+button{border-left:1px solid #2a2c37;border-radius:0 8px 8px 0}
+.zoom button:last-child{border-radius:0 8px 8px 0}
+.legend{justify-content:center;gap:clamp(12px,1.5vw,24px);color:#b9bdcd;font-size:.79rem;flex:1}
+.legend span{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.legend b,.key-dot{width:8px;height:8px;border-radius:50%;display:inline-block;background:var(--c);flex:none}
+#play{border-color:#544272;background:#282036;color:#e3d5ff;min-height:40px;min-width:114px;padding:0 15px}
+#play:hover,#play[aria-pressed=true]{background:#473660;color:white}#play .ico{height:16px;width:16px;fill:currentColor}
+#direction{position:absolute;bottom:14px;left:var(--gap);width:74px;height:74px;pointer-events:none}
+#tip{position:absolute;bottom:28px;right:var(--gap);color:#9295a8;text-align:right;font-size:.77rem;line-height:1.6;pointer-events:none}
+#selected{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);background:#151521f7;box-shadow:0 6px 26px #0007;border:1px solid #434255;color:#f0eeff;padding:10px 14px;border-radius:10px;font-size:.92rem;display:flex;align-items:center;gap:9px;max-width:80%}
+#selected button,.sq{padding:0;width:36px;flex:none}#selected button{width:22px;min-height:23px}
+aside{background:var(--panel);border-left:1px solid var(--line);grid-column:2;grid-row:2;display:flex;flex-direction:column;min-height:0;min-width:0}
+#notes{padding:clamp(20px,3.45vh,42px) var(--gap) 10px;flex:1;overflow:auto;scrollbar-width:thin;scrollbar-color:#3a3948 transparent}
+.pretitle,.kicker{font-size:.7rem;letter-spacing:.13em;color:var(--lilac);font-weight:660;text-transform:uppercase}
+.pretitle{gap:10px;margin-bottom:10px}.pretitle i{height:1px;width:20px;background:#545365}
+#site{color:#afb2c3}h2{font-size:clamp(1.55rem,1.9vw,2rem);font-weight:630;letter-spacing:-.042em;line-height:1.14}
+#history{font-size:clamp(.93rem,1.08vw,1.04rem);line-height:1.55;color:#c1c3d0;margin-top:12px}
+hr{border:0;border-top:1px solid var(--line);margin:clamp(17px,2.8vh,33px) 0}
+.kicker{color:#a0a3b8;letter-spacing:.12em}
+.row{justify-content:space-between;gap:10px}
+#step-count{font-size:.77rem;color:#adafc0;font-variant-numeric:tabular-nums}
+#steps{margin-top:12px}
+.step{position:relative;padding-bottom:clamp(9px,1.65vh,22px)}
+.step:not(:last-child):before{content:"";position:absolute;left:14px;width:1px;top:31px;bottom:-3px;background:#3a3a4a}
+.step-h{justify-content:flex-start;gap:13px;width:100%;white-space:normal;text-align:left;font-size:clamp(.95rem,1.12vw,1.06rem);font-weight:570;letter-spacing:-.014em;min-height:34px;padding:0;line-height:1.27;border:none;color:#b8baca}
+.step-h .num{display:grid;place-items:center;font-size:.78rem;width:29px;height:29px;border:1px solid #474756;background:var(--panel);border-radius:50%;font-weight:570;flex:none;z-index:1}
+.step-h[aria-expanded=true],.step-h:hover:not(:disabled){color:#fff;background:none}
+.step-h[aria-expanded=true] .num{background:var(--lilac);color:#211739;border-color:transparent}
+.step-h .ico{width:15px;margin-left:auto;color:#9293a7}
+.step-h[aria-expanded=true] .ico{transform:rotate(180deg);color:var(--lilac)}
+.step p{font-size:clamp(.9rem,1.03vw,.99rem);line-height:1.57;color:#bec0d1;padding:7px 0 5px 42px}
+.footer{padding:15px var(--gap) 19px;gap:12px;flex:none;justify-content:space-between;border-top:1px solid var(--line)}
+.footer a,.mediaFoot a,.sourceLink{font-size:.82rem;display:inline-flex;align-items:center;gap:5px;color:#c3b5ed}
+.footer a .ico,.mediaFoot a .ico,.sourceLink .ico{width:15px;height:15px}
+#next{min-height:41px;background:#bda6ff;color:#1d1233;font-weight:620;padding:0 15px;gap:12px}#next:hover{background:#d4c3ff}
+nav{grid-row:3;border-top:1px solid var(--line);gap:clamp(8px,1vw,18px);padding-top:12px;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+.case-link{flex:1;min-width:0;height:100%;justify-content:flex-start;border:1px solid #2e303d;background:#161720;border-radius:11px;padding:0 clamp(8px,1vw,18px);gap:clamp(9px,1vw,17px);text-align:left;color:#efeff7}
+.case-link[aria-current=true]{border-color:#9170d6;background:#251e37;color:#e5daff}
+.case-link .mini{width:clamp(36px,3.95vw,68px);height:60px;flex:none}
+.case-link strong,.case-link small{display:block;white-space:normal}
+.case-link strong{font-size:clamp(.84rem,1.12vw,1.02rem);line-height:1.25;font-weight:590;letter-spacing:-.01em}
+.case-link small{margin-top:4px;font-size:clamp(.73rem,.93vw,.88rem);color:#a6a8bb;line-height:1.25;font-weight:450}
+.case-link[aria-current=true] small{color:#c8b6e8}
+#mobileNav{display:none}
+#viewer.max{position:fixed;inset:0;z-index:10;background-color:#06060a}
+#viewer.max .toolbar{padding-top:calc(15px + env(safe-area-inset-top,0px))}#viewer.max .viewbar{padding-bottom:calc(15px + env(safe-area-inset-bottom,0px))}
+body.expanded{overflow:hidden}
+#media{flex:1;min-height:0;display:flex;flex-direction:column;gap:11px;padding:16px var(--gap)}
+#imagePane{flex:1;min-height:0;overflow:hidden;position:relative;display:grid;place-items:center;touch-action:none;cursor:zoom-in;background:#000;border-radius:10px}
+#plate{width:100%;height:100%;object-fit:contain;position:absolute;user-select:none;-webkit-user-drag:none;pointer-events:none}
+#msg{font-size:.94rem;color:#bbbdd0;text-align:center;max-width:340px;line-height:1.6;padding:10px 20px}
+.mediaHead,.mediaFoot{gap:9px;justify-content:space-between}
+.mediaHead button,.mediaFoot button{flex:none}
+#figTitle{font-weight:560;font-size:1.02rem;flex:1;text-align:center}
+#imgNote{color:#c0c3d1;line-height:1.45;font-size:.93rem}
+.strip{gap:6px}.strip button{padding:0 11px;font-size:.8rem;min-height:33px}
+#credit{font-size:.78rem;color:var(--muted)}#credit a{font:inherit}
+dialog{color:#f2f1fb;background:#171822;border:1px solid #3b3b4a;border-radius:16px;padding:24px;width:min(500px,93vw);max-height:86dvh;box-shadow:0 18px 54px #000a}
+dialog::backdrop{background:#03040acc;backdrop-filter:blur(6px)}
+.dialogHead{justify-content:space-between;margin-bottom:15px;gap:10px}
+dialog h2{font-size:1.38rem}dialog p,dialog li{font-size:.93rem;color:#c4c6d6;margin:11px 0;line-height:1.55}dialog strong{color:#efecff}dialog ul{padding-left:18px}
+dialog h3{font-size:1rem;margin-top:20px}
+dialog button.well{margin:6px 4px 0 0}dialog hr{margin:18px 0}
+#toast{position:fixed;bottom:118px;left:50%;transform:translateX(-50%);z-index:14;padding:10px 16px;border-radius:9px;background:#313141;color:white;font-size:.89rem;box-shadow:0 8px 26px #0006}
+@media(min-width:851px) and (max-height:805px){
+#app{grid-template-rows:59px minmax(0,1fr) 86px}
+nav{padding-top:9px;padding-bottom:9px}.toolbar{padding-top:12px}.viewbar{padding-bottom:12px}
+#notes{padding-top:20px}.pretitle{margin-bottom:7px}#history{margin-top:9px;font-size:.93rem}hr{margin:16px 0}.step{padding-bottom:9px}.step p{line-height:1.48;padding-top:4px;font-size:.9rem}.footer{padding-top:10px;padding-bottom:12px}#steps{margin-top:8px}
+}
+@media(min-width:851px) and (max-width:1120px){
+:root{--side:341px;--gap:15px}.cluster button span,#tip,.legend{display:none}.cluster button{padding:0 8px}.case-link{gap:7px}.case-link .mini{width:33px}.footer{gap:6px}
+}
+@media(max-width:850px){
+:root{--gap:17px}
+#app{display:flex;flex-direction:column;height:auto;min-height:100dvh;overflow:visible}
+header{height:55px;gap:13px;padding:0 14px}.brand svg{width:29px;height:29px}.brand{font-size:1.06rem;gap:6px}
+h1{font-size:1.05rem;padding-left:13px}.tools{gap:1px}.tools button,.tools #reset{padding:0;width:36px;margin:0;min-height:36px;border:0;background:transparent}
+.tools button span,nav,#tip{display:none}
+#mobileNav{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#13141d;border-bottom:1px solid #282935;padding:3px 12px}
+#mobileNav button{min-height:38px}.mobilePick{position:relative;flex:1;display:flex;align-items:center;justify-content:center;gap:9px;font-size:.93rem;font-weight:570}
+.mobilePick select{position:absolute;inset:0;width:100%;height:100%;opacity:0}
+.mobilePick span:first-child{color:var(--lilac);font-size:.76rem;font-weight:580}.mobilePick .ico{width:16px}
+#viewer{height:clamp(424px,58svh,680px);flex:none}#viewer.max{height:100dvh}
+.toolbar{padding:12px var(--gap) 0}.viewbar{padding:0 var(--gap) 10px}.legend{gap:14px}
+aside{border-left:none;border-top:1px solid var(--line);flex:1}#notes{overflow:visible;padding:19px 22px 10px}
+#history{font-size:.97rem;line-height:1.47;margin-top:9px}h2{font-size:1.52rem}
+hr{margin:17px 0}.pretitle{display:none}
+.step{padding-bottom:8px}.step p{font-size:.96rem}.step-h{font-size:1rem;min-height:39px}
+.footer{padding:14px 22px calc(17px + env(safe-area-inset-bottom))}.footer a{font-size:.91rem}
+#direction{bottom:12px;left:12px;width:54px;height:54px}
+#toast{bottom:24px}
+}
+@media(max-width:650px){
+:root{--gap:12px}.brand span,.cluster button span,.legend{display:none}
+.tabbar button,.cluster button{padding:0 9px;gap:6px;min-height:34px;font-size:.8rem}.cluster button,.cluster .sq{padding:0;width:34px}.cluster i{margin:0 1px}
+.viewbar{gap:4px}.view-select{padding:0 9px;font-size:.81rem;gap:5px}.view-select .ico:first-child{width:16px}
+#play{font-size:.81rem;padding:0 12px;min-width:100px;gap:6px}.zoom button{width:31px}
+#media{gap:7px;padding:10px var(--gap)}#figTitle{font-size:.88rem}#imgNote{font-size:.85rem}#credit{font-size:.71rem}.mediaHead button{min-height:31px}.mediaFoot{gap:5px}.strip button{font-size:.78rem;padding:0 7px}.mediaFoot a{font-size:.75rem}#selected{font-size:.83rem}
+}
+@media(max-width:390px){
+:root{--gap:8px}header{gap:9px;padding:0 10px}h1{padding-left:9px;font-size:.98rem}.tools button,.tools #reset{width:32px}
+.tabbar button{padding:0 7px}.tabbar button .ico,.view-select .ico:first-child{display:none}.cluster{gap:1px}.zoom button{width:28px}
+#play{padding:0 10px;min-width:90px}#notes{padding:17px}.mediaFoot .strip button{padding:0 5px}#mobileNav{padding:3px 5px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head>
+<body>
+<main id="app">
+<header><div class="brand"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#724adb" d="M3 30.5v4L24 46l21-11.5v-4L24 41.8z"/><path fill="#956df9" d="M3 30.5 24 19l21 11.5L24 42z"/><path fill="#090b12" d="m3 25 21 11.5L45 25v2.5L24 39 3 27.5z"/><path fill="#8c60ec" d="M3 21v4l21 11.5L45 25v-4L24 32z"/><path fill="#b199ff" d="M3 21 24 9.5 45 21 24 32.5z"/><path fill="#090b12" d="M3 15.5 24 27l21-11.5V18L24 29.5 3 18z"/><path fill="#ad8eff" d="M3 11.5v4L24 27V23z"/><path fill="#8361de" d="M45 11.5v4L24 27V23z"/><path fill="#d1beff" d="M3 11.5 24 0l21 11.5L24 23Z"/></svg><span>Matt<b>Voxel</b></span></div><h1>Spinal dural AVF</h1>
+<div class="tools">
+<button id="guide" aria-label="Guide and references" title="Guide and references"><i data-i="book"></i><span>Guide</span></button>
+<button id="share" aria-label="Share or save" title="Share or save"><i data-i="share"></i><span>Share</span></button>
+<button id="reset" aria-label="Reset case" title="Reset this case"><i data-i="reset"></i><span>Reset</span></button>
+</div></header>
+<div id="mobileNav"><button id="prevCase" class="sq" aria-label="Previous case"><i data-i="left"></i></button>
+<div class="mobilePick"><span id="mobileIndex"></span><span id="mobileName"></span><i data-i="down"></i><select id="mobileCases" aria-label="Choose a case"></select></div>
+<button id="nextCase" class="sq" aria-label="Next case"><i data-i="right"></i></button></div>
+<section id="viewer" aria-label="Anatomy and original imaging">
+<div class="toolbar">
+<div class="tabbar">
+<button id="modelBtn" aria-pressed="true"><i data-i="cube"></i>3D model</button>
+<button id="mediaBtn" aria-pressed="false"><i data-i="film"></i>Case images</button>
+</div>
+<div class="cluster">
+<button id="labels" aria-label="Labels" title="Labels" aria-pressed="true"><i data-i="tag"></i><span>Labels</span></button>
+<div id="popwrap"><button id="layers" aria-label="Layers" title="Layers" aria-expanded="false" aria-controls="layerPanel"><i data-i="layers"></i><span>Layers</span></button>
+<div class="pop" id="layerPanel" hidden>
+<label>Vertebrae<input type="checkbox" id="bone" checked></label>
+<label>Spinal cord<input type="checkbox" id="cord" checked></label>
+<label>Nerve roots<input type="checkbox" id="roots" checked></label>
+<label>Small vessels<input type="checkbox" id="detail" checked></label>
+</div></div>
+<i id="divLine"></i><button id="expand" class="sq" title="Expand viewer" aria-label="Expand viewer" aria-pressed="false"><i data-i="full"></i></button>
+</div></div>
+<div id="stage">
+<canvas id="scene" tabindex="0" aria-label="Interactive anatomical model. Drag or use arrow keys to rotate, plus and minus to zoom, and Home to reset the view."></canvas>
+<canvas id="motion" aria-hidden="true"></canvas>
+<canvas id="direction" width="180" height="180" aria-hidden="true"></canvas>
+<div id="tip">Drag to rotate<br>Scroll to zoom</div>
+<div id="selected" hidden><b class="key-dot"></b><span></span><button aria-label="Clear selection"><i data-i="x"></i></button></div>
+</div>
+<div class="viewbar" id="viewbar">
+<div class="controls"><label class="view-select"><i data-i="orbit"></i><span id="viewName">Oblique</span><i data-i="down"></i>
+<select id="view" aria-label="View angle"><option>Oblique</option><option>Anterior</option><option>Posterior</option><option>Right</option><option>Left</option><option>Axial</option></select></label>
+<div class="zoom"><button id="minus" aria-label="Zoom out" title="Zoom out"><i data-i="minus"></i></button><button id="plus" aria-label="Zoom in" title="Zoom in"><i data-i="plus"></i></button><button id="fit" title="Fit model" aria-label="Fit model"><i data-i="fit"></i></button></div>
+</div>
+<div id="legend" class="legend"></div>
+<button id="play" aria-pressed="false"><i data-i="play"></i>Play flow</button>
+</div>
+<section id="media" aria-label="Original figures" hidden>
+<div class="mediaHead"><button class="sq well" id="prevFig" aria-label="Previous figure"><i data-i="left"></i></button>
+<div id="figTitle" aria-live="polite"></div><button class="sq well" id="nextFig" aria-label="Next figure"><i data-i="right"></i></button></div>
+<figure id="imagePane"><p id="msg" role="status"></p><img id="plate" alt="" referrerpolicy="no-referrer" draggable="false" hidden></figure>
+<p id="imgNote"></p>
+<div class="mediaFoot"><div class="strip"><button class="well" id="imgMinus" aria-label="Zoom image out"><i data-i="minus"></i></button><button class="well" id="imgFit">Fit</button><button class="well" id="imgPlus" aria-label="Zoom image in"><i data-i="plus"></i></button></div>
+<a id="movie" target="_blank" rel="noopener noreferrer">Watch run<i data-i="ext"></i></a>
+<a target="_blank" id="original" rel="noopener noreferrer">Open figure<i data-i="ext"></i></a></div>
+<p id="credit">Original images by Maksim Shapiro, MD · <a href="https://neuroangio.org/spinal-vascular-anatomy/spinal-dural-avf/cases-spinal-dural-avf/" rel="noopener noreferrer" target="_blank">Neuroangio.org</a></p>
+</section></section>
+<aside aria-label="Case walkthrough">
+<div id="notes">
+<div class="pretitle"><span id="counter"></span><i></i><span id="site"></span></div>
+<h2 id="heading"></h2><p id="history"></p>
+<hr><div class="row"><h3 class="kicker">Case walkthrough</h3><span id="step-count"></span></div>
+<div id="steps"></div></div>
+<div class="footer"><a id="source" target="_blank" rel="noopener noreferrer" href="https://neuroangio.org/spinal-vascular-anatomy/spinal-dural-avf/cases-spinal-dural-avf/">Neuroangio.org<i data-i="ext"></i></a>
+<button id="next"><span>Next step</span><i data-i="arrow"></i></button></div>
+</aside>
+<nav aria-label="Spinal vascular cases" id="cases"></nav>
+</main>
+<dialog id="help"><div class="dialogHead"><h2>Exploring the fistula</h2><button class="sq close" aria-label="Close"><i data-i="x"></i></button></div>
+<p>A dural arteriovenous fistula (AVF) directs arterial blood into a vein. Elevated pressure in the perimedullary veins can impede spinal cord drainage and cause congestive myelopathy.</p>
+<p><strong>Choose a case</strong> and advance through the four findings. <strong>Case images</strong> opens the corresponding original figure. Step through the other figures with the arrows. Open the original for full resolution.</p>
+<p><strong>Play flow</strong> traces the selected route. Tap any vessel to identify it. Drag to rotate, scroll or pinch to zoom, and Shift-drag or use two fingers to pan. Double-click to fit. With the model focused, use the arrow keys, +, − or Home.</p>
+<p>Red marks arteries, gold marks the shunt, and blue marks veins. Turquoise marks a disconnection. The anterior view shows the patient’s right on your left. The compass rotates with the anatomy.</p>
+<p>These are original teaching models. Positions, caliber and flow timing are schematic. Remote venous outlets lie outside the local field of view. The treatment views summarize the reported angiographic findings. They do not predict outcomes or depict an exact embolic cast.</p>
+<h3>Cases and references</h3>
+<ul>
+<li><a href="https://neuroangio.org/spinal-vascular-anatomy/spinal-dural-avf/cases-spinal-dural-avf/" target="_blank" rel="noopener noreferrer">Maksim Shapiro, MD. Cases of spinal dural AVF</a>. The five examples follow the order of the source page. Original images and videos remain on their source sites.</li>
+<li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7051782/" target="_blank" rel="noopener noreferrer">Krings and Geibprasert. Spinal dural arteriovenous fistulas. AJNR, 2009.</a></li>
+<li><a href="https://doi.org/10.3174/ajnr.A4601" target="_blank" rel="noopener noreferrer">Normal venous phase in spinal vascular malformations. AJNR, 2016.</a> A normal venous phase alone cannot exclude a shunt.</li>
+</ul>
+</dialog>
+<dialog id="sharing"><div class="dialogHead"><h2>Share this view</h2><button class="sq close" aria-label="Close"><i data-i="x"></i></button></div>
+<p>Copy a link to this case and walkthrough step.</p>
+<button class="well" id="copy"><i data-i="link"></i>Copy link</button><input id="manual" aria-label="Page link" hidden readonly style="width:100%;margin-top:9px">
+<hr><h3>Save a teaching copy</h3>
+<p>The 3D models and text work offline. The original figures and videos require internet access.</p>
+<button class="well" id="png"><i data-i="image"></i>Model PNG</button><button class="well" id="download"><i data-i="save"></i>Offline HTML</button>
+</dialog>
+<div id="toast" role="status" hidden></div><noscript>This teaching page needs JavaScript. <a href="https://neuroangio.org/spinal-vascular-anatomy/spinal-dural-avf/cases-spinal-dural-avf/">Read the original cases</a>.</noscript>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), $$=sel=>[...document.querySelectorAll(sel)];
+const cleanSource='<!doctype html>\n'+document.documentElement.outerHTML;
+const home='https://mattvoxel.github.io/Circle-of-Willis/spinal-dural-avf/';
+const saveState=null;
+const paths={
+book:'M12 6C8 3 5 4 2 4v15c3-1 7-1 10 1 3-2 7-2 10-1V4c-3 0-6-1-10 2v14',
+share:'M12 15V2m-4 4 4-4 4 4M5 9H3v11a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V9h-2',
+reset:'M3 11a9 9 0 1 1 2 7M3 4v7h7',
+cube:'M3 7 12 2l9 5v10l-9 5-9-5ZM3 7l9 5 9-5M12 12v10',
+film:'M2 5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2ZM6 3v18M18 3v18M2 8h4M2 13h4M2 17h4M18 8h4M18 13h4M18 17h4M6 12h12',
+tag:'M3 4v7l10 10 8-8L11 3H4Z M7 8a1 1 0 1 0 2 0 1 1 0 0 0-2 0',
+layers:'m2 7 10-5 10 5-10 5ZM2 12l10 5 10-5M2 17l10 5 10-5',
+full:'M9 3H3v6m12-6h6v6M3 15v6h6m6 0h6v-6',
+exit:'M3 9h6V3m6 0v6h6M9 21v-6H3m18 0h-6v6',
+orbit:'M8 6c-3 0-6 2-6 5s4 6 10 6c5 0 10-2 10-6s-4-5-8-5M9 14l4 3-4 3m0-10a3 3 0 1 1 6 0 3 3 0 0 1-6 0',
+fit:'M8 4H4v4m12-4h4v4M4 16v4h4m8 0h4v-4M8 12h8M12 8v8',
+plus:'M5 12h14m-7-7v14',minus:'M5 12h14',x:'m6 6 12 12M6 18 18 6',
+down:'M5 9l7 7 7-7',left:'m15 5-7 7 7 7',right:'m9 5 7 7-7 7',
+arrow:'M4 12h16m-7-7 7 7-7 7',ext:'M6 18 18 6M7 6h11v11',
+play:'M6 4v16l14-8Z',pause:'M6 4h4v16H6zM14 4h4v16h-4z',
+link:'M10 13a5 5 0 0 0 7 .1l4-4a5 5 0 0 0-7-7l-3 3M14 11a5 5 0 0 0-7-.1l-4 4a5 5 0 0 0 7 7l3-3',
+image:'M3 3h18v18H3zM3 17l5-5 4 4 3-3 6 6M13 8a1 1 0 1 0 2 0 1 1 0 0 0-2 0',
+save:'M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5'
+};
+function icon(k){return '<svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="'+paths[k]+'"/></svg>'}
+$$('i[data-i]').forEach(n=>n.outerHTML=icon(n.dataset.i));
+const plates='https://www.neuroangio.org/wp-content/uploads/';
+const sp=plates+'Spinal/',base1=plates+'Cases/DAVF_CASE_1_Slide_',base2=sp+'Spinal_ascending_pharyngeal_fistula_',base3='https://neuroangio.org/wp-content/uploads/Spinal/Spinal_cervical_dural_fistula_',base4=sp+'Spinal_dural_fistula_',base5=sp+'Dural_fistula_embo_spinal_veins/Spinal_Dural_';
+const fig=(url,name,caption,video='')=>({url,name,caption,video});
+const study=(label,body,plate)=>({label,body,plate});
+const cases=[
+{
+ id:'right-t12',short:'Right T12',sub:'Two feeders',site:'Thoracolumbar',title:'Right T12 fistula',
+ history:'A middle-aged man developed progressive leg weakness, sensory loss and urinary symptoms.',
+ anchor:'CASE 1',
+ steps:[
+  study('Localize the shunt','Two branches of the right T12 segmental artery converge at the nerve root sleeve. A single vein fills early and carries arterial blood toward the cord.',4),
+  study('Trace the collateral supply','Injection of the left T12 artery also fills the right-sided shunt through paravertebral collaterals. Closing only a proximal feeder could leave this route open.',0),
+  study('Follow venous reflux','The draining vein loops back on itself and joins a dilated spinal vein. Delayed images show sparse radicular outflow and drainage extending cranially to the petrosal region.',2),
+  study('Check venous return','After n-BCA embolization, neither T12 injection filled the shunt. The spinal vein reappeared in the venous phase of the anterior spinal artery injection. The patient improved.',8)
+ ],
+ figs:[
+  fig(base1+'1.jpg','T12 segmental angiography','The left panel shows two feeders in yellow and the shunt in red. The right panel shows cross-filling from left T12.','y0RV8Hm-H60'),
+  fig(base1+'5.jpg','Selective right T12 injection','Two small arterial pedicles converge on the same early draining vein. Compare the opposite-side injection in figure 1.'),
+  fig(base1+'2.jpg','Thoracic venous drainage','Only one upper thoracic radicular outlet is visible on the delayed run, approximately 40 seconds after injection.','hSyEbMtU8Yc'),
+  fig(base1+'3.jpg','Craniocervical outflow','Delayed opacification reaches the region of the petrosal sinus.','pwYVtXdB8DI'),
+  fig(base1+'4.jpg','Before embolization','The anterior spinal artery (ASA) fills, but the expected delayed spinal vein is absent in this run.','_kLtdOytiaM'),
+  fig(base1+'6.jpg','Dominant inferior feeder','The microcatheter injection shows the common venous recipient beyond the fistulous zone.'),
+  fig(base1+'7.jpg','Embolic cast','Compare the cast with the preceding microangiogram. The cast extends across the shunt into the proximal vein.','WNSPh-k4B-c'),
+  fig(base1+'8.jpg','Bilateral control injections','Neither the right nor the left T12 injection shows residual shunting.'),
+  fig(base1+'9.jpg','After embolization','The spinal vein now opacifies on the delayed image after ASA filling. Compare with figure 5.','F_mZXw_Ww1c')
+ ]
+},
+{
+ id:'foramen-magnum',short:'Foramen magnum',sub:'Cranial supply',site:'Skull base',title:'Foramen magnum fistula',
+ history:'A middle-aged man had tingling in his arms and legs without sphincter symptoms. MRI showed prominent perimedullary veins with little cord edema.',
+ anchor:'origin Spinal fistula',
+ steps:[
+  study('Look above the spine','The first spinal angiogram was unrevealing. Repeat angiography identified a dural shunt at the foramen magnum supplied mainly by the ascending pharyngeal artery.',1),
+  study('Find the hypoglossal branch','The hypoglossal division traverses the hypoglossal canal. Small posterior meningeal branches also converge on the arterial side of the shunt.',2),
+  study('Follow descending drainage','Only spinal venous drainage was evident. Delayed imaging traced the congested veins caudally to radicular outlets among the roots of the cauda equina.',3),
+  study('Confirm disconnection','After embolization, the proximal hypoglossal branch remained patent. A left T8 injection showed venous return from the cord through thoracic and lumbosacral outlets.',6)
+ ],
+ figs:[
+  fig(base2+'MRI.png','Spine MRI','Extensive surface vessels are conspicuous despite relatively little intramedullary edema.'),
+  fig(base2+'angio_AP.png','Ascending pharyngeal injection','The hypoglossal branch supplies a shunt at the skull base. The earliest veins descend along the cord.'),
+  fig(base2+'AP_stereo_with_rotational.png','Rotational angiography','The oval outlines the hypoglossal canal. Small meningeal contributors approach the fistula.'),
+  fig(base2+'angio_cord_vein_drainage.png','Long-segment venous reflux','Follow the contrast column toward the lumbosacral radicular veins.'),
+  fig(base2+'angio_micro.png','Selective injection','The arterial channels converge immediately proximal to the enlarged venous recipient.'),
+  fig(base2+'post_embo.png','Control angiography','The proximal hypoglossal branch remains visible without recurrent shunt filling.'),
+  fig(base2+'post_embo_ASA_injection.png','Left T8 injection','Spinal veins fill in the venous phase after embolization.')
+ ]
+},
+{
+ id:'upper-cervical',short:'Upper cervical',sub:'Venous aneurysm',site:'Craniocervical',title:'Upper cervical fistula',
+ history:'Bowel and bladder dysfunction progressed to ascending paralysis, arm weakness and dyspnea in about a day. MRI showed marked cervical cord edema.',
+ anchor:'Upper cervical dural fistula',
+ steps:[
+  study('Identify the recipient vein','Multiple small dural arteries empty into a larger venous channel. A focal venous aneurysm lies ventral to the medulla.',2),
+  study('Separate the arterial inputs','The vertebral artery supplies the shunt through the odontoid arcade and a C2 dural branch. The musculospinal branch of the ascending pharyngeal artery also contributes.',1),
+  study('Track both venous pathways','Reflux involves the anterior and posterior spinal veins. Despite the high cervical location of the shunt, venous congestion extends to the conus.',3),
+  study('Check the other feeders','After embolization via the odontoid arcade, vertebral and ascending pharyngeal injections showed no residual shunt. The report describes substantial clinical recovery.',5)
+ ],
+ figs:[
+  fig(base3+'1.png','Cervical MRI','Cervical cord edema accompanies markedly enlarged perimedullary vessels.'),
+  fig(base3+'3.png','Vertebral angiography','Look for contributions from the odontoid arcade and C2 dural artery.'),
+  fig(base3+'2.png','Ascending pharyngeal injection','The musculospinal branch approaches the shunt. The black arrow marks the venous aneurysm ventral to the medulla.'),
+  fig(base3+'4.png','Spinal venous phase','Venous congestion extends down the spine to the conus.'),
+  fig(base3+'5.png','Odontoid arcade injection','Retrograde filling identifies the additional ascending pharyngeal contribution.'),
+  fig(base3+'6.png','Control injections','The remaining arterial routes no longer opacify the fistula.'),
+  fig(base3+'7.png','Post-treatment cervical CT','The embolic cast outlines arterial contributors and the transition to the proximal recipient vein.')
+ ]
+},
+{
+ id:'left-l2',short:'Left L2',sub:'Shared origin',site:'Lumbar',title:'Left L2 fistula',
+ history:'Progressive myelopathy prompted repeat imaging. MRI showed edema of the lower cord, prominent surface vessels and no cord enhancement.',
+ anchor:'Common radiculomedullary artery',
+ steps:[
+  study('Find the common origin','The left L2 injection fills both the fistula and the artery of Adamkiewicz. Their arterial supply shares a dorsal spinal branch.',1),
+  study('Protect the cord supply','Follow the radiculomedullary artery to its hairpin turn into the anterior spinal artery. Embolization from the shared origin could compromise cord perfusion.',3),
+  study('Localize the bridging vein','A long intradural vein ascends along the left posterolateral cord and empties into perimedullary veins. The venous column extends into the upper thoracic spine.',4),
+  study('Verify surgical disconnection','The team divided the draining vein near the root sleeve. Intraoperative angiography confirmed shunt closure and preservation of the radiculomedullary artery.',6)
+ ],
+ figs:[
+  fig(base4+'rmp_MRI.png','Lower cord MRI','Conus edema and enlarged surface vessels are visible despite absent cord enhancement.'),
+  fig(base4+'rmp_angio_1.png','Left L2 injection','The artery of Adamkiewicz and the fistula arise from the same dorsal spinal branch.',''),
+  fig(base4+'rmp_angio_2.png','Parenchymal phase','Contrast persists in the conus without normal venous drainage on this run.'),
+  fig(base4+'rmp_angio_stereo.png','Stereo angiography','Use the ventral anterior spinal artery as a landmark for the posterolateral bridging vein.'),
+  fig(base4+'rmp_angio_3.png','Cranial venous drainage','The congested spinal venous column extends into the upper thoracic region.'),
+  fig(base4+'intraop_angio_1.png','Temporary clip','The clipped vein no longer fills. The radiculomedullary artery is preserved.','p-zUKV42SJw'),
+  fig(base4+'intraop_angio_2.png','Final intraoperative run','No residual shunt is visible after division of the bridging vein.')
+ ]
+},
+{
+ id:'left-t10',short:'Left T10',sub:'Caudal drainage',site:'Thoracic',title:'Left T10 fistula',
+ history:'A woman in her 60s had exertional leg weakness that improved with rest, gluteal heaviness and mild urinary leakage. The neurologic examination was normal.',
+ anchor:'CASE 6',
+ steps:[
+  study('Locate the low shunt point','The left T10 injection shows a shunt just below the root sleeve. MRI and myelography show prominent perimedullary veins, and MRI shows cord edema.',2),
+  study('Identify the second feeder','A smaller dural artery enters from below. The low position raised the possibility of an epidural fistula, although no epidural venous pouch was apparent.',5),
+  study('Follow flow toward L5','The dominant venous route descends to a right L5 emissary vein. A separate left L1 injection opacifies the artery of Adamkiewicz without the usual spinal venous phase.',3),
+  study('Compare the venous phases','Part of the embolic cast extended into a surface vein. The left L1 injection nevertheless showed restored venous return through a loop previously filled by the shunt.',6)
+ ],
+ figs:[
+  fig(base5+'Fistula_Embo_MRI.png','Thoracolumbar MRI','Dilated veins surround the edematous cord.'),
+  fig(base5+'Fistula_Embo_myelogram.png','Myelography','Serpiginous intradural vessels parallel those on MRI.'),
+  fig(base5+'Fisula_Embo_angio_fistula.png','Left T10 injection','The arterial injection rapidly fills a descending perimedullary vein.'),
+  fig(base5+'Fisula_Embo_angio_fistula_distal.png','Right L5 venous outlet','Trace the descending venous column to the major visible outlet at right L5.'),
+  fig(base5+'Fisula_Embo_angio_ASA_pre_embo.png','Left L1 before treatment','The anterior spinal artery fills without the expected delayed venous return.'),
+  fig(base5+'Fisula_Embo_angio_micro_pre_nBCA.png','Selective microangiography','The orange arrow identifies an additional arterial contributor from below.'),
+  fig(base5+'Fisula_Embo_angio_ASA_post_embo.png','Left L1 after treatment','The spinal vein now fills on delayed images. Compare with the pretreatment run in figure 5.'),
+  fig(base5+'Fisula_Embo_post_embo_CT.png','Coronal CT after embolization','CT shows a separate distal fragment of the cast in a loop of the posterior spinal vein.')
+ ]
+}];
+
+// World axes are patient left, superior and anterior. Distances are illustrative.
+const PI=Math.PI, tau=PI*2, rad=PI/180, {sin,cos,sqrt,abs,min,max,hypot,pow}=Math;
+const clamp=(x,a=0,b=1)=>min(b,max(a,x)), mix=(a,b,t)=>a+(b-a)*t;
+const rgb=h=>[1,3,5].map(n=>parseInt(h.slice(n,n+2),16));
+const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
+const unit=v=>{let d=hypot(...v)||1;return v.map(x=>x/d)};
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const ink={a:'#ff6452',branch:'#ff8970',coll:'#ff9d62',v:'#438efe',dv:'#6dc0ff',venule:'#477ed0',shunt:'#ffcc55',closed:'#57ecc5',spinal:'#ff7663',nerve:'#f1d4a3',cord:'#c4c1b9',bone:'#b7c6e3',disc:'#738aac'};
+let ci=0,step=0,figNo=0,media=false,labels=true,playing=false,chosen='',shapes=[],tags=[],trace=[],focus,panX=0,panY=0,zoom=1,yaw=0,pitch=0,scale=1,cx=0,cy=0;
+let W=0,H=0,dpr=1,frame=0,hiTimer,rotation,selectionHits=[];
+const canvas=$('scene'),ctx=canvas.getContext('2d'),motion=$('motion'),flo=motion.getContext('2d');
+const layerIds=['bone','cord','roots','detail'];
+const makeView=(a,b)=>[cos(a),0,sin(a),sin(b)*sin(a),cos(b),-sin(b)*cos(a),-cos(b)*sin(a),sin(b),cos(b)*cos(a)];
+function project(p){
+ const [x,y,z]=p,r=rotation;
+ return [cx+scale*(r[0]*x+r[2]*z),cy-scale*(r[3]*x+r[4]*y+r[5]*z),scale*(r[6]*x+r[7]*y+r[8]*z)]
+}
+function curve(p,n=5){
+ let out=[];
+ for(let k=0;k<p.length-1;k++){
+  let a=p[k-1]||p[k],b=p[k],c=p[k+1],d=p[k+2]||c;
+  for(let i=0;i<n;i++){
+   const t=i/n;
+   out.push(b.map((x,j)=>x+t*.5*(c[j]-a[j]+t*(2*a[j]-5*x+4*c[j]-d[j]+t*(3*(x-c[j])+d[j]-a[j])))))
+  }
+ }
+ out.push(p.at(-1));return out;
+}
+// Each mesh is a sequence of closed rings. Neighbouring surface samples
+// supply smooth per-vertex normals, including for the irregular bony contours.
+function mesh(rows,col,group,name='',extra={}){
+ let n=rows[0].length,m=rows.length,xyz=new Float32Array(n*m*6);
+ for(let j=0;j<m;j++)for(let i=0;i<n;i++){
+  let p=rows[j][i],u=sub(rows[j][(i+1)%n],rows[j][(i+n-1)%n]),v=sub(rows[min(j+1,m-1)][i],rows[max(j-1,0)][i]);
+  let normal=unit(cross(u,v)),k=(j*n+i)*6;
+  xyz.set(p,k);xyz.set(normal,k+3);
+ }
+ let obj={n,m,xyz,screen:new Float32Array(xyz.length),col,color:rgb(col),group,name,...extra};
+ shapes.push(obj);return obj;
+}
+function rings(params,n,at){
+ return params.map(p=>Array.from({length:n},(_,i)=>at(p,tau*i/n)));
+}
+function tube(path,radius,col,group,name='',opt={}){
+ let p=path.map((q,i)=>[q[0],q[1],q[2],q[3]??(Array.isArray(radius)?mix(...radius,i/(path.length-1)):radius)]);
+ const pts=curve(p,opt.smooth??5),n=opt.n||((p[0][3]<.33)?7:14),rows=[];
+ let u;
+ for(let i=0;i<pts.length;i++){
+  const q=pts[i],dir=unit(sub(pts[min(i+1,pts.length-1)],pts[max(0,i-1)]));
+  if(!u)u=abs(dir[2])<.91?[0,0,1]:[1,0,0];
+  const v=unit(cross(dir,u));u=unit(cross(v,dir));
+  const r=max(.018,q[3]);
+  const row=[];
+  for(let h=0;h<n;h++){
+   const x=r*cos(h*tau/n)*(opt.flat||1),y=r*sin(h*tau/n);
+   row.push([q[0]+u[0]*x+v[0]*y,q[1]+u[1]*x+v[1]*y,q[2]+u[2]*x+v[2]*y])
+  }
+  rows.push(row)
+ }
+ // Rounded caps meet the parent vessel without an open end.
+ for(const first of [false,true]){
+  const j=first?0:pts.length-1,c=pts[j],d=unit(sub(c,pts[first?1:j-1])),row=first?rows[0]:rows.at(-1);
+  for(const t of [.67,1.53]){
+   const cap=row.map(a=>a.map((x,i)=>c[i]+cos(t)*(x-c[i])+sin(t)*c[3]*d[i]));
+   first?rows.unshift(cap):rows.push(cap)
+  }
+ }
+ return mesh(rows,col,group,name,{pts,...opt});
+}
+function oval([x,y,z],r,col,group,name='',opt={}){
+ const q=Array.from({length:15},(_,i)=>(i/14-.5)*3.13);
+ return mesh(rings(q,20,(b,a)=>[x+r[0]*cos(a)*cos(b),y+r[1]*sin(b),z+r[2]*sin(a)*cos(b)]),col,group,name,opt)
+}
+function tag(name,p,side,dy,col,short=name,priority=1){
+ tags.push({name,p,side,dy,col,short,priority})
+}
+function vessel(path,r,c,name,options={}){
+ const o=tube(path,r,ink[c]||c,'vessel',name,options);
+ if(options.flow){
+  let dist=0;
+  const points=o.pts.map((q,i,pts)=>{if(i)dist+=hypot(...sub(q,pts[i-1]));return [...q,dist]});
+  trace.push({points,dist,range:options.flow,object:o})
+ }
+ return o
+}
+// Reference anatomy is rendered in a separate translucent layer.
+function skeleton(){
+ const upper=ci===1||ci===2;
+ const center=ci===4?26:ci===3?-4:2;
+ const levels=upper?[25,4,-17,-38]:[center+56,center+28,center,center-28,center-56].filter(y=>abs(y)<59);
+ const bone=ink.bone,body=(path,r,flat=1)=>tube(path,r,bone,'bone','',{n:12,flat,smooth:3});
+ const sq=(a,e=.78)=>Math.sign(a)*pow(abs(a),e);
+ for(const y of levels){
+  const k=upper?.72:1,w=upper?14:ci===3?23:19.7;
+  const centerZ=upper?18:23.7,t=upper?8.2:11.25;
+  if(upper&&y===25){
+   for(const s of [-1,1])body([[0,y,14],[s*8,y,13],[s*16,y-1,5],[s*15,y,-5],[s*10,y-1,-13],[0,y-2,-16]],2.4);
+  }else{
+   let levels=[[-1.01,.04],[-1.02,.67],[-1,.93],[-.94,1],[-.8,.995],[-.5,.948],[-.12,.919],[.23,.92],[.6,.957],[.82,1],[.94,1.005],[1,.951],[1.01,.65],[.99,.03]];
+   mesh(rings(levels,42,([h,r],a)=>{
+    let x=w*sq(cos(a))*r*(1+.07*sin(a)),z=centerZ+14*k*r*sq(sin(a));
+    return [x,y+t*h+.72*k*cos(2*a)*r+.22*sin(6*a)*r,z+(sin(a)<0?3*k*r*pow(abs(sin(a)),9):0)]
+   }),bone,'bone');
+   if(!upper||y<4)mesh(rings([[-1,.02],[-1,.86],[-.65,.96],[0,.98],[.65,.95],[1,.87],[1,.02]],28,([h,r],a)=>[w*sq(cos(a))*r,y+(upper?10.5:14)+h*2.5+.62*k*r*cos(a*2),centerZ+k*13*sq(sin(a))*r]),ink.disc,'bone');
+   if(upper&&y===4)body([[0,9,14,5.1],[0,18,13.7,4.6],[0,25,13.8,4.1],[0,30,14,2.5]],4);
+  }
+  for(const s of [-1,1]){
+   let x=upper?16:18;
+   if(!(upper&&y===25)){
+    body([[s*x*.73,y+4,16,6*k],[s*x*.93,y+4,6,5.2*k],[s*x,y+3,-3,5*k],[s*x*.89,y+3,-10,6*k],[s*9,y,-16,4.1*k],[0,y-3,-18,3.5*k]],4,1.02);
+    body([[s*(x-2),y+1,-8,5.3*k],[s*(x+4),y+3,-11,4*k],[s*(x+12*k),y+6,-13,2.9*k],[s*(x+19*k),y+(upper?3:7),-15,3.3*k]],4,.85);
+    body([[s*(x-1),y-8*k,-9,3.4*k],[s*(x-1),y,-9,5.5*k],[s*(x-1.5),y+10*k,-8,4.3*k]],3.6);
+   }else oval([s*16,y-1,3],[4.9,6,7],bone,'bone')
+  }
+  if(!(upper&&y===25))body([[0,y-1,-16,5*k],[0,y-4,-22,4*k],[0,y-8,-30*k-3,3.1*k],[0,y-(upper?11:14),-34*k-5,3.4*k]],4,1.4)
+ }
+ if(upper){
+  for(const s of [-1,1]){
+   body([[0,39,18,4],[s*11,39,17,5],[s*19,39,7,6],[s*20,40,-6,6],[s*12,40,-18,5],[0,40,-21,5]],4);
+   oval([s*15,34,6],[6.5,5,9],bone,'bone')
+  }
+ }
+}
+function cordRadius(y){
+ if(ci===3)return .55+6.4*clamp((y+3)/35)**.73;
+ if(ci===0)return .74+6.54*clamp((y+47)/38)**.64;
+ if(ci===1||ci===2)return 7.4+2.6*clamp((y-25)/21);
+ return 6.3+.65*clamp((-y+15)/48)
+}
+function tissue(){
+ const upper=ci===1||ci===2;
+ const yy=Array.from({length:70},(_,i)=>-50+i*100/69);
+ mesh(rings(yy,52,(y,a)=>{
+   let r=cordRadius(y),x=r*cos(a),z=r*.84*sin(a);
+   return [x,y,z-(z>0?1.32:.45)*Math.exp(-x*x/1.05)*min(1,r/4)+.09*cos(11*a+.03*y)]
+ }),ink.cord,'cord');
+ const origin=ci===4?12:ci===3?-18:-12;
+ const levels=upper?[15,-6,-27,-48]:[origin+56,origin+28,origin,origin-28,origin-56].filter(y=>y<45&&y>-54);
+ for(const y of levels)for(const s of [-1,1]){
+  let d=upper?4:ci===3?22:ci===0?14:9;
+  for(const ventral of [-1,1]){
+   for(let i=0;i<6;i++){
+    let a=y+d+i*1.48,rr=cordRadius(a),q=i/5;
+    if(ci===3&&a<22){a+=24;rr=cordRadius(a)}
+    const root=[[s*rr*.76,a,ventral*rr*.52],[s*(rr+2.2+q),y+(a-y)*.6,ventral*3.1],[s*12.1,y+2.4+q*1.1,ventral*1.85],[s*16.4,y,ventral*.76]];
+    tube(root,[.18,.41],ink.nerve,'roots','',{n:6,smooth:3})
+   }
+   tube([[s*11.8,y+2.8,ventral*1.86],[s*16,y,ventral*1.1],[s*21,y-1,.54*ventral]], [.7,1.05],ink.nerve,'roots')
+  }
+  oval([s*19.6,y-1,-.5],[4.5,1.94,2.05],ink.nerve,'roots');
+  tube([[s*21,y-1,-.2],[s*26,y-2,0],[s*33,y-4,2.5],[s*40,y-6,5]],[1.32,.66],ink.nerve,'roots');
+  tube([[s*24,y-1.6,-.15],[s*26,y-.6,-4],[s*30,y-2,-9],[s*33,y-1,-14]],[.66,.22],ink.nerve,'roots')
+ }
+ if(ci===3||ci===0){
+  for(let j=0;j<22;j++){
+   const a=j*2.4,y0=(ci===3?26:-16)-j*.98;
+   let pts=[];
+   for(let i=0;i<8;i++){
+    const t=i/7,r=mix(cordRadius(y0)+.07,3.1+2.3*cos(j*1.11),t);
+    pts.push([cos(a+.16*sin(t*8+j))*r,mix(y0,-50,t),sin(a)*r*.85]);
+   }
+   tube(pts,[.21,.26],ink.nerve,'roots','',{n:6,smooth:2});
+  }
+ }
+}
+
+// Distinct pathways for each of the five source cases. Arterial paths are
+// ordered toward the shunt and venous paths away from it for the tracer.
+function anatomy(){
+ const post=step===3,upper=ci===1||ci===2,lum=ci===3,low=ci===4;
+ const side=ci===0||ci===2?-1:1;
+ const target=[[ -13,-9,2],[12,36,7],[-10,24,7],[13,-14,-.5],[14,6,2]][ci];
+ const F=target,mark=post?ink.closed:ink.shunt;
+ const small=(p,r,c,name)=>vessel(p,r,c,name,{small:true,n:7,smooth:4});
+ const a=(p,r,name,t=null,extra={})=>vessel(p,r,'a',name,{flow:t,...extra});
+ const v=(p,r,name,t=null,extra={})=>vessel(p,r,'v',name,{flow:t,...extra});
+ const rr=post?.63:1, common=ink.a,blue=ink.dv;
+ let asa=[],top=upper?47:49,bottom=lum?-1:ci===0?-42:-49;
+ for(let y=top;y>bottom;y-=1.75)asa.push([.48*sin(y*.34)+.24*cos(y*.91),y,cordRadius(y)*.84+.42]);
+ vessel(asa,[.46,.35],'spinal','Anterior spinal artery',{smooth:2,n:10,role:'asa'});
+ for(let i=0;i<12;i++){
+  let y=top-5-7.7*i;if(y<bottom+5)continue;
+  for(const s of [-1,1]){
+   const r=cordRadius(y);
+   small([[.4*sin(y*.34),y,.84*r+.34],[s*2,y-.7,.82*r],[s*.69*r,y-1.7,.66*r],[s*.94*r,y-3,.36*r],[s*r,y-3.6,.4]],[.155,.06],'branch','Pial artery');
+  }
+ }
+ // A thin background venous plexus follows the front and back of the cord.
+ for(let lane=0;lane<3;lane++){
+  let pp=[];
+  for(let i=0;i<38;i++){
+   const y=mix(bottom,top,i/37),t=[3.69,5.61,.42][lane]+.3*sin(i*.78+lane)+.16*cos(i*1.63);
+   pp.push([(cordRadius(y)+.45)*cos(t),y,(cordRadius(y)*.84+.48)*sin(t)]);
+  }
+  small(pp,[.37*rr,.45*rr],'venule','Perimedullary venous plexus');
+  for(let j=3;j<36;j+=5){
+   const p=pp[j],t=Math.atan2(p[2],p[0]),n=lane===0?1:-1;
+   let q=[p];for(let h=1;h<=8;h++){
+    const y=p[1]+h*.68+sin(h*1.23+j+lane),u=t+h*.19*n;
+    q.push([(cordRadius(y)+.4)*cos(u),y,(cordRadius(y)*.84+.5)*sin(u)])
+   }
+   small(q,[.29*rr,.13*rr],'venule','Perimedullary venous plexus');
+  }
+ }
+ let drain,vein;
+ function segment(s,level,main,t,other=false){
+  const q=[[s<0?2:14,level-4,40],[s*9,level-3.5,39],[s*18,level-2,35.5],[s*23,level-1,27],[s*25,level-2,18],[s*26,level-1,10],[s*25,level,5]];
+  if(s>0)q.splice(1,1);
+  vessel(q,main?[1.35,1.12]:[.98,.83],other?'coll':'a',(s>0?'Left ':'Right ')+(ci===3?'L2':ci===4?'T10':'T12')+' segmental artery',{flow:t,role:other?'cross':'feed'});
+  let B=q.at(-1);
+  a([B,[s*29,level-1,4],[s*32,level-4,5.5],[s*38,level-6,7],[s*45,level-8,8]],[1.01,.55],lum?'Lumbar artery':low?'Intercostal artery':'Subcostal artery');
+  a([B,[s*25.7,level+1,0],[s*26.6,level+2,-4],[s*30,level+6,-11],[s*32,level+6,-18],[s*35,level+8,-21]],[.78,.29],'Dorsal branch');
+  for(const u of [-1,1]){
+   small([[s*26,level+2,-4],[s*29,level+u*6,-6],[s*26.6,level+u*11,-5],[s*27.5,level+u*16,-6],[s*24,level+u*22,-2]],[.49,.24],'branch','Paravertebral arterial network');
+   small([[s*32,level-4,5.5],[s*34,level-3+u*4,6],[s*37,level+u*4,5],[s*41,level+u*7,3]],[.43,.17],'branch','Muscular branch');
+  }
+  return B
+ }
+ if(ci===0){
+  const alt=step===1;
+  let B=segment(-1,-14,true,alt?null:[0,.26]),L=segment(1,-14,false,alt?[0,.16]:null,true);
+  for(const k of [1,-1]){
+   let p=[L,[20,-13,5],[15,-14,6],[9,-14+4*k,7.5],[1,-14+k*7,8],[-7,-14+k*4,7.5],[-14,-14,6.7],[-19,-13,6],B];
+   vessel(p,[.52,.41],'coll','Paravertebral collaterals',{role:'cross',flow:alt?[.16,.34]:null});
+  }
+  const start=alt?.34:.26;
+  a([B,[-24,-10.5,4.6],[-22,-8.1,4],[-19,-7.8,3.4],[-17,-9,2.7],[-15.9,-7.7,2.4],F],[.72,.48],'Superior dural feeder',[start,.48],{role:'feed'});
+  a([B,[-23,-15.7,4],[-20.5,-15.3,3.6],[-18.8,-16.2,3.4],[-16,-14.8,3.2],[-17,-12.7,3],[-14,-12,2.5],F],[.97,.65],'Inferior dural feeder',[start,.48],{role:'feed'});
+  drain=[F,[-11,-6.6,2.7],[-10,-3.4,3.2],[-9.6,2.2,4.4],[-8.4,5.5,4.2],[-6.2,6,5.2],[-5.8,3,6.3],[-6,-.3,6.6],[-4.1,-1,7.2],[-2.6,.8,7.6],[-3.2,4.3,7.7],[-2.7,8.7,7.6]];
+  vein=[drain.at(-1),[-1.8,11.8,7.5],[1.4,13.4,7.4],[3.2,15.8,7.3],[1.9,19,7.9],[-2.6,21.4,6.9],[-3.5,25.4,7.2],[-.5,27.3,7.8],[1.1,30,7.4],[-1.2,34,7.9],[-4,35.6,7.4],[-4.5,38.4,7.5],[.4,41.1,7.8],[2.8,44.4,7],[1,50.5,7.5]];
+  v([drain.at(-1),[1.2,6.7,7.2],[4.5,4.2,6.2],[4.2,.1,6.3],[5.9,-2.2,4.7],[5.8,-6,4.5],[3.3,-6.4,6.4],[2.8,-9,6.6],[6,-12,4.5],[4,-14,5.2],[.9,-19,6.3],[2.7,-23,5.1],[1.4,-26,5],[2,-30,4.2],[.1,-36,3],[.3,-43,2]],[.94*rr,.48*rr],'Caudal spinal vein',null,{role:'return'});
+  if(alt){
+   tag('Left T12 artery',[25,-16,18],1,-20,ink.coll,'Left T12');
+   tag('Cross-filling',[1,-21,8],1,39,ink.coll);
+   tag('Right T12 feeders',[-19,-15.8,3.4],-1,38,common,'Feeders');
+  }else{
+   tag('Right T12 artery',[-24.8,-16,18],-1,79,common,'R T12',1);
+   tag('Dural feeders',[-21,-8,4],-1,39,common,'Feeders',post?3:1);
+   tag('Left T12 artery',[25,-16,18],1,50,ink.coll,'L T12',3)
+  }
+  tag('Spinal vein',vein[8],1,-8,blue,'Spinal vein');
+  tag('Draining vein',drain[5],-1,-36,blue,'Draining vein',post?3:1);
+  tag('Anterior spinal artery',asa[6],-1,-12,common,'ASA',2);
+  if(step===2)tag('Caudal branch',[2.7,-23,5.1],1,2,blue,'Caudal vein',2);
+ }else if(ci===1){
+  const B=[24,21,15];
+  a([[32,-37,21],[29,-22,22],[28,-9,19],[27,2,16],[24,12,15],B],[1.19,.98],'Ascending pharyngeal artery',[0,.27],{role:'feed'});
+  a([B,[22,27,16],[19,32,14.5],[17,35.3,12.6],[14,36.5,10],F],[.98,.68],'Hypoglossal branch',[.27,.48],{role:'feed'});
+  a([B,[24.6,24,11],[27,28,8],[29,30,3],[30,33,1]],[.58,.24],'Jugular branch');
+  a([[29,44,-10],[24,43,-9],[19,43,-4],[17,40,4],[14,40,6],F],[.53,.39],'Posterior meningeal contribution',[.18,.48],{role:'feed'});
+  small([[19,43,-4],[24,46,4],[28,47,7]],[.37,.19],'branch','Meningeal branch');
+  drain=[F,[9,33,7.8],[6,34,9],[2.4,33,9.3],[-1,30.5,9.1],[-5.9,29,8.3],[-6.8,27,7.4],[-3.7,26,8.6],[-2.2,23,8.5],[-5,21,7.9],[-7.4,22,5.6],[-8.4,20,3.6],[-6.2,16,6.1]];
+  vein=[drain.at(-1),[-4,13,7],[-5,9,7.4],[-7,6.1,5.9],[-5,2,6.9],[-1,3,7.9],[1,.2,8],[-1,-2,8],[-3.8,-5,7],[-4.6,-10,6.8],[-2,-12,7.2],[1.8,-15,7.6],[1.1,-19,7.7],[-3,-22,7.4],[-3,-26,7.3],[1,-28,7.7],[2,-33,7.4],[-2,-38,7.2],[-1,-42,7.5],[1,-49,7.7]];
+  tag('Hypoglossal branch',[19,32,14.5],1,42,common,'Hypoglossal');
+  tag('Ascending pharyngeal a.',[28,-9,19],1,5,common,'Asc. pharyngeal',2);
+  tag('Draining vein',drain[8],-1,14,blue,'Vein');
+  tag('Spinal vein',vein[12],-1,10,blue);
+  if(step===1)tag('Meningeal branch',[19,43,-4],-1,-4,common,'Meningeal',2);
+ }else if(ci===2){
+  const B=[-19,9,3];
+  a([[-17,-43,3],[-17,-26,3],[-19,-12,2],[-18,-2,2],B,[-20,17,4],[-21,25,4],[-20,29,-5],[-15,29,-12],[-10,31,-14],[-6,37,-10],[-5,45,-9]],[1.67,1.28],'Vertebral artery',null,{role:'feed'});
+  a([B,[-16,11,7],[-15,15.6,8],[-10,16,10],[-7,18,11],[-8.5,21,9],F],[.83,.51],'Odontoid arcade',[.12,.48],{role:'feed'});
+  a([[-20,17,4],[-17.2,18,2],[-15,18.5,3],[-13,22,6],F],[.65,.46],'C2 dural artery',[.16,.48],{role:'feed'});
+  a([[-28,-23,23],[-27,-8,23],[-24,7,20],[-24,20,18],[-20,29,16],[-18,31,11],[-14,28,10],F],[.99,.46],'Musculospinal branch of the ascending pharyngeal artery',[0,.48],{role:'feed'});
+  drain=[F,[-8.2,26.7,7.8],[-5,28,8],[-2,31,9],[.4,34,9.6],[2.6,31,9.6],[2.8,26,9.3],[5.8,23,7.7],[4.6,18,7.5]];
+  vein=[drain.at(-1),[1,16,7.2],[1,12,7.9],[4,9,7.6],[4.1,5,7.2],[.6,3,8],[-2,-.6,7.9],[-1,-3,8],[3,-6,7.5],[5,-10,6.6],[3,-15,7.1],[-1,-17,8],[-2,-21,7.9],[2,-25,7.9],[1,-29,7.9],[-3,-34,7.3],[-2,-39,7.6],[2,-44,7.8],[.5,-49,8]];
+  oval([.5,36,9.6],[2.7,3.6,2.4],ink.v,'vessel','Venous aneurysm',{role:'return'});
+  v([drain[2],[-8,31,4],[-9,25,-3],[-6,22,-6],[-1,19,-8],[-1,12,-8],[3,6,-7],[1,1,-8],[-3,-7,-7],[-1,-12,-7.7],[2,-18,-7.8],[0,-24,-7.8],[3,-32,-7.8],[1,-40,-7.8],[0,-48,-8]],1.08*rr,'Posterior spinal vein',[.56,1],{role:'return'});
+  tag('Venous aneurysm',[.4,37.6,10],1,-5,blue,'Aneurysm');
+  tag('Odontoid arcade',[-10,16,10],-1,24,common,'Arcade',2);
+  tag('Vertebral artery',[-19,-12,2],-1,14,common,'VA');
+  tag('Anterior spinal vein',vein[8],1,25,blue,'Spinal vein');
+  if(step===1)tag('Musculospinal branch',[-24,7,20],-1,33,common,'Musculospinal',2);
+  if(step===2)tag('Posterior spinal vein',[2,-18,-7.8],-1,53,blue,'Posterior vein');
+ }
+ else if(lum){
+  const B=segment(1,-20,true,[0,.21]),J=[20,-15,2.6];
+  a([B,[23,-17,3],J],1.13,'Shared dorsal spinal branch',[.21,.31],{role:'feed'});
+  a([J,[18,-17,1.4],[15.4,-17.5,.9],F],[.7,.47],'Dural feeder',[.31,.48],{role:'feed'});
+  a([J,[18,-11,3],[13,-8,4],[11,-4,3.8],[12,2,4.1],[9,6,4.9],[9.4,11.7,4.6],[6.2,17.6,5.4],[7.4,22,6.1],[5.1,27,6.4],[4.6,32,6.4],[2.2,35.3,6.7],[.3,34,6.3],[.1,31,6.15]],[.83,.58],'Artery of Adamkiewicz',step===1?[.31,.84]:null,{role:'asa'});
+  drain=[F,[11,-10,-.2],[8,-9,-1.2],[7,-6,-3],[9,-3,-3.7],[8,2,-4.4],[4.3,4,-4.7],[4.4,8,-4.1],[8.1,10,-3.6],[8.3,14,-3.2],[5.7,17,-4.8],[4,20,-5.8],[5,24,-5.7],[7.8,27,-3.7],[6.8,31,-4.1]];
+  vein=[drain.at(-1),[3.3,32,-6.3],[2,35,-7.2],[4.1,39,-6.3],[1.6,42,-7.1],[-1.8,45,-7],[.8,49,-7.1]];
+  v([drain.at(-1),[8.4,34,1.6],[5,37,5.9],[2,42,7],[3,45,6.8],[1,49,7]],[1.05*rr,.78*rr],'Perimedullary branch',null,{role:'return'});
+  tag('Artery of Adamkiewicz',[4.6,32,6.4],1,-10,common,'Adamkiewicz');
+  tag('Bridging vein',drain[7],-1,-26,blue,'Bridging vein');
+  tag('Shared dorsal branch',J,1,17,common,'Shared origin');
+  tag('Left L2 artery',[24,-20,24],1,45,common,'Left L2',2);
+  tag('Anterior spinal artery',asa[5],-1,-20,common,'ASA',2)
+ }else{
+  const B=segment(1,10,true,[0,.24]);
+  a([B,[22,13,5],[20,11,4],[16.1,10,3],[17.3,8,1.9],F],[.9,.64],'Radicular feeder',[.24,.48],{role:'feed'});
+  a([[26,-13,5],[22,-9,5],[22,-4,6],[18,-3.4,5],[16,-1,4],[16.8,2.4,3],F],[.67,.46],'Inferior dural feeder',[.19,.48],{role:'feed'});
+  drain=[F,[10,7,2],[9,11,-2],[8,14,-4],[5,14.8,-6.1],[2,12.3,-6.7],[-1,11.3,-7],[-3.6,13.1,-6],[-6,12,-4.2],[-7.2,8,-.5],[-6.2,5,3.8],[-6.4,2.3,4.6]];
+  vein=[drain.at(-1),[-4.6,-.4,6],[-2,-2,7.3],[-3.6,-5,6.4],[-5.8,-8,5],[-4,-11,6.1],[-.4,-12.3,7],[-1,-15.6,7.3],[-4.2,-19,6.3],[-3.1,-23,6.4],[1.5,-26,7.3],[1.5,-29,7.6],[-3.9,-32,6.4],[-3.3,-35,6.9],[.6,-39,7.3],[-1.6,-42,7],[-.6,-49,7]];
+  tag('Left T10 artery',[25,9,18],1,-34,common,'Left T10');
+  tag('Inferior feeder',[18,-3.4,5],1,31,common,'Lower feeder');
+  tag('Venous loop',drain[7],-1,-38,blue,'Loop');
+  tag('Toward right L5',vein[13],-1,25,blue,'To right L5');
+  tag('Anterior spinal artery',asa[8],-1,-8,common,'ASA',2);
+ }
+ // The closure symbol marks the shunt or the surgically divided venous foot.
+ let P=post&&lum?drain[1]:F;
+ if(post){
+  const joined=drain[1],s=drain[2];
+  drain=[s.map((a,i)=>mix(joined[i],a,.67)),...drain.slice(2)];
+ }
+ if(post&&lum){
+  tube([P.map((a,i)=>a+[1.8,1.5,1][i]),P.map((a,i)=>a-[1.8,1.5,1][i])],.7,mark,'vessel','Divided bridging vein',{role:'mark'})
+ }else{
+  oval(P,post?[1.85,1.68,1.73]:[1.52,1.45,1.44],mark,'vessel',post?'Embolized connection':'Dural fistula',{role:'mark'})
+ }
+ tag(post?(lum?'Vein disconnected':'Shunt closed'):'Fistula',P,side,upper?-22:-8,mark,post?'Closed':'Fistula',0);
+ v(drain,[(lum?1.05:1.21)*rr,(lum?1.14:1.55)*rr],lum?'Bridging vein':'Draining vein',[.48,lum?.86:.68],{role:'return',color:rgb(ink.dv),col:ink.dv});
+ v(vein,[1.35*rr,.96*rr],'Perimedullary vein',[lum?.86:.68,1],{role:'return'});
+ focus=P;
+}
+function build(){
+ shapes=[];tags=[];trace=[];chosen='';$('selected').hidden=true;
+ skeleton();tissue();anatomy();
+}
+function visible(o){
+ return o.group==='vessel'?(!o.small||$('detail').checked):$(o.group).checked
+}
+function intensity(o){
+ if(o.group!=='vessel')return 1;
+ if(chosen)return o.name===chosen?1.23:.43;
+ if(o.role==='mark')return 1.15;
+ if(o.small)return .78;
+ if(step===0)return o.role==='cross'?.79:1;
+ if(step===1)return o.role==='return'?.57:o.role==='cross'?1.2:o.role==='feed'||(ci===3&&o.role==='asa')?1.12:.65;
+ if(step===2)return o.role==='return'?1.15:.5;
+ return o.role==='asa'||o.role==='return'?1.05:.58;
+}
+
+// Depth-buffered software rendering keeps the standalone file usable on
+// devices without a GPU context. Only the flow overlay changes during playback.
+let buffer,depth,mask,nx,ny,nz,tissueZ,ids,pixels,ix;
+function buffers(w,h){
+ if(w===W&&h===H)return;
+ W=w;H=h;
+ canvas.width=W;canvas.height=H;motion.width=W;motion.height=H;
+ buffer=ctx.createImageData(W,H);
+ const n=W*H;
+ pixels=new Uint32Array(buffer.data.buffer);
+ depth=new Float32Array(n);tissueZ=new Float32Array(n);nx=new Float32Array(n);ny=new Float32Array(n);nz=new Float32Array(n);
+ mask=new Uint16Array(n);ids=new Uint16Array(n);ix=new Uint32Array(n)
+}
+let used=0;
+function triangle(p,a,b,c,id){
+ const ax=p[a],ay=p[a+1],bx=p[b],by=p[b+1],cx=p[c],cy=p[c+1];
+ const l=max(0,Math.ceil(min(ax,bx,cx))),r=min(W-1,Math.floor(max(ax,bx,cx)));
+ const t=max(0,Math.ceil(min(ay,by,cy))),d=min(H-1,Math.floor(max(ay,by,cy)));
+ if(l>r||t>d)return;
+ const u=bx-ax,v=by-ay,s=cx-ax,h=cy-ay,det=u*h-v*s;
+ if(abs(det)<.0001)return;
+ const ib=h/det,jb=-s/det,ic=-v/det,jc=u/det;
+ const za=p[a+2],zb=p[b+2]-za,zc=p[c+2]-za;
+ for(let y=t;y<=d;y++){
+  let m=(l-ax)*ib+(y-ay)*jb,n=(l-ax)*ic+(y-ay)*jc;
+  for(let x=l,k=y*W+l;x<=r;x++,k++,m+=ib,n+=ic){
+   if(m<-.000001||n<-.000001||m+n>1.000001)continue;
+   let z=za+m*zb+n*zc;
+   if(mask[k]&&z<depth[k])continue;
+   if(!mask[k])ix[used++]=k;
+   mask[k]=id;depth[k]=z;
+   let q=1-m-n;
+   nx[k]=q*p[a+3]+m*p[b+3]+n*p[c+3];
+   ny[k]=q*p[a+4]+m*p[b+4]+n*p[c+4];
+   nz[k]=q*p[a+5]+m*p[b+5]+n*p[c+5]
+  }
+ }
+}
+function renderObject(o,id){
+ const {xyz:p,screen:f,n}=o,r=rotation;
+ for(let i=0;i<p.length;i+=6){
+  let x=p[i],y=p[i+1],z=p[i+2];
+  f[i]=cx+scale*(x*r[0]+z*r[2]);
+  f[i+1]=cy-scale*(x*r[3]+y*r[4]+z*r[5]);
+  f[i+2]=scale*(x*r[6]+y*r[7]+z*r[8]);
+  x=p[i+3];y=p[i+4];z=p[i+5];
+  f[i+3]=x*r[0]+z*r[2];
+  f[i+4]=-x*r[3]-y*r[4]-z*r[5];
+  f[i+5]=x*r[6]+y*r[7]+z*r[8]
+ }
+ const stride=n*6;
+ for(let j=0;j<f.length-stride;j+=stride){
+  let last=j+stride-6;
+  for(let a=j;a<=last;a+=6){
+   const b=a===last?j:a+6;
+   triangle(f,a,b,a+stride,id);triangle(f,b,b+stride,a+stride,id)
+  }
+ }
+}
+function renderPass(pass,fast){
+ used=0;mask.fill(0);
+ for(let i=0;i<shapes.length;i++){
+  const o=shapes[i],n=o.group==='bone'?0:o.group==='vessel'?2:1;
+  if(n!==pass||!visible(o))continue;
+  o.light=intensity(o);
+  renderObject(o,i+1)
+ }
+ const data=buffer.data,ss=1/scale,dist=max(1,Math.round(scale*.62)),far=dist*3,near=dist*W;
+ const offsets=[dist,-dist,near,-near,far+far*W,far-far*W,-far+far*W,-far-far*W];
+ for(let l=0;l<used;l++){
+  const k=ix[l],z=depth[k],o=shapes[mask[k]-1],col=o.color;
+  let x=nx[k],y=ny[k],n=nz[k],len=(n<0?-1:1)/(sqrt(x*x+y*y+n*n)||1);
+  x*=len;y*=len;n*=len;
+  let lit=max(0,-.46*x-.47*y+.755*n),spec=max(0,-.257*x-.246*y+.934*n),edge=(1-n)**2,occ=0;
+  if(!fast){
+   for(let i=0;i<8;i++){
+    let j=k+offsets[i];
+    if(mask[j])occ+=clamp((depth[j]-z)*ss-(i<4?.42:1.18));
+   }
+  }
+  const shade=(1-occ*.047),noise=(((Math.imul(k,1316999347)>>>17)&255)-127)*.0002;
+  let light=.34+.71*lit+.10*edge+noise,shine=0;
+  if(pass===0){
+   light=(.036+.168*lit+.33*edge+noise*.5)*shade;
+   if(ci===1||ci===2)light*=.86;
+   shine=6;
+  }else if(pass===1){
+   const nerve=o.group==='roots';
+   light=(.31+.63*lit+.22*edge+noise)*shade*clamp(.92+.010*z*ss,.66,1);
+   if(!nerve)light*=.93;
+   shine=17*pow(spec,13);
+   tissueZ[k]=z;
+  }else{
+   let behind=tissueZ[k]-z;
+   let dim=behind>1.2*scale?.61:1;
+   if(o.role==='mark')dim=1;
+   const fade=dim*o.light*shade;
+   light=(.365+.655*lit+.17*edge+noise)*fade;
+   shine=(pow(spec,20)*63+pow(spec,5)*13+10*edge)*fade;
+   ids[k]=mask[k]
+  }
+  const i=k*4;
+  data[i]=col[0]*light+shine;data[i+1]=col[1]*light+shine;data[i+2]=col[2]*light+shine;data[i+3]=255
+ }
+}
+function draw(fast=false){
+ const w=$('stage').clientWidth,h=$('stage').clientHeight;
+ if(!w||!h||media)return;
+ dpr=fast?min(1,660/sqrt(w*h)):min(2.6,max(2,devicePixelRatio),1680/sqrt(w*h));
+ buffers(max(2,Math.round(w*dpr)),max(2,Math.round(h*dpr)));
+ rotation=makeView(yaw*rad,pitch*rad);
+ scale=min(H/107,W/(w<600?101:116))*zoom;
+ cx=W/2+panX*dpr;cy=H/2+panY*dpr;
+ pixels.fill(0);ids.fill(0);tissueZ.fill(-1e6);
+ if($('bone').checked)renderPass(0,fast);
+ if($('cord').checked||$('roots').checked)renderPass(1,fast);
+ renderPass(2,fast);ctx.putImageData(buffer,0,0);
+ ctx.save();ctx.scale(dpr,dpr);
+ const [xx,yy]=screenPos(focus),m=step===3?ink.closed:ink.shunt;
+ const rr=max(7,1.64*scale/dpr);
+ let glow=ctx.createRadialGradient(xx,yy,rr*.3,xx,yy,rr*3.5);
+ glow.addColorStop(0,m+'55');glow.addColorStop(1,m+'00');ctx.fillStyle=glow;
+ ctx.fillRect(xx-rr*4,yy-rr*4,rr*8,rr*8);
+ ctx.strokeStyle=m;ctx.lineWidth=1.35;ctx.beginPath();ctx.arc(xx,yy,rr+4,0,tau);ctx.stroke();
+ selectionHits=[];
+ if(labels&&!fast)callouts(w,h);
+ ctx.restore();
+ compass();
+ if(playing)particles(performance.now());
+}
+function screenPos(p){let [x,y]=project(p);return [x/dpr,y/dpr]}
+function callouts(w,h){
+ const small=w<560||h<345,mid=w<755||h<425;
+ const size=small?11.5:mid?12.5:clamp(w*.015,14,16);
+ ctx.font='550 '+size+'px -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif';ctx.textBaseline='middle';
+ const space=size+14,pad=small?9:21,left=[],right=[],k=scale/dpr;
+ for(const item of [...tags].sort((a,b)=>a.priority-b.priority)){
+  if((small&&item.priority>1)||(mid&&item.priority>2))continue;
+  const [x,y]=screenPos(item.p);if(x<-1||x>w+1||y<0||y>h)continue;
+  let s=item.side;
+  if(rotation[0]<-.2)s*=-1;
+  if(abs(x-w/2)>.19*w)s=x<w/2?-1:1;
+  let txt=small?item.short:item.name,tw=ctx.measureText(txt).width;
+  if(w/2-abs(x-w/2)<tw+pad+17&&s*(x-w/2)>0){txt=item.short;tw=ctx.measureText(txt).width}
+  if((s<0?x:w-x)<tw+pad+12){if(item.priority>0)continue;s=-s}
+  const heightPad=small?15:22;
+  const ty=clamp(y+item.dy*clamp(h/550,.56,1.5),heightPad,h-heightPad-((s<0||w>1120)&&abs(x-w*.5)>w*.23?45:0));
+  (s<0?left:right).push({x,y,ty,s,txt,tw,priority:item.priority,col:item.col,orig:item.name})
+ }
+ for(const list of [left,right]){
+  list.sort((a,b)=>a.ty-b.ty);
+  let last=12-space;
+  for(let item of list){item.ty=max(last+space,item.ty);last=item.ty}
+  last=h-12+space;
+  for(let j=list.length-1;j>=0;j--){const o=list[j];o.ty=min(o.ty,last-space);last=o.ty}
+  for(const {x,y,ty,s,txt,tw,col,priority,orig} of list){
+   const stem=small?12:mid?25:38,edge=s<0?pad+tw:w-pad-tw;
+   const pos=w/2+s*min(w*(small?.31:.32),k*(small?33:35));
+   let tx=s<0?max(edge,min(pos,x-stem)):min(edge,max(pos,x+stem));
+   let end=tx-s*8,elbow=end-s*min(abs(x-end)*.47,small?16:42);
+   if(ty<9||abs(end-x)<4)continue;
+   ctx.save();ctx.textAlign=s<0?'right':'left';
+   const route=new Path2D();route.moveTo(x,y);route.lineTo(elbow,ty);route.lineTo(end,ty);
+   ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#050610a0';ctx.lineWidth=2.7;ctx.stroke(route);
+   ctx.strokeStyle=col+'bf';ctx.lineWidth=1;ctx.stroke(route);
+   ctx.beginPath();ctx.arc(x,y,priority===0?3.5:2.65,0,tau);ctx.fillStyle=col;ctx.fill();
+   ctx.lineWidth=1;ctx.strokeStyle='#161625c0';ctx.stroke();
+   ctx.strokeStyle='#050610bf';ctx.lineWidth=4;ctx.strokeText(txt,tx,ty);
+   ctx.fillStyle=priority===0?col:'#e2e4f0';ctx.fillText(txt,tx,ty);
+   ctx.restore();
+   selectionHits.push({x1:min(tx,tx+s*tw)-4,x2:max(tx,tx+s*tw)+4,y:ty,spot:[x,y],orig})
+  }
+ }
+}
+function compass(){
+ let c=$('direction').getContext('2d'),r=rotation;c.clearRect(0,0,180,180);
+ c.save();c.translate(90,90);
+ const items=[];
+ for(const [i,tag] of ['RL','IS','PA'].entries())for(const s of [1,-1]){
+  const x=r[i]*s,y=-r[i+3]*s,z=r[i+6]*s;
+  if(hypot(x,y)<.32)continue;
+  items.push([z,x,y,tag[(s+1)/2],i])
+ }
+ for(const [z,x,y,label,i] of items.sort((a,b)=>a[0]-b[0])){
+  c.strokeStyle=['#f58c80','#98d9b9','#829ff5'][i];c.globalAlpha=.78+.22*z;
+  c.beginPath();c.moveTo(0,0);c.lineTo(52*x,52*y);c.lineWidth=3;c.stroke();
+  c.fillStyle='#e3e6f3';c.font='550 25px -apple-system,Arial';c.textAlign='center';c.textBaseline='middle';c.fillText(label,x*73,y*73)
+ }
+ c.fillStyle='#e7e8f2';c.beginPath();c.arc(0,0,5,0,tau);c.fill();c.restore()
+}
+function requestDraw(fast=false){
+ if(frame)cancelAnimationFrame(frame);
+ frame=requestAnimationFrame(()=>{frame=0;draw(fast)});
+ clearTimeout(hiTimer);if(fast)hiTimer=setTimeout(()=>requestDraw(),145)
+}
+
+// Playback is a route tracer. Times are normalized, not physiological.
+let runFrame=0,startTime=0;
+function particles(now){
+ flo.clearRect(0,0,W,H);
+ if(!playing||step===3||media)return;
+ flo.save();flo.lineCap='round';flo.lineJoin='round';
+ for(const item of trace){
+  const {points:p,dist,range:[lo,hi],object:o}=item;
+  const t=(now-startTime)/5200;
+  for(let j=0;j<8;j++){
+   let f=t-j/8;
+   if(f<0)continue;
+   f=f%1.03;
+   if(f<lo||f>=hi+.022)continue;
+   const pos=(f-lo)/(hi-lo)*dist;
+   const length=clamp(dist*.125,1,3.5);
+   if(pos>dist+length)continue;
+   let last;
+   for(let n=0;n<=8;n++){
+    const at=clamp(pos-(1-n/8)*length,0,dist);
+    let i=1;
+    while(i<p.length-1&&p[i][4]<at)i++;
+    const q=p[i-1],r=p[i],h=(at-q[4])/max(.0001,r[4]-q[4]);
+    const pixel=project([mix(q[0],r[0],h),mix(q[1],r[1],h),mix(q[2],r[2],h)]);
+    if(last){
+     const key=Math.round(pixel[1])*W+Math.round(pixel[0]),over=shapes[ids[key]-1];
+     flo.globalAlpha=(over&&over!==o?.38:1)*(.08+.92*n/8);
+     flo.strokeStyle=o.role==='return'?'#edfdff':'#fff6d4';
+     flo.lineWidth=max(1.5*dpr,scale*q[3]*.74);
+     flo.beginPath();flo.moveTo(last[0],last[1]);flo.lineTo(pixel[0],pixel[1]);flo.stroke()
+    }
+    last=pixel
+   }
+  }
+ }
+ flo.restore()
+}
+function flowTick(now){
+ if(!playing)return;
+ particles(now);runFrame=requestAnimationFrame(flowTick)
+}
+function play(on){
+ cancelAnimationFrame(runFrame);playing=on&&step!==3&&!media;
+ const b=$('play');
+ b.innerHTML=step===3?icon('reset')+'Before':playing?icon('pause')+'Stop flow':icon('play')+'Play flow';
+ b.title=step===3?'Return to the untreated fistula':playing?'Stop the flow trace':'Trace flow through the fistula';
+ b.setAttribute('aria-pressed',String(playing));
+ if(playing){startTime=performance.now();runFrame=requestAnimationFrame(flowTick)}
+ else flo.clearRect(0,0,W,H)
+}
+function showAngle(s){$('viewName').textContent=s;$('view').value=s}
+function setAngle(name,fit=true){
+ const views={Oblique:[[21,10],[-17,6],[23,6],[-31,10],[-14,15]][ci],Anterior:[0,0],Posterior:[180,0],Left:[-90,0],Right:[90,0],Axial:[0,-90]};
+ [yaw,pitch]=views[name]||views.Oblique;
+ showAngle(name);
+ if(fit){zoom=1;panX=panY=0}
+ requestDraw()
+}
+function zoomBy(f,x=0,y=0){
+ const z=clamp(zoom*f,.56,5.5);
+ panX=x+(panX-x)*z/zoom;panY=y+(panY-y)*z/zoom;zoom=z;
+ limitPan();requestDraw(true)
+}
+function limitPan(){
+ const w=$('stage').clientWidth,h=$('stage').clientHeight;
+ panX=clamp(panX,-w*.42*zoom,w*.42*zoom);panY=clamp(panY,-h*.46*zoom,h*.46*zoom)
+}
+function rotate(dx,dy){
+ yaw=(yaw+dx*.39)%360;pitch=clamp(pitch+dy*.36,-90,90);
+ showAngle('Custom');requestDraw(true)
+}
+function select(name,col){
+ chosen=name===chosen?'':name;$('selected').hidden=!chosen;
+ $('selected').querySelector('span').textContent=chosen;
+ $('selected').querySelector('b').style.setProperty('--c',col||ink.dv);
+ requestDraw()
+}
+function pick(x,y){
+ const tag=selectionHits.find(o=>o.x1<=x&&o.x2>=x&&abs(y-o.y)<13);
+ if(tag)[x,y]=tag.spot;
+ let hit=null,best=(10*dpr)**2;
+ const u=Math.round(x*dpr),v=Math.round(y*dpr),radius=Math.ceil(10*dpr);
+ for(let j=max(0,v-radius);j<=min(H-1,v+radius);j++)for(let i=max(0,u-radius);i<=min(W-1,u+radius);i++){
+  const k=j*W+i,d=(u-i)**2+(v-j)**2;
+  if(ids[k]&&d<best){best=d;hit=shapes[ids[k]-1]}
+ }
+ select(hit?.name||'',hit?.col)
+}
+function gestures(target,img){
+ const fingers=new Map();
+ let tap=null,lastPair=null;
+ function center(){const r=target.getBoundingClientRect();return [r.left+r.width*.5,r.top+r.height*.5]}
+ function pair(){
+  const [p,q]=[...fingers.values()];
+  return [(p[0]+q[0])*.5,(p[1]+q[1])*.5,max(2,hypot(p[0]-q[0],p[1]-q[1]))]
+ }
+ target.onpointerdown=e=>{
+  if(e.button>1)return;
+  target.setPointerCapture(e.pointerId);const p=[e.clientX,e.clientY];fingers.set(e.pointerId,p);tap=fingers.size===1?p:null;
+  if(fingers.size===2)lastPair=pair()
+ };
+ target.onpointermove=e=>{
+  const p=fingers.get(e.pointerId);if(!p)return;
+  const q=[e.clientX,e.clientY],dx=q[0]-p[0],dy=q[1]-p[1];fingers.set(e.pointerId,q);
+  if(tap&&hypot(q[0]-tap[0],q[1]-tap[1])>4)tap=null;
+  if(fingers.size===2&&lastPair){
+   const m=pair(),[mx,my]=center(),f=m[2]/lastPair[2];
+   if(img){iv.x+=m[0]-lastPair[0];iv.y+=m[1]-lastPair[1];imageZoom(f,m[0]-mx,m[1]-my)}
+   else{panX+=m[0]-lastPair[0];panY+=m[1]-lastPair[1];zoomBy(f,m[0]-mx,m[1]-my)}
+   lastPair=m
+  }else if(fingers.size===1){
+   if(img){iv.x+=dx;iv.y+=dy;imageZoom(1)}
+   else if(e.shiftKey||e.buttons===4){panX+=dx;panY+=dy;limitPan();requestDraw(true)}
+   else if(!tap)rotate(dx,dy)
+  }
+ };
+ target.onpointerup=e=>{
+  if(tap&&fingers.size===1){
+   const r=target.getBoundingClientRect();
+   if(img){const [mx,my]=center();if(iv.z>1)fitImage();else imageZoom(2,e.clientX-mx,e.clientY-my)}
+   else pick(e.clientX-r.left,e.clientY-r.top)
+  }
+  fingers.delete(e.pointerId);tap=lastPair=null;
+  if(!img)requestDraw()
+ };
+ target.onpointercancel=target.onlostpointercapture=e=>{fingers.delete(e.pointerId);tap=null};
+ target.addEventListener('wheel',e=>{
+  e.preventDefault();const [mx,my]=center();
+  (img?imageZoom:zoomBy)(Math.exp(clamp(-e.deltaY*(e.deltaMode===1?.045:.0025),-.48,.48)),e.clientX-mx,e.clientY-my)
+ },{passive:false})
+}
+gestures(canvas,false);gestures($('imagePane'),true);
+canvas.ondblclick=()=>{select('');setAngle('Oblique')};
+canvas.onkeydown=e=>{
+ const moves={ArrowLeft:[-22,0],ArrowRight:[22,0],ArrowUp:[0,-22],ArrowDown:[0,22]};
+ if(moves[e.key])rotate(...moves[e.key]);
+ else if(e.key==='+'||e.key==='=')zoomBy(1.24);
+ else if(e.key==='-')zoomBy(.81);
+ else if(e.key==='Home')setAngle('Oblique');
+ else return;
+ e.preventDefault()
+};
+let iv={z:1,x:0,y:0};
+function imageZoom(k,x=0,y=0){
+ const z=clamp(iv.z*k,1,7),r=$('imagePane');
+ const w=(z-1)*r.clientWidth*.5,h=(z-1)*r.clientHeight*.5;
+ iv.x=clamp(x+(iv.x-x)*z/iv.z,-w,w);iv.y=clamp(y+(iv.y-y)*z/iv.z,-h,h);iv.z=z;
+ $('plate').style.transform='translate('+iv.x+'px,'+iv.y+'px) scale('+z+')';
+ $('imagePane').style.cursor=z>1?'grab':'zoom-in';
+ $('imgMinus').disabled=z===1;$('imgPlus').disabled=z===7
+}
+function fitImage(){iv={z:1,x:0,y:0};imageZoom(1)}
+function showFig(n){
+ const figs=cases[ci].figs;figNo=(n+figs.length)%figs.length;
+ const f=figs[figNo],im=$('plate'),msg=$('msg');fitImage();
+ $('figTitle').textContent=(figNo+1)+' / '+figs.length+'  ·  '+f.name;
+ $('imgNote').textContent=f.caption;
+ $('original').href=f.url;
+ $('movie').hidden=!f.video;
+ if(f.video)$('movie').href='https://www.youtube.com/watch?v='+f.video;
+ $('movie').firstChild.nodeValue=ci===3?'Surgery video':'Watch run';
+ im.hidden=true;msg.hidden=false;msg.textContent='Loading image from Neuroangio.org…';
+ im.onload=()=>{msg.hidden=true;im.hidden=false};
+ im.onerror=()=>{msg.textContent='The original figure could not load. Open the figure directly or visit Neuroangio.org to see the case.'};
+ im.alt=f.name+'. '+f.caption;im.src=f.url
+}
+function setMedia(on,n){
+ media=on;play(false);openLayers(false);
+ for(const id of ['stage','viewbar','labels','popwrap','divLine'])$(id).hidden=on;
+ $('media').hidden=!on;
+ $('modelBtn').setAttribute('aria-pressed',String(!on));$('mediaBtn').setAttribute('aria-pressed',String(on));
+ if(on)showFig(n??cases[ci].steps[step].plate);else requestDraw()
+}
+
+// Small route diagrams make the case selector legible at a glance.
+function thumbnail(i){
+ const [a,v,x,y]=[
+ ['M2 39Q9 36 13 27L19 32M7 33Q9 41 19 32M46 39L36 33 22 37 13 35','M19 32C24 28 17 19 22 18S22 27 26 23 20 14 24 11 30 8 25 2',19,32],
+ ['M43 44Q36 34 36 20T28 10M37 16Q44 11 43 6M28 10Q34 4 44 4','M28 10C26 16 14 9 13 17S22 18 18 24 27 28 23 32 16 39 21 46',28,10],
+ ['M5 43L8 31 7 20Q17 14 18 17M8 24L13 22 18 17M14 42Q11 5 18 17','M18 17Q29 17 29 10C35 7 31 24 27 22S19 27 24 31 29 34 27 39 23 40 25 46',18,17],
+ ['M45 43Q38 37 37 33L31 32M37 33C32 20 23 19 25 11S20 5 20 13L20 36','M31 32Q26 30 30 27C36 23 29 21 31 19S24 15 27 11 32 9 30 3',31,32],
+ ['M46 7Q37 4 35 9L30 14M30 14Q42 15 40 27','M30 14Q15 3 14 16C11 22 27 16 24 23S14 25 19 30 26 36 19 39 10 39 6 45',30,14]
+ ][i];
+ return '<svg class="mini" viewBox="0 0 48 49" aria-hidden="true"><g stroke="#75768e" stroke-width="1.25" fill="none" opacity=".54"><path d="M16 2v45M31 2v45M16 9l-8 4M31 9l8 4M16 24l-8 4M31 24l8 4M16 39l-8 4M31 39l8 4"/></g><g stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="'+a+'" stroke="#ff806d" stroke-width="2.3"/><path d="'+v+'" stroke="#68aaff" stroke-width="2.65"/></g><circle cx="'+x+'" cy="'+y+'" r="3.1" fill="#ffcf62"/></svg>'
+}
+function pad(n){return String(n).padStart(2,'0')}
+function updateText(){
+ const c=cases[ci];
+ $('counter').textContent='Case '+pad(ci+1)+' / '+pad(cases.length);
+ $('site').textContent=c.site;$('heading').textContent=c.title;$('history').textContent=c.history;
+ $('source').href='https://neuroangio.org/spinal-vascular-anatomy/spinal-dural-avf/cases-spinal-dural-avf/#:~:text='+encodeURIComponent(c.anchor);
+ $('mobileIndex').textContent=pad(ci+1)+' / '+pad(cases.length);$('mobileName').textContent=c.short;
+ $('mobileCases').value=ci;
+ $$('.case-link').forEach((b,i)=>b.setAttribute('aria-current',String(i===ci)));
+ $('steps').innerHTML=c.steps.map((t,i)=>'<div class="step"><button class="step-h" aria-expanded="false" aria-controls="info'+i+'"><span class="num">'+(i+1)+'</span>'+t.label+icon('down')+'</button><p id="info'+i+'" hidden>'+t.body+'</p></div>').join('');
+ $$('.step-h').forEach((b,i)=>b.onclick=()=>changeStep(i));
+ document.title=c.title+' | Spinal dural AVF | MattVoxel'
+}
+function changeStep(n,record=true){
+ step=n;const c=cases[ci];play(false);
+ $('step-count').textContent=(step+1)+' of '+c.steps.length;
+ $('next').querySelector('span').textContent=step<3?'Next step':ci<4?'Next case':'First case';
+ $$('.step-h').forEach((b,i)=>{b.setAttribute('aria-expanded',String(i===step));$('info'+i).hidden=i!==step});
+ $('legend').innerHTML=[['Artery',ink.a],step<3?['Shunt',ink.shunt]:['Closed',ink.closed],['Vein',ink.dv]].map(([name,col])=>'<span><b style="--c:'+col+'"></b>'+name+'</span>').join('');
+ build();
+ if(media)showFig(c.steps[step].plate);
+ else requestDraw();
+ if(record)setHash();
+ const panel=$('notes'),b=$('info'+n),bounds=panel.getBoundingClientRect();
+ if(panel.scrollHeight>panel.clientHeight){
+  const pos=b.getBoundingClientRect();
+  if(pos.bottom>bounds.bottom-6)panel.scrollTop+=pos.bottom-bounds.bottom+11;
+  else if(pos.top-40<bounds.top)panel.scrollTop+=pos.top-bounds.top-41
+ }
+}
+function goCase(i,n=0,record=true){
+ ci=(i+cases.length)%cases.length;
+ updateText();$('notes').scrollTop=0;
+ setAngle('Oblique');changeStep(n,record)
+}
+function hash(){
+ return '#'+cases[ci].id+(step?'/'+(step+1):'')+(media?'/image-'+(figNo+1):'')
+}
+function setHash(){
+ try{history.replaceState(null,'',hash())}catch{}
+}
+function loadHash(){
+ const args=location.hash.slice(1).split('/'),i=cases.findIndex(c=>c.id===args[0]);
+ const img=args.find(t=>/^image-\d+$/.test(t));
+ goCase(max(0,i),/^[1-4]$/.test(args[1])?Number(args[1])-1:0,false);
+ setMedia(!!img,img?clamp(parseInt(img.slice(6),10)-1,0,cases[ci].figs.length-1):0)
+}
+function openLayers(on){
+ $('layerPanel').hidden=!on;$('layers').setAttribute('aria-expanded',String(on))
+}
+function expanded(on){
+ $('viewer').classList.toggle('max',on);document.body.classList.toggle('expanded',on);
+ for(const selector of ['header','aside','nav','#mobileNav'])document.querySelector(selector).inert=on;
+ $('expand').setAttribute('aria-pressed',String(on));$('expand').innerHTML=icon(on?'exit':'full');
+ $('expand').title=on?'Exit expanded view':'Expand viewer';$('expand').setAttribute('aria-label',$('expand').title);
+ requestDraw()
+}
+function reset(){
+ labels=true;$('labels').setAttribute('aria-pressed','true');for(const id of layerIds)$(id).checked=true;
+ setMedia(false);goCase(ci)
+}
+$('cases').innerHTML=cases.map((c,i)=>'<button class="case-link" aria-label="'+c.short+', '+c.sub+'">'+thumbnail(i)+'<span><strong>'+c.short+'</strong><small>'+c.sub+'</small></span></button>').join('');
+$('mobileCases').innerHTML=cases.map((c,i)=>'<option value="'+i+'">'+c.short+' · '+c.sub+'</option>').join('');
+$$('.case-link').forEach((b,i)=>b.onclick=()=>goCase(i));
+$('mobileCases').onchange=e=>goCase(Number(e.target.value));$('prevCase').onclick=()=>goCase(ci-1);$('nextCase').onclick=()=>goCase(ci+1);
+$('next').onclick=()=>{
+ if(step<3)changeStep(step+1);else goCase(ci+1);
+ if(matchMedia('(max-width:850px)').matches)window.scrollTo({top:0,behavior:'instant'})
+};
+$('play').onclick=()=>step===3?changeStep(0):play(!playing);
+$('labels').onclick=()=>{labels=!labels;$('labels').setAttribute('aria-pressed',String(labels));requestDraw()};
+$('layers').onclick=()=>openLayers($('layerPanel').hidden);
+document.addEventListener('pointerdown',e=>{if(!$('popwrap').contains(e.target))openLayers(false)});
+for(const key of layerIds)$(key).onchange=()=>{select('');requestDraw()};
+$('modelBtn').onclick=()=>{setMedia(false);setHash()};$('mediaBtn').onclick=()=>{setMedia(true);setHash()};
+$('expand').onclick=()=>expanded(!$('viewer').classList.contains('max'));
+$('view').onchange=e=>setAngle(e.target.value);
+$('plus').onclick=()=>zoomBy(1.25);$('minus').onclick=()=>zoomBy(.8);
+$('fit').onclick=()=>{panX=panY=0;zoom=1;requestDraw()};
+$('reset').onclick=reset;
+$('selected').querySelector('button').onclick=()=>select('');
+$('prevFig').onclick=()=>{showFig(figNo-1);setHash()};$('nextFig').onclick=()=>{showFig(figNo+1);setHash()};
+$('imgPlus').onclick=()=>imageZoom(1.35);$('imgMinus').onclick=()=>imageZoom(1/1.35);$('imgFit').onclick=fitImage;
+$('guide').onclick=()=>$('help').showModal();$('share').onclick=()=>{$('manual').hidden=true;$('png').hidden=media;$('sharing').showModal()};
+$$('dialog').forEach(d=>{d.querySelector('.close').onclick=()=>d.close();d.onclick=e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()}}});
+let toastTimer;
+function notify(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,2500)}
+$('copy').onclick=async()=>{
+ const url=home+hash();
+ try{await navigator.clipboard.writeText(url);$('sharing').close();notify('Link copied')}
+ catch{$('manual').hidden=false;$('manual').value=url;$('manual').select()}
+};
+function save(blob,ext){
+ const a=document.createElement('a'),url=URL.createObjectURL(blob);
+ a.href=url;a.download='MattVoxel-Spinal-AVF-'+cases[ci].id+'.'+ext;
+ document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)
+}
+$('download').onclick=()=>{
+ const s={ci,step,yaw,pitch,zoom,labels,layers:layerIds.map(id=>$(id).checked)};
+ const src=cleanSource.replace(/const saveState=[^;]+;/,'const saveState='+JSON.stringify(s)+';');
+ save(new Blob([src],{type:'text/html;charset=utf-8'}),'html');$('sharing').close()
+};
+$('png').onclick=()=>{
+ draw();const out=document.createElement('canvas'),g=out.getContext('2d'),margin=56;
+ out.width=W;out.height=H+margin*2;g.fillStyle='#080910';g.fillRect(0,0,W,out.height);g.drawImage(canvas,0,margin);
+ g.font='600 25px -apple-system,Arial';g.fillStyle='#f4f2ff';g.fillText(cases[ci].title+'  ·  '+cases[ci].steps[step].label,20,36);
+ g.font='21px -apple-system,Arial';g.fillStyle='#c4b4f8';g.fillText('MattVoxel   /   Teaching model based on Neuroangio.org',20,H+margin+35);
+ out.toBlob(b=>{if(b)save(b,'png')});$('sharing').close()
+};
+document.addEventListener('keydown',e=>{
+ if(document.querySelector('dialog[open]'))return;
+ if(e.key==='Escape'){
+  if(!$('layerPanel').hidden)openLayers(false);
+  else if(chosen)select('');
+  else if($('viewer').classList.contains('max'))expanded(false)
+ }
+ if(media&&e.target.tagName!=='SELECT'&&['ArrowRight','ArrowLeft'].includes(e.key)){
+  showFig(figNo+(e.key==='ArrowRight'?1:-1));setHash();e.preventDefault()
+ }
+});
+window.addEventListener('hashchange',loadHash);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)play(false)});
+new ResizeObserver(()=>{if(!media)requestDraw();else fitImage()}).observe($('viewer'));
+if(saveState&&!location.hash){
+ goCase(saveState.ci,saveState.step,false);
+ ({yaw,pitch,zoom,labels}=saveState);showAngle('Custom');
+ layerIds.forEach((id,i)=>$(id).checked=saveState.layers[i]);$('labels').setAttribute('aria-pressed',String(labels));requestDraw()
+}else loadHash()
+</script>
+</body></html>
