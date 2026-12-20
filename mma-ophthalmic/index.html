@@ -1,0 +1,981 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d0d14">
+<title>MMA &amp; Ophthalmic Artery | MattVoxel</title>
+<meta name="description" content="Explore the middle meningeal and ophthalmic arteries in 3D. Start in lateral projection and compare six variants with classic anatomy.">
+<style>*{box-sizing:border-box}
+:root{color-scheme:dark;--trace:#67ead0;font:16px/1.43 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;--bg:#101016;--muted:#acacbf;--edge:#2a2a35;--violet:#baa1ff;--ink:#f5f4fa;--tap:#201b2f;--pad:clamp(18px,2.05vw,34px)}
+body{margin:0;background:#06060b;color:var(--ink)}
+[hidden]{display:none!important}button,select,input{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button,.chooser{background:transparent;border:1px solid transparent;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:500;min-height:38px;padding:0 12px;font-size:.89rem;color:#d3d1df;-webkit-tap-highlight-color:transparent;transition:background .15s,border-color .15s,color .15s}
+button:disabled{cursor:default;opacity:.38}
+button:hover:not(:disabled),.chooser:hover,.choice:hover{background:#20202c;color:white}
+button[aria-pressed=true],.chooser.on{background:#282039;border-color:#4c3d67;color:#d6c4ff}
+:is(button,input,canvas,a):focus-visible,.chooser:focus-within,.choice:focus-within{outline:2px solid var(--violet);outline-offset:1px}
+h1,h2,h3,p{margin:0}h1{font-size:1.16rem;font-weight:580;letter-spacing:-.025em}h1 span:first-child{color:#b5b1c7}h2{font-size:1.1rem;letter-spacing:-.02em;font-weight:590}
+.ico{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;width:19px;height:19px;flex:none}
+#app{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+header,.tools,.toolbar,.brand,.row,#side,#legend,#legend>span,.endpoints,.options,.options label,.choice,.route{display:flex;align-items:center}
+header{flex:none;padding:0 var(--pad);height:69px;gap:22px;background:#0e0e15;border-bottom:1px solid var(--edge)}
+.brand{gap:9px;padding-right:22px;border-right:1px solid #383741;font-size:1.25rem;letter-spacing:-.95px;font-weight:670}.brand b{color:var(--violet);font-weight:inherit}.brand svg{width:35px;height:35px}
+.tools{margin-left:auto;gap:5px}.tools button{min-height:38px}.tools #reset{border:1px solid #373642;background:#17171f;margin-left:5px}.tools #reset:hover{background:#252431}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(365px,29.2vw,440px);flex:1;min-height:0}
+#viewer{min-width:0;min-height:0;display:flex;flex-direction:column;background:#06060b}
+.toolbar{padding:18px var(--pad) 5px;gap:9px;flex:none}
+.toolbar>button,.chooser,#side,#nav{background:#121219;border:1px solid #2d2d39}
+#side{padding:3px;gap:2px;border-radius:10px}
+#side button{padding:0 12px;gap:0;min-height:32px;border-radius:7px;display:block}
+#side button[aria-pressed=true]{background:#392858;border-color:#4f3b70;color:#e1d4ff}
+.toolbar>button,.chooser{min-height:40px}
+.chooser{position:relative;min-width:137px;justify-content:flex-start}
+.slim{min-width:105px}
+.chooser:after{content:"";display:block;width:6px;height:6px;margin-left:auto;transform:translateY(-2px) rotate(45deg);border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor}
+.chooser select{position:absolute;inset:0;opacity:0;width:100%;height:100%;background:#22202d}.gap{flex:1}
+.toolbar button[aria-pressed=true]{background:#29213d;border-color:#554373}
+#world{flex:1;min-height:0;position:relative;isolation:isolate;overflow:hidden}
+#scene{width:100%;height:100%;display:block;cursor:grab;touch-action:none;outline-offset:-3px}
+#scene:active{cursor:grabbing}
+#orient{position:absolute;width:72px;height:72px;left:calc(var(--pad) - 5px);bottom:6px;pointer-events:none}
+#nav{position:absolute;right:var(--pad);bottom:12px;display:grid;border-radius:11px;background:#111118ed;overflow:hidden}
+#nav button{padding:0;width:41px;height:40px;border-radius:0}#nav button+button{border-top:1px solid #2e2d38}
+#tip,#badge{pointer-events:none;position:absolute;z-index:4;background:#211934f2;border:1px solid #54466d;padding:5px 9px;border-radius:8px;color:#ece3ff;font-size:.85rem;max-width:90%}
+#badge{top:10px;left:50%;transform:translateX(-50%);white-space:nowrap}
+#legend{font-size:.84rem;gap:20px;min-height:51px;padding:6px var(--pad) 12px;color:#b9b7c9;flex:none}
+#legend>span{gap:7px}#legend .hint{margin-left:auto;color:#9695a9;gap:4px}
+#legend i{border-radius:4px;background:#be9bff;height:5px;width:15px}#legend .larger i{background:#ffb956}#legend .smaller i{background:#67c7ff}
+#readout{flex:none;height:clamp(114px,14.3vh,144px);padding:17px var(--pad);background:#0e0e16;border-top:1px solid #26252f;display:flex;gap:12px;align-items:start}
+#note{overflow:auto;max-height:100%;flex:1;scrollbar-width:thin}
+#title{color:#e5dafa;font-size:1.07rem;line-height:1.38}
+#message{color:#c3c1d1;margin-top:6px;font-size:1rem;max-width:86ch;line-height:1.48}
+#unselect{border-color:#383643;min-width:36px;padding:0}
+aside{background:#111118;border-left:1px solid var(--edge);overflow:auto;min-height:0;scrollbar-width:thin;scrollbar-color:#403d51 transparent}
+aside>div{padding:clamp(15px,2.32vh,30px) var(--pad);border-bottom:1px solid var(--edge)}
+.row,.endpoints{justify-content:space-between}
+.row>span{font-size:.86rem;color:var(--muted)}
+output{font-size:.92rem;color:#ceb8ff;font-weight:550}
+#track{position:relative;display:flex;align-items:center;height:43px;margin-top:9px}
+#track:before{content:"";position:absolute;left:calc(50% - 1px);height:20px;width:2px;border-radius:1px;background:#d1c0f0;pointer-events:none}
+#balance{position:relative;--pos:50%;appearance:none;width:100%;height:42px;outline-offset:1px;margin:0;background:linear-gradient(90deg,#3d3b4b min(50%,var(--pos)),#aa86ff min(50%,var(--pos)) max(50%,var(--pos)),#3d3b4b max(50%,var(--pos))) no-repeat center / 100% 6px;touch-action:pan-y}
+#balance::-webkit-slider-thumb{appearance:none;width:23px;height:23px;border:2px solid #f6f1ff;border-radius:50%;background:#b094ff;box-shadow:0 0 0 5px #986dff22,0 3px 9px #0009}
+#balance::-moz-range-thumb{width:20px;height:20px;border:2px solid #f6f1ff;border-radius:50%;background:#b094ff}
+.endpoints{color:#c4c3d2;font-size:.87rem;position:relative}
+.endpoints button{font-size:.81rem;min-height:27px;color:#aaa6bb;padding:0 5px;position:absolute;left:50%;transform:translateX(-50%)}
+.choices{padding-top:clamp(13px,1.9vh,22px);padding-bottom:clamp(13px,1.9vh,22px)}
+.choices .row{margin-bottom:8px}
+#clear{font-size:.87rem;color:var(--violet);padding:0 6px;min-height:30px;margin-right:-6px}
+#variants,#routes{margin:0 -10px;display:grid;gap:2px}
+.choice,.route{min-height:clamp(40px,5.1vh,53px);width:100%;padding:6px 10px;border-radius:9px;border:1px solid transparent;gap:12px;font-size:1rem;color:#e0deeb;cursor:pointer;line-height:1.28}
+.choice:has(:checked){background:#241d35;color:#e4d6ff;border-color:#47385e}
+.choice input{appearance:none;flex:none;margin:0;border-radius:5px;width:19px;height:19px;border:1.5px solid #636171;display:grid;place-items:center}
+.choice input:checked{background:var(--violet);border-color:var(--violet)}
+.choice input:checked:after{content:"";width:5px;height:10px;transform:translateY(-1px) rotate(43deg);border:solid #241635;border-width:0 2px 2px 0}
+.supply .row{margin-bottom:9px}
+.route{min-height:clamp(38px,4.75vh,51px);font-size:.955rem;font-weight:400;justify-content:start;gap:10px}
+.route .ico{color:#a697c6}.route .source{margin-left:auto;display:inline-flex;align-items:center;color:#bab8ca;font-size:.88rem;gap:7px}
+.source:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--dot,#bba1ff)}
+.route[aria-pressed=true]{background:#112b29;border-color:#30675f;color:#d7fff5}
+.route[aria-pressed=true] .source,.route[aria-pressed=true] .ico{color:var(--trace)}
+#legend .traced i{background:none;outline:1.5px solid var(--trace)}
+#legend .traced{color:var(--trace)}
+#routeCue{color:var(--trace);font-weight:550}
+@media(min-width:761px) and (max-width:1240px){#legend:has(.traced:not([hidden])) .hint{display:none}}
+@media(max-width:370px){#legend:has(.traced:not([hidden])){gap:9px}}
+.options{justify-content:space-between;gap:10px;border:none;padding-bottom:max(18px,env(safe-area-inset-bottom))}
+.options label{gap:7px;font-size:.85rem;color:#cdccda;cursor:pointer;min-height:36px}
+.options input{appearance:none;width:30px;height:18px;border-radius:14px;position:relative;background:#424150;margin:0}
+.options input:checked{background:#855fdb}.options input:before{content:"";width:14px;height:14px;position:absolute;top:2px;left:2px;background:#fff;border-radius:100%}.options input:checked:before{left:14px}
+dialog{color:var(--ink);border-radius:18px;background:#181820;border:1px solid #393746;width:min(540px,94vw);max-height:87dvh;padding:23px;scrollbar-width:thin}
+dialog::backdrop{background:#030307bf;backdrop-filter:blur(5px)}
+dialog .row{position:sticky;top:-23px;z-index:1;padding:14px 0 10px;background:#181820;margin-top:-12px}
+dialog h2{font-size:1.2rem}dialog h3{margin:.95em 0 .3em;color:#d5bfff;font-size:1.03rem}dialog p{color:#d4d3df;line-height:1.5;margin:.6em 0}dialog a{display:block;margin:10px 0;color:#ceb3ff}
+dialog button[data-close]{border-color:#393847;padding:0;width:37px}
+#downloads>button{display:flex;width:100%;justify-content:start;gap:12px;font-size:1rem;height:53px;background:#21212d;border:1px solid #363444;margin-bottom:10px}
+#downloads>button:hover{background:#312744}#downloads button span{margin-left:auto;font-size:.8rem;color:#bfb7d3}
+#feedback{font-size:.91rem}#address{width:100%;padding:10px}
+#app.full header,#app.full aside{display:none}#app.full main{grid-template-columns:100%;grid-template-rows:100%}
+@media(min-width:761px) and (max-width:1140px){
+ .toolbar button span,.slim span,#legend .hint span{display:none}
+ #side button span{display:none}
+ .slim,.toolbar>button{min-width:0;padding:0 9px}
+ .chooser:not(.slim){min-width:119px}.toolbar{gap:6px}
+ .tools button{padding:0 7px}#message{font-size:.93rem}
+}
+@media(min-width:761px) and (max-height:760px){
+ header{height:54px}.toolbar{padding-top:10px}#readout{height:103px;padding-block:10px}#legend{min-height:38px;padding-block:5px}aside>div{padding-block:11px}.choice,.route{min-height:37px}.choices .row,.supply .row{margin-bottom:4px}#track{margin-top:4px}
+}
+@media(max-width:760px),(orientation:landscape) and (max-height:510px){
+ :root{--pad:15px}
+ header{height:50px;gap:12px}
+ .brand{padding-right:10px;gap:6px;font-size:1.02rem}.brand svg{width:29px;height:29px}.brand span,.tools span,.long,.toolbar span:not(#angle),#legend .hint{display:none}
+ .tools{gap:0}.tools button,.tools #reset{padding:0;min-width:38px;min-height:40px;margin:0;border:0;background:transparent}
+ h1{font-size:1rem;white-space:nowrap}.toolbar{padding:4px 10px 1px;gap:5px}
+ #side button{padding:0 10px;min-height:32px}
+ .chooser,.toolbar>button{font-size:.84rem;padding:0 8px;gap:6px;min-height:40px}
+ .chooser{min-width:115px}.slim{min-width:0}.slim:after{display:none}
+ #nav{grid-template-columns:1fr 1fr;bottom:5px;right:9px}#nav button{width:39px;min-height:38px;height:38px;border:0}#plus,#minus{display:none}
+ #orient{bottom:0;left:5px;height:54px;width:54px}
+ #readout{height:96px;padding:8px var(--pad);gap:5px}
+ #title{font-size:.98rem}#message{font-size:.9rem;line-height:1.36;margin-top:3px}
+ #legend{justify-content:center;min-height:30px;padding:4px 6px;gap:14px;font-size:.8rem}
+ #legend>span{gap:5px}#legend i{width:12px;height:4px}
+ .choice,.route{min-height:44px;font-size:.965rem}
+ aside>div{padding:13px 19px}.choices .row{margin-bottom:3px}h2{font-size:1.05rem}
+ #track{margin-top:3px;height:40px}
+}
+@media(max-width:760px) and (orientation:portrait),(max-width:760px) and (min-height:511px){
+ main{grid-template-columns:100%;grid-template-rows:54% minmax(0,1fr)}
+ aside{border-left:0;border-top:1px solid var(--edge)}
+}
+@media(orientation:landscape) and (max-height:510px){
+ main{grid-template-columns:minmax(0,1fr) 300px}header{height:40px}
+ #readout{height:67px;padding-block:4px}#legend{min-height:24px;padding-block:2px}
+}
+@media(max-width:374px),(orientation:landscape) and (max-width:680px) and (max-height:510px){
+ :root{--pad:10px}header{gap:5px}h1{font-size:.93rem}.brand{padding-right:4px}.brand svg{width:24px}.tools button,.tools #reset{min-width:34px}
+ .toolbar{gap:3px;padding-inline:5px}.toolbar>button,.chooser{padding:0 6px}#side button{padding:0 7px}.chooser:not(.slim){min-width:104px;font-size:.79rem}
+ .options{flex-wrap:wrap}.endpoints{font-size:.8rem}#legend{font-size:.77rem}
+}
+@media(max-height:695px) and (orientation:portrait){
+ header{height:43px}main{grid-template-rows:57% minmax(0,1fr)}
+ #readout{height:88px;padding:5px 11px}#message{font-size:.84rem}
+}
+@media(min-width:480px) and (max-width:760px){.brand span{display:inline}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.source.alternate{color:#e1d1ff;font-weight:600}.source:not(.alternate):before{background:#666577}.source.alternate:before{background:#c1a2ff}
+@media(max-width:375px){.endpoints button{font-size:.75rem}.endpoints{font-size:.82rem}aside>div{padding-inline:15px}}
+@media(max-width:350px){#side button{padding-inline:6px}#title{font-size:.93rem}#message{font-size:.8rem}#unselect{min-width:30px;min-height:30px}.endpoints{font-size:.77rem}.options{font-size:.8rem}}
+@media(orientation:landscape) and (max-width:650px) and (max-height:510px){main{grid-template-columns:minmax(0,1fr) 255px}.toolbar .chooser:after,.chooser .ico{display:none}.chooser:not(.slim){min-width:0}.chooser.slim .ico{display:inline}#legend{font-size:.74rem;gap:9px}.balance h2,output{font-size:.8rem}.endpoints button{display:none}#readout{height:62px}#message{font-size:.81rem}}
+@media(pointer:coarse){.choice,.route{min-height:44px}}
+
+</style>
+</head>
+<body>
+<div id="app">
+<header><div class="brand"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#724adb" d="M3 30.5v4L24 46l21-11.5v-4L24 41.8z"/><path fill="#956df9" d="M3 30.5 24 19l21 11.5L24 42z"/><path fill="#090b12" d="m3 25 21 11.5L45 25v2.5L24 39 3 27.5z"/><path fill="#8c60ec" d="M3 21v4l21 11.5L45 25v-4L24 32z"/><path fill="#b199ff" d="M3 21 24 9.5 45 21 24 32.5z"/><path fill="#090b12" d="M3 15.5 24 27l21-11.5V18L24 29.5 3 18z"/><path fill="#ad8eff" d="M3 11.5v4L24 27V23z"/><path fill="#8361de" d="M45 11.5v4L24 27V23z"/><path fill="#d1beff" d="M3 11.5 24 0l21 11.5L24 23Z"/></svg><span>Matt<b>Voxel</b></span></div><h1>MMA <span>&amp;</span> Ophthalmic<span class="long"> Artery</span></h1>
+<div class="tools">
+<button id="guide" aria-label="Guide and references" title="Guide and references" data-i="book"><span>Guide</span></button>
+<button id="save" aria-label="Save or share this view" title="Save or share this view" data-i="camera"><span>Save</span></button>
+<button id="reset" aria-label="Reset all" title="Reset all" data-i="undo"><span>Reset</span></button>
+</div></header>
+<main>
+<section id="viewer" aria-label="Interactive 3D model">
+<div class="toolbar">
+<div id="side" role="group" aria-label="Orbit">
+<button aria-label="Right orbit" data-side="R" aria-pressed="true">R<span>ight</span></button>
+<button aria-label="Left orbit" data-side="L" aria-pressed="false">L<span>eft</span></button></div>
+<label class="chooser" data-i="cube"><span id="angle">Lateral</span><select aria-label="Projection" id="view">
+<option selected>Lateral</option><option>Oblique</option><option>Frontal</option><option>Superior</option><option>Orbital apex</option><option hidden disabled>Custom</option>
+</select></label>
+<div class="gap"></div>
+<button data-i="compare" id="compare" aria-label="Compare with classic anatomy" aria-pressed="false" title="Compare with classic anatomy"><span>Compare</span></button>
+<button data-i="orbit" id="eye" aria-label="Show globe" aria-pressed="true" title="Show globe"><span>Globe</span></button>
+<label class="chooser slim" data-i="labels" title="Vessel labels"><span id="labelsText">Labels</span><select id="labels" aria-label="Vessel labels"><option value="key">Key vessels</option><option value="all">All vessels</option><option value="none">Off</option></select></label>
+</div>
+<div id="world">
+<canvas tabindex="0" id="scene" aria-label="3D orbital and dural arteries. Drag or use arrow keys to rotate. Scroll, pinch or press plus or minus to zoom. Shift drag or use two fingers to pan. Select an artery for its name."></canvas>
+<div id="tip" hidden></div>
+<svg viewBox="0 0 74 74" id="orient" aria-hidden="true"></svg>
+<div id="nav"><button id="plus" data-i="plus" aria-label="Zoom in" title="Zoom in"></button><button id="minus" data-i="minus" aria-label="Zoom out" title="Zoom out"></button><button id="fit" data-i="fit" title="Fit and center" aria-label="Fit and center"></button><button id="expand" data-i="expand" title="Expand model" aria-label="Expand model" aria-pressed="false"></button></div>
+<div id="badge" hidden>Classic anatomy</div>
+</div>
+<div id="legend"><span id="key"><i></i><span id="colorName">In focus</span></span><span class="larger"><i></i>Larger</span><span class="smaller"><i></i>Smaller</span><span class="traced" hidden><i></i>Trace</span><span class="hint">Drag to rotate<span> · Scroll to zoom</span></span></div>
+<div id="readout" aria-live="polite"><div id="note"><h2 id="title"></h2><p id="message"></p></div><button id="unselect" data-i="close" hidden aria-label="Clear selection"></button></div>
+</section>
+<aside aria-label="Variant builder">
+<div class="balance">
+<div class="row"><h2>Territory balance</h2><output id="current" for="balance">Classic</output></div>
+<div id="track"><input id="balance" aria-label="Territory balance" type="range" min="-100" max="100" step="1" value="0"></div>
+<div class="endpoints"><span>OphA to dura</span><button id="zero" title="Center slider" aria-label="Restore classic anatomy">Classic</button><span>MMA to orbit</span></div>
+</div>
+<div class="choices">
+<div class="row"><h2>Variants</h2><button id="clear" title="Clear this side">Clear</button></div>
+<div id="variants"></div>
+</div>
+<div class="supply"><div class="row"><h2>Trace supply</h2><span>Origin</span></div>
+<div id="routes"></div></div>
+<div class="options"><label><input id="color" role="switch" type="checkbox" checked>Highlight vessels</label><label><input id="fine" role="switch" type="checkbox" checked>Fine branches</label></div>
+</aside>
+</main>
+</div>
+<dialog id="help" aria-labelledby="helpTitle">
+<div class="row"><h2 id="helpTitle">MMA &amp; ophthalmic anatomy</h2><button data-i="close" aria-label="Close guide" data-close></button></div>
+<p>The middle meningeal artery (MMA) typically comes from the maxillary artery in the external carotid (ECA) system. The ophthalmic artery (OphA) typically arises from the internal carotid artery (ICA) and traverses the optic canal.</p>
+<h3>Follow the balance</h3>
+<p>The midpoint, Classic, shows the usual arrangement. Move left to enlarge the recurrent meningeal connection and shift dural supply to the OphA. Move right to enlarge the orbital connection from the MMA. At each extreme one of the usual origins is absent.</p>
+<p>The meningolacrimal pattern takes a separate route through the foramen of Hyrtl. Compare its retinal and lacrimal sources with the meningo-ophthalmic pattern through the superior orbital fissure.</p>
+<h3>Inspect a territory</h3>
+<p>Choose a territory under Trace supply to outline its pathway in mint. The variant and its vessel colors stay in place. Select the territory again to hide the outline. Changing the variant or moving the slider clears the trace. Select any vessel to identify it. Compare shows classic anatomy at the current angle. Right and left refer to the patient. Each side keeps its own settings.</p>
+<p>Gold and blue indicate a larger or smaller caliber than the corresponding segment in classic anatomy. Lavender marks the anatomy in focus, including connections without a matching classic segment.</p>
+<h3>Move the model</h3>
+<p>Drag to rotate. Pinch or scroll to zoom. Pan with two fingers or Shift and drag. With the model focused, use arrow keys to rotate, plus or minus to zoom and Home to return to the lateral view. Choose Orbital apex for a closer view.</p>
+<h3>Scope and references</h3>
+<p>This teaching model illustrates selected anatomical patterns. Calibers and small branches are exaggerated. The slider does not predict flow or represent a change over time. A traced route does not establish exclusive supply or procedural safety.</p>
+<a href="https://jnis.bmj.com/content/13/5/471" target="_blank" rel="noopener">Shapiro et al. · Neuroanatomy of cranial dural vessels</a>
+<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7661066/" target="_blank" rel="noopener">AJNR · Middle meningeal anatomy and variants</a>
+</dialog>
+<dialog id="downloads" aria-labelledby="saveTitle"><div class="row"><h2 id="saveTitle">Save this view</h2><button data-i="close" aria-label="Close save options" data-close></button></div>
+<button id="image" data-i="camera">Save image<span>PNG</span></button>
+<button id="offline" data-i="cube">Save interactive copy<span>HTML</span></button>
+<button id="copy" data-i="link">Copy view link</button>
+<p id="feedback" role="status">The 3D model and your saved settings work offline.</p>
+<input readonly hidden id="address" aria-label="Link to current view"></dialog>
+<script id="modelCode">'use strict';
+// Patient coordinates: +X left, +Y superior, +Z anterior. Each branch starts at a
+// parent control point. The diameter scale is illustrative, including fine branches.
+const sat=(x,l=0,h=1)=>Math.min(h,Math.max(l,x)),lerp=(x,y,t)=>x+(y-x)*t;
+function anatomy(right,value){
+ const art=[],pos={},sign=right?-1:1;
+ const pt=([x,y,z])=>[sign*x,y,z];
+ function vessel(id,name,path,d,e,detail=false){
+  const key=id.split(':')[0];
+  const p=path.map(pt);
+  art.push({key,id,name,path:p,d,e,detail});
+  if(!pos[key])pos[key]=p[Math.floor(p.length/2)];
+ }
+ const twig=(id,name,path,d=.71,e=.21)=>vessel(id,name,path,d,e,true);
+ const lacOnly=value==='lac',v=lacOnly?0:value/100;
+ const mo=v===1, fromEye=v===-1, frontal=v<=-.60;
+ const oa=[10.4,-1.9,19.4], canal=[15.2,.65,29.8], apex=[20.8,.8,37.9];
+ const retina=[22.95,.54,41.72],lach=[27.8,3.55,44.2],gland=[38.2,8.1,64.5];
+ const max=[40,-27,3.86],stem=[34.85,-12.18,6.34],ridge=[38.64,-3.74,22.83];
+ const front=[43.78,2.86,27.79],back=[43.52,1.57,-1.91],hole=[34.6,-17.2,5.2];
+ const od=2.1-1.58*Math.max(0,v)+.93*Math.max(0,-v)-(lacOnly?.28:0);
+ const mm=2.26+(v>0?.94:1.05)*v+(lacOnly?.39:0);
+ const neck=[11.8,-12.35,6];
+ vessel('ICA','Internal carotid artery',[[24.3,-48,4.6],[24.9,-39.8,5],[25.08,-32,4.3],[24.15,-25.9,4.8],[24.46,-21.7,5.55],[23.25,-19.65,7.1],[20.54,-19.28,8.55],[14.72,-19.65,10],[12,-18.82,9.86],[11.23,-16.3,7.9],neck],4.86,4.33);
+ vessel('ICA:siphon','Carotid siphon',[neck,[11.9,-9.95,7.2],[11.47,-9.12,10.54],[10.5,-9.93,15.36],[10.1,-9.5,19.4],[9.28,-7.74,21.34],[9.41,-4.59,21.6],oa],4.33,4.06);
+ vessel('ICAend','Supraclinoid ICA',[oa,[11.65,1.25,14.9],[12.3,2.42,13.47],[14.2,4.9,10.4]],4.05,3.58);
+ pos.ICA=pt([24.9,-39.8,5]);
+ vessel('ECA','External carotid artery',[[34,-48,-1.18],[35.8,-42.5,-2.63],[38.85,-36.19,-2.32],[41.2,-31.53,-.46],max],3.66,3.29);
+ const takeoff=[38.65,-26.48,7.21];
+ vessel('IMAXroot','Proximal maxillary artery',[max,[39.54,-26.9,5.72],takeoff],fromEye?2.55:3.05,fromEye?2.53:2.85);
+ vessel('IMAX','Maxillary artery',[takeoff,[38.78,-25.32,10.5],[39.47,-27.57,16.89],[37.82,-29.81,21.12],[36.11,-28.32,25.4],[32.75,-26.86,30.66],[31.3,-24.33,34.3],[29.4,-21.65,35.1]],2.55,1.06);
+ twig('IMAX:deep','Deep temporal branch',[[37.82,-29.81,21.12],[40.8,-26.1,23.7],[43.3,-22.9,21.5],[45,-16.2,23.2],[46,-12.6,24.8]],.97);
+ twig('IMAX:infra','Infraorbital branch',[[29.4,-21.65,35.1],[30.2,-19,42],[29.6,-18.5,47],[30.2,-16,53.5],[29,-16.8,59],[28.3,-16,64]],1.06,.31);
+ twig('STA','Superficial temporal artery',[max,[44.07,-24.6,2.26],[46.11,-21.64,-2.78],[48.2,-16.24,-5.21],[50.7,-11,-7.3],[51.1,-5.1,-7.6]],1.59,.53);
+ if(!fromEye){
+  vessel('MMA','Middle meningeal artery',[takeoff,[37.6,-24.57,5.22],[34.62,-20.48,3.63],hole,stem],mm,mm*.92);
+  if(!frontal)vessel('Sph','Anterior MMA along the sphenoid ridge',[stem,[36.7,-11.22,12.39],[40.45,-9.37,15.75],[41.1,-7.42,19.83],ridge],mm*.83,mm*.75);
+  twig('MMA:pet','Petrosal branch',[stem,[32.41,-10.1,3.5],[30.4,-10.8,.2],[29.61,-11.82,-4.6],[29.2,-12.9,-8.3]]);
+ }
+ const f1=[48.4,14.51,29.15],f2=[50.17,29.8,21.8],f3=[45.6,39.4,14.9];
+ vessel('DurA','Frontal division of the MMA',[ridge,front,[47.54,8.91,29.48],f1,[51.11,22.29,26.68],f2,f3,[40.2,43.5,8.51],[31.9,47,2.6],[26,49,-5.9]],1.73,.44);
+ twig('DurA:temple','Frontal dural branch',[f1,[47.9,18.3,33.37],[45.3,23.45,36.29],[42.1,26.33,37.15],[38.9,31.6,39.9],[33.5,35.9,37.1]],1.03,.26);
+ twig('DurA:ant','Anterior dural branch',[front,[44.7,6.22,33.3],[40.5,9.3,40.1],[37.1,11.2,43.8],[31.51,12.31,44.7]],.86);
+ twig('DurA:post','Convexity branch',[f2,[52.1,32.7,15.8],[53.7,34.5,7.1],[53.98,36.3,2.0],[51.56,38.31,-6.2],[48.8,39.25,-9.82]],.99);
+ twig('DurA:high','Frontal dural branch',[f3,[40.4,42.6,17.2],[35.8,43.9,21.2],[31.8,44.2,24.1],[25.6,44.8,23.7]],.76);
+ const p1=[49.3,11.63,-11.5],p2=[49.8,22.4,-22.1],p3=[45.8,33.1,-32.19];
+ vessel('DurP','Parietal division of the MMA',[fromEye?ridge:stem,...(fromEye?[[43.15,-2.86,15.84],[45.43,-2.45,8.08]]:[[39.81,-9.8,1.31],[42.6,-4.37,-.25]]),back,[46.2,7.22,-5.1],p1,[50.1,16.5,-18.2],p2,[48.67,29.26,-27.8],p3,[40.4,35.6,-37.9],[34.6,38.72,-43.5]],1.61,.48);
+ twig('DurP:low','Temporal dural branch',[back,[43.84,5.6,-8.09],[42.58,7.25,-15],[42.21,11.51,-19.8],[43,11.3,-24.6],[42.6,13.4,-29.8],[41.25,13.65,-35.9]],.89);
+ twig('DurP:high','Parietal dural branch',[p1,[51,16.46,-10],[51.6,21.1,-9.5],[50.7,26.6,-11],[50.2,30.8,-13.32],[47.8,37.25,-15.4],[41.5,41.45,-20.3]],.93);
+ twig('DurP:mid','Parietal dural branch',[p2,[49,22.8,-26.7],[48.5,22.2,-32.2],[46.4,24.5,-36.3],[44.41,25.2,-41.4],[38.6,26.7,-46.75]],.89);
+ twig('DurP:top','Parietal dural branch',[p3,[43,37,-31.7],[37,40.66,-29],[29.43,44,-28.1],[22.6,45.3,-31.1]],.81);
+ if(!mo)vessel('OphA','Ophthalmic artery from the ICA',[oa,[12.51,-.64,24.8],canal,[18.22,.38,34.12],apex],od,od*.87);
+ // The ophthalmic connection meets the orbital trunk before the retinal branch.
+ const sof=[24.88,-2.33,33.91],hyrtl=[34.52,1.62,35.68];
+ const bridge=[ridge,[33.61,-2.24,26.14],[29.32,-2.5,29.49],sof,apex];
+ if(lacOnly)vessel('MLac','Meningolacrimal artery',[ridge,[36.4,-.7,29.34],hyrtl,[31.24,2.65,40.22],lach],1.66,1.12);
+ else if(mo)vessel('MOph','Meningo-ophthalmic artery',bridge,2.18,2.02);
+ else if(frontal)vessel('RecM','Recurrent meningeal artery',bridge.slice().reverse(),fromEye?2.31:1.73,fromEye?2.16:1.56);
+ else {
+  const caliber=.69+Math.abs(v)*1.37;
+  vessel('Link','Orbital anastomosis',bridge,caliber,caliber*.93);
+ }
+ vessel('Orbit','Intraorbital ophthalmic artery',[apex,retina],lacOnly?1.56:1.86,lacOnly?1.49:1.79);
+ const ciliary=[22.38,3.1,45.79],supra=[19.65,5.46,48.75],eth=[16.48,6.13,50.38];
+ vessel('Distal','Distal ophthalmic artery',[retina,ciliary,supra,eth,[15.1,5.32,55.64],[14.19,4.08,59.25],[13.4,4.7,65.2],[11.9,4.1,70.9],[10.7,3.7,74.1]],1.59,.57);
+ if(!lacOnly)vessel('Lacr','Lacrimal artery',[retina,[25.23,1.52,43.14],lach],1.07,1);
+ vessel('Gland','Lacrimal gland supply',[lach,[31.67,4.72,47.7],[34.12,5.85,52.14],[37.56,5.53,56.58],[39.7,6.52,60.25],gland],lacOnly?1.14:.96,.46);
+ twig('Gland:low','Lacrimal branch',[[34.12,5.85,52.14],[36.46,3.22,54.25],[39.52,2.11,56.84],[41.1,1.6,62.6]],.62);
+ twig('Gland:twig','Glandular branch',[gland,[36.7,9.8,65.5],[34.8,10.6,67.9],[33.45,11.8,68.4]],.52,.19);
+ vessel('CRA','Central retinal artery',[retina,[23.2,-1.59,44.37],[23.42,-2.64,47.76],[23.82,-2.5,52.26],[24.33,-1.29,55.87],[25.25,-.42,57.2]],.94,.54);
+ vessel('Cil','Posterior ciliary branch',[ciliary,[24.46,.87,49.49],[27.64,-.33,53.92],[30.4,-.63,57.61]],.72,.31);
+ twig('Cil:med','Medial posterior ciliary branch',[ciliary,[21.65,.31,49.1],[20.34,-.65,52.8],[20.69,-.3,58.7]],.58);
+ const arch=[24.62,13.56,62.08];
+ vessel('Supra','Supraorbital artery',[supra,[22,8.94,53.76],[23.31,10.23,59.92],arch,[24.01,16.06,68.88],[24.55,20.3,69.9],[25.7,25.2,68.2],[25.1,31.6,65.7]],.98,.34);
+ twig('Supra:lat','Supraorbital branch',[arch,[27.3,14.7,65.6],[31.64,16.2,70.1],[34.4,20.8,70.3],[33.7,24.8,67.9]],.66);
+ twig('Eth','Posterior ethmoidal branch',[eth,[12.32,5.54,51.19],[8.42,2.5,52.34],[6.75,-1.48,53.4]],.72);
+ twig('Eth:ant','Anterior ethmoidal branch',[[13.4,4.7,65.2],[11.66,6.2,64.63],[9,7.1,64.9],[6.52,5.2,65.6],[4.81,2.44,66.8]],.75);
+ twig('Troch','Supratrochlear artery',[[10.7,3.7,74.1],[11.4,6.25,74.2],[12.6,11.7,73.7],[12.84,17.3,74.6],[13.56,20.8,73.45]],.67);
+ return {art,pos,sign,globe:pt([27,0,69]),gland:pt(gland),canal:pt(canal),entry:pt(lacOnly?hyrtl:sof),hole:fromEye?null:pt(hole)};
+}
+const $=id=>document.getElementById(id),canvas=$('scene'),ctx=canvas.getContext('2d'),world=$('world');
+let W=0,H=0,S=0,D=1,ox=0,oy=0,Z,X,Y,N,ID,img,live=[],hits=[];
+const blackPixel=0;
+function spline({path:p,d,e,detail}){
+ const res=[];let dist=0;
+ for(let k=0;k<p.length-1;k++){
+  const u=p[k-1]||p[0],a=p[k],b=p[k+1],v=p[k+2]||b;
+  const n=Math.max(5,Math.ceil(Math.hypot(...a.map((x,j)=>x-b[j]))/.53));
+  for(let l=0;l<n;l++){
+   const t=l/n;
+   let P=a.map((x,j)=>x+.5*t*(b[j]-u[j]+t*(2*u[j]-5*x+4*b[j]-v[j]+t*(3*(x-b[j])+v[j]-u[j]))));
+   if(res.length)dist+=Math.hypot(...P.map((x,j)=>x-res[res.length-1][j]));
+   res.push([...P,dist]);
+  }
+ }
+ const end=p.at(-1);dist+=Math.hypot(...end.map((x,j)=>x-res.at(-1)[j]));res.push([...end,dist]);
+ for(const a of res){const t=a[3]/dist;a[3]=.5*lerp(d,e,Math.pow(t,detail?1.32:1))*(1+.012*Math.sin(19*t)*Math.sin(t*Math.PI))}
+ return res;
+}
+const rad=Math.PI/180, qaxis=(x,y,z,a)=>{const t=Math.sin(a/2);return [Math.cos(a/2),x*t,y*t,z*t]};
+const mul=([w,x,y,z],[v,a,b,c])=>[w*v-x*a-y*b-z*c,w*a+x*v+y*c-z*b,w*b+y*v+z*a-x*c,w*c+z*v+x*b-y*a];
+const rot=(pitch,yaw,roll=0)=>mul(qaxis(0,0,1,roll*rad),mul(qaxis(1,0,0,pitch*rad),qaxis(0,1,0,yaw*rad)));
+function matrix([w,x,y,z]){return [1-2*(y*y+z*z),2*(x*y-w*z),2*(x*z+w*y),2*(x*y+w*z),1-2*(x*x+z*z),2*(y*z-w*x),2*(x*z-w*y),2*(y*z+w*x),1-2*(x*x+y*y)]}
+function project([x,y,z]){
+ const m=axes;
+ return [ox+S*(x*m[0]+y*m[1]+z*m[2]),oy-S*(x*m[3]+y*m[4]+z*m[5]),S*(x*m[6]+y*m[7]+z*m[8])];
+}
+const variants=[
+ ['recurrent','Prominent recurrent branch',-35],
+ ['frontal','Frontal MMA from OphA',-73],
+ ['entire','Entire MMA from OphA',-100],
+ ['lacrimal','Meningolacrimal artery','lac'],
+ ['dual','Dual orbital supply',59],
+ ['meningo','OphA from MMA',100]
+];
+const targets=[['retina','Retina','retina'],['lacrimal','Lacrimal gland','gland'],['frontal','Frontal dura','front'],['parietal','Parietal dura','back']];
+function pattern(v){
+ if(v==='lac')return 'lacrimal';
+ return v===-100?'entire':v<=-60?'frontal':v<0?'recurrent':v===0?'classic':v<100?'dual':'meningo';
+}
+const notes={
+ classic:['Classic anatomy','The ICA supplies the orbit through the OphA. The MMA arises from the maxillary artery and supplies the dura. A small branch connects the two systems.'],
+ recurrent:['Recurrent meningeal connection','A larger branch links the OphA to the frontal MMA through the superior orbital fissure. Both dural divisions retain their maxillary connection.'],
+ frontal:['Frontal MMA from the OphA','A recurrent meningeal branch supplies the frontal dura. A smaller MMA from the maxillary artery retains the parietal territory.'],
+ entire:['Entire MMA from the OphA','Both dural divisions arise from the recurrent meningeal branch of the OphA. The usual MMA origin from the maxillary artery is absent.'],
+ lacrimal:['Meningolacrimal artery','The MMA reaches the lacrimal gland through the foramen of Hyrtl, lateral to the superior orbital fissure. The retinal artery still arises from the ICA system.'],
+ dual:['Dual orbital supply','The MMA joins the orbital trunk through the superior orbital fissure. The ICA origin of the OphA is still present. Trace the retina to see both connections.'],
+ meningo:['Meningo-ophthalmic artery','The MMA supplies the orbit through the superior orbital fissure, including the retinal branch. The usual OphA origin from the ICA is absent.']
+};
+function routes(v){
+ const viaICA=['ICA','OphA'],viaECA=['ECA','IMAXroot','MMA'],sph=[...viaECA,'Sph'];
+ const p=pattern(v),hasDual=p==='dual',lateral=p==='lacrimal',meningo=p==='meningo',all=p==='entire';
+ const feed=meningo?[...sph,'MOph']:hasDual?[...viaICA,...sph,'Link']:viaICA;
+ const orb=meningo?'MMA':hasDual?'ICA + MMA':'ICA';
+ const viaOph=[...viaICA,'RecM'];
+ const retinal=[orb,[...feed,'Orbit','CRA'],meningo?'ECA · Maxillary artery · MMA · Meningo-ophthalmic artery · Central retinal artery':hasDual?'The ICA and MMA both connect to the ophthalmic trunk proximal to the central retinal artery. Their relative contributions are unspecified.':'ICA · Ophthalmic artery · Central retinal artery'];
+ const dural=(isFront)=>{
+  const alt=all||(isFront&&p==='frontal'),territory=isFront?'Frontal division':'Parietal division';
+  return [alt?'OphA':'MMA',[...(alt?viaOph:isFront?sph:viaECA),isFront?'DurA':'DurP'], (alt?'ICA · Ophthalmic artery · Recurrent meningeal artery · ':'ECA · Maxillary artery · MMA · ')+territory];
+ };
+ return {retina:retinal,lacrimal:lateral?['MMA',[...sph,'MLac','Gland'],'ECA · Maxillary artery · MMA · Foramen of Hyrtl · Lacrimal gland']:[orb,[...feed,'Orbit','Lacr','Gland'],hasDual?'Both inflow routes join the ophthalmic trunk before the lacrimal branch in this model.':(meningo?'ECA · Maxillary artery · MMA · Meningo-ophthalmic artery':'ICA · Ophthalmic artery')+' · Lacrimal artery · Gland'],frontal:dural(true),parietal:dural(false)};
+}
+const concise={
+ classic:'The ICA supplies the orbit. The maxillary artery gives rise to the MMA.',
+ recurrent:'A prominent recurrent branch connects the OphA and frontal MMA.',
+ frontal:'The OphA supplies frontal dura. The MMA retains parietal supply.',
+ entire:'The OphA supplies both dural divisions through a recurrent branch.',
+ lacrimal:'The MMA reaches the gland via Hyrtl’s foramen. The ICA supplies the retina.',
+ dual:'The MMA and ICA both connect to the orbital trunk before the retinal branch.',
+ meningo:'The MMA supplies the orbit and retina. There is no ICA origin of the OphA.'
+};
+const names={ICA:'ICA',ICAend:'Distal ICA',ECA:'ECA',MMA:'MMA',IMAX:'Maxillary',STA:'STA',Sph:'Sphenoid',OphA:'OphA',CRA:'Retinal a.',DurA:'Frontal MMA',DurP:'Parietal MMA',MLac:'Meningolacrimal',MOph:'Meningo-OphA',Link:'Orbital link',RecM:'Recurrent',Gland:'Lacrimal',Cil:'Ciliary',Supra:'Supraorbital',Orbit:'OphA',Distal:'Distal OphA'};
+const focus={classic:['MMA','OphA','Link'],recurrent:['Link','OphA','MMA'],frontal:['RecM','DurA','MMA'],entire:['OphA','RecM','DurP'],lacrimal:['MLac','CRA','MMA'],dual:['OphA','Link','MMA'],meningo:['MOph','CRA','MMA']};
+const savedModel = null;
+const cleanSource=(()=>{
+ const original=document.documentElement.cloneNode(true);
+ original.querySelectorAll('script:not(#modelCode)').forEach(el=>el.remove());
+ return '<!doctype html>\n'+original.outerHTML;
+})();
+const traceColor=getComputedStyle(document.documentElement).getPropertyValue('--trace').trim();
+let traceKeys=new Set();
+let side='R',state={R:0,L:0},trace='',selected='',comparing=false,labels='key',globe=true,detail=true,hi=true;
+const DEFAULT_VIEW='Lateral';
+let fitView=DEFAULT_VIEW,view=DEFAULT_VIEW,zoom=1,pan=[0,0],Q,axes,scale,camera=null,closeup=false,model,tree=[],keyLabels=[],hot=[],baseArt,changeAt=0,transition=0;
+function current(){return comparing?0:state[side]}
+function projectAngle(v){
+ const sign=side==='R'?1:-1;
+ return ({Oblique:rot(-31,52*sign),Lateral:rot(0,sign*90),Frontal:rot(0,0),Superior:rot(90,0,180),'Orbital apex':rot(-33,61*sign)})[v];
+}
+function setViewName(v){view=v;$('view').value=v;$('angle').textContent=v}
+function gotoView(v,animate=true,fit=false){
+ const next=v==='Orbital apex';
+ if(fit||next!==closeup){pan=[0,0];zoom=1}
+ closeup=next;fitView=v;setViewName(v);
+ const to=projectAngle(v);
+ if(animate&&!reduced&&Q){const dest=to.reduce((s,n,i)=>s+n*Q[i],0)<0?to.map(n=>-n):to;camera={q:Q,dest,start:performance.now()}}
+ else{Q=to;camera=null}
+ invalidate();
+}
+function fitScene(){
+ camera=null;
+ if(closeup){zoom=1;pan=[0,0];invalidate();return}
+ const w=world.clientWidth,h=world.clientHeight, [baseSize,origin]=frameGeometry(w,h);
+ const m=matrix(Q);
+ let l=Infinity,t=Infinity,r=-Infinity,b=-Infinity;
+ function include(p,pad){
+  const a=p[0]-origin[0],c=p[1]-origin[1],d=p[2]-origin[2];
+  const x=a*m[0]+c*m[1]+d*m[2],y=-a*m[3]-c*m[4]-d*m[5];
+  l=Math.min(l,x-pad);r=Math.max(r,x+pad);t=Math.min(t,y-pad);b=Math.max(b,y+pad);
+ }
+ for(const branch of tree)if(!branch.detail||detail)for(const p of branch.pts)include(p,p[3]);
+ if(globe)include(model.globe,12);
+ const sc=Math.min((w-20)/(r-l),(h-16)/(b-t))*.92;
+ zoom=sat(sc/baseSize,.45,6);pan=[-(r+l)*zoom*baseSize/2,-(b+t)*zoom*baseSize/2];invalidate()
+}
+function frameGeometry(w,h){
+ const s=side==='R'?-1:1;
+ if(closeup)return [Math.min((w-8)/65,(h-3)/57),[s*25,0,33]];
+ return [Math.min((w-14)/143,(h-5)/(fitView==='Superior'?140:111)),[s*30,-2,15]];
+}
+function vesselName(a){return a.name+(hi&&!comparing&&a.change?(a.change>0?' · Larger':' · Smaller'):'')}
+function material(a){
+ const sub=a.detail, picked=selected?a.key===selected:hot.includes(a.key)&&!sub;
+ const muted=selected&&!picked;
+ const reference=sub?[231,199,168]:[255,246,224];
+ const emphasis=selected?[194,154,325]:a.change>0?[325,203,74]:a.change<0?[82,196,324]:[199,157,320];
+ const color=muted?[117,113,140]:picked||(hi&&!comparing&&a.change)?emphasis:reference;
+ return [...color,muted?.53:sub?.93:picked?1.1:1];
+}
+function build(smooth=false){
+ const val=current(),p=pattern(val);
+ const previous=new Map(tree.map(a=>[a.id,a]));
+ model=anatomy(side==='R',val);
+ tree=model.art.map(a=>{
+  const ref=baseArt.get(a.id),pts=spline(a),prev=previous.get(a.id);
+  return {...a,change:ref?Math.sign(a.d-ref.d):0,pts,prev:prev&&String(a.path[0])===String(prev.path[0])?matchSamples(prev.pts,pts):null};
+ });
+ transition=smooth&&!reduced?235:0;changeAt=performance.now();
+ sync();
+}
+function sync(){
+ const v=current(),p=pattern(v),rt=routes(v),settings=state[side];
+ $('tip').hidden=true;
+ for(const b of document.querySelectorAll('[data-side]'))b.setAttribute('aria-pressed',b.dataset.side===side);
+ for(const [id] of variants)$('variant-'+id).checked=pattern(settings)===id;
+ const rng=$('balance');rng.value=settings==='lac'?0:settings;
+ rng.style.setProperty('--pos',(Number(rng.value)+100)/2+'%');
+ const val=({entire:'OphA to dura',frontal:'OphA to dura',recurrent:'Recurrent',meningo:'MMA to orbit',dual:'Dual supply',classic:'Classic',lacrimal:'Lacrimal'})[pattern(settings)];
+ $('current').textContent=val;rng.setAttribute('aria-valuetext',val);
+ $('zero').style.color=settings===0?'#d2bbff':'';
+ $('clear').disabled=settings===0;
+ $('compare').setAttribute('aria-pressed',comparing);
+ $('compare').querySelector('span').textContent=comparing?'Return':'Compare';
+ $('compare').title=comparing?'Return to variant':'Compare with classic anatomy';
+ $('compare').setAttribute('aria-label',$('compare').title);
+ $('badge').hidden=!comparing;
+ $('eye').setAttribute('aria-pressed',globe);
+ $('labels').value=labels;$('labelsText').textContent=labels==='all'?'All':labels==='none'?'Off':'Labels';
+ $('color').checked=hi;$('fine').checked=detail;
+ for(const [id] of targets){
+  const el=$('trace-'+id);
+  el.querySelector('.source').textContent=rt[id][0];
+  el.setAttribute('aria-pressed',trace===id);
+  el.title=rt[id][2];
+  el.querySelector('.source').classList.toggle('alternate',rt[id][0]!== (['retina','lacrimal'].includes(id)?'ICA':'MMA'));
+ }
+ const compact=matchMedia('(max-width:1040px),(max-height:510px)').matches;
+ const title=notes[p][0],body=compact?concise[p]:notes[p][1],pick=tree.find(a=>a.key===selected);
+ $('title').textContent=pick?pick.name:title;
+ const description=trace?(compact?rt[trace][2].replace('The ICA and MMA both connect to the ophthalmic trunk proximal to the central retinal artery. Their relative contributions are unspecified.','The ICA and MMA join the OphA before its retinal branch.').replace('Both inflow routes join the ophthalmic trunk before the lacrimal branch in this model.','Both routes join the OphA before its lacrimal branch.').replace('Maxillary artery','Maxillary').replace('Meningo-ophthalmic artery','OphA').replace('Ophthalmic artery','OphA').replace('Recurrent meningeal artery','Recurrent branch'):rt[trace][2]):body;
+ const message=$('message');
+ message.textContent=description;
+ if(trace){
+  const cue=document.createElement('span');
+  cue.id='routeCue';
+  cue.textContent=targets.find(t=>t[0]===trace)[1]+' · ';
+  message.prepend(cue);
+ }
+ $('note').scrollTop=0;
+ $('unselect').hidden=!(trace||selected);
+ // The trace is an overlay only. Variant selection owns the anatomy, labels and caliber colors.
+ traceKeys=new Set(trace?rt[trace][1]:[]);
+ hot=selected?[selected]:hi?focus[p]:[];
+ keyLabels=selected?[selected]:focus[p];
+ $('key').hidden=!hi&&!selected;
+ $('colorName').textContent=selected?'Selected vessel':'In focus';
+ for(const e of document.querySelectorAll('.larger,.smaller'))e.hidden=!!(selected||comparing||!hi);
+ document.querySelector('#legend .traced').hidden=!trace;
+ invalidate();
+}
+function setup(fast){
+ const w=world.clientWidth,h=world.clientHeight;
+ const res=fast?Math.min(1,820/Math.sqrt(w*h)):Math.min(3,Math.max(2,devicePixelRatio),1920/Math.sqrt(w*h));
+ D=res;
+ const width=Math.max(1,Math.round(w*D)),height=Math.max(1,Math.round(h*D));
+ if(width!==W||height!==H){
+ W=canvas.width=width;H=canvas.height=height;
+ const l=W*H;
+ Z=new Float32Array(l);X=new Float32Array(l);Y=new Float32Array(l);N=new Float32Array(l);ID=new Uint16Array(l);
+ img=ctx.createImageData(W,H);hits=new Uint32Array(l);
+ // Use the same opaque black for the screen, PNG export and cleared pixels.
+ new Uint32Array(img.data.buffer).fill(blackPixel);
+ }else{
+  const data=new Uint32Array(img.data.buffer);
+  for(let k=0;k<count;k++){const j=hits[k];data[j]=blackPixel;ID[j]=0}
+ }
+ count=0;axes=matrix(Q);
+ // Camera orientation only changes the projection. Magnification is
+ // determined by the viewport, the active framing and the user's zoom.
+ const [baseScale,center]=frameGeometry(w,h);
+ scale=baseScale*zoom;S=scale*D;
+ ox=W/2+pan[0]*D;oy=H/2+pan[1]*D;
+ if(center){
+  const [x,y,z]=center;
+  ox-=S*(axes[0]*x+axes[1]*y+axes[2]*z);
+  oy+=S*(axes[3]*x+axes[4]*y+axes[5]*z);
+ }else oy+=S*2.25;
+}
+let count=0;
+function sweep(x,y,z,r,u,v,w,s,id){
+ const dx=u-x,dy=v-y,dz=w-z,dr=s-r,l=dx*dx+dy*dy-dr*dr;
+ const mx=Math.max(0,Math.ceil(Math.min(x-r,u-s))),xx=Math.min(W-1,Math.floor(Math.max(x+r,u+s)));
+ const my=Math.max(0,Math.ceil(Math.min(y-r,v-s))),yy=Math.min(H-1,Math.floor(Math.max(y+r,v+s)));
+ if(mx>xx||my>yy)return;
+ let factor=dz/Math.sqrt(l+dz*dz||1);
+ for(let j=my;j<=yy;j++){
+  const py=j-y;
+  for(let i=mx;i<=xx;i++){
+   const px=i-x;
+   let t=0;
+   if(l>.000001){
+    const h=px*dx+py*dy+r*dr;
+    const disc=h*h+l*(r*r-px*px-py*py);
+    if(disc<0)continue;
+    t=Math.min(1,Math.max(0,(h+factor*Math.sqrt(disc))/l));
+   }else t=dz>0?1:0;
+   const a=px-t*dx,b=py-t*dy,c=r+t*dr,f=c*c-a*a-b*b;
+   if(f<=0)continue;
+   const nz=Math.sqrt(f),dep=z+t*dz+nz,k=j*W+i;
+   if(ID[k]&&dep<Z[k])continue;
+   if(!ID[k])hits[count++]=k;
+   Z[k]=dep;ID[k]=id;X[k]=a/c;Y[k]=b/c;N[k]=nz/c;
+  }
+ }
+}
+// The globe and its limbus are projected with the same camera as the vessel tree.
+// Composite the translucent globe behind vessels so the retinal origin stays visible.
+function landmark(){
+ if(!globe)return;
+ ctx.save();
+ const [cx,cy]=project(model.globe),r=12*S;
+ function circle(x,y,r){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2)}
+ const glass=ctx.createRadialGradient(cx-r*.28,cy-r*.32,0,cx,cy,r);
+ glass.addColorStop(0,'rgba(146,159,215,.23)');glass.addColorStop(.57,'rgba(89,97,159,.15)');
+ glass.addColorStop(.89,'rgba(80,91,153,.27)');glass.addColorStop(1,'rgba(151,154,221,.48)');
+ circle(cx,cy,r);ctx.fillStyle=glass;ctx.fill();
+ ctx.strokeStyle='#b9c2ff8c';ctx.lineWidth=.86*D;ctx.stroke();
+ const iris=(z,rad,color,fill)=>{
+  ctx.beginPath();
+  for(let i=0;i<=80;i++){
+   const t=i*Math.PI/40,[x,y]=project([model.globe[0]+Math.sin(t)*rad,Math.cos(t)*rad,69+z]);
+   if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+  }
+  ctx.closePath();ctx.strokeStyle=color;ctx.stroke();
+  if(fill){ctx.fillStyle=fill;ctx.fill()}
+ };
+ iris(10.56,5.7,'#b6abfc94','#9892f321');iris(10.8,4.8,'#c5c8ff50');iris(11.0,2.2,'#9997c282','#0a0b178c');
+ const l=ctx.createRadialGradient(cx-r*.32,cy-r*.66,0,cx-r*.32,cy-r*.66,r*.37);
+ l.addColorStop(0,'rgba(223,226,255,.22)');l.addColorStop(1,'rgba(210,215,255,0)');
+ circle(cx,cy,r);ctx.fillStyle=l;ctx.fill();
+ ctx.restore();
+}
+
+function paint(fast,now){
+ setup(fast);
+ const u=transition?sat((now-changeAt)/transition):1,blend=u*u*(3-2*u);
+ const mat=[null];live=[null];
+ const outline=trace?new Path2D():null;
+ for(const a of tree){
+  if(!detail&&a.detail)continue;
+  const id=live.push(a)-1,pts=a.pts,old=a.prev;
+  mat.push(material(a));
+  const onRoute=outline&&traceKeys.has(a.key)&&a.id!=='MMA:pet';
+  let A,B,C,R;
+  for(let k=0;k<pts.length;k++){
+   const p=pts[k];
+   const q=old&&old.length===pts.length?old[k]:p;
+   let x=lerp(q[0],p[0],blend),y=lerp(q[1],p[1],blend),z=lerp(q[2],p[2],blend),radius=lerp(old?q[3]:0,p[3],blend);
+   if(radius<.022)continue;
+   let [a1,b1,c1]=project([x,y,z]),r1=Math.max(.68*D,radius*S);
+   if(R!==undefined)sweep(A,B,C,R,a1,b1,c1,r1,id);
+   if(onRoute){
+    const rim=r1+1.35*D;
+    outline.moveTo(a1+rim,b1);
+    outline.arc(a1,b1,rim,0,2*Math.PI);
+   }
+   A=a1;B=b1;C=c1;R=r1;
+  }
+ }
+ const data=img.data, ss=1/S;
+ const near=Math.max(1,Math.round(S*.79)),far=Math.max(2,Math.round(S*2.25)),ns=[near,-near,near*W,-near*W,far-W*far,-far-W*far,far*W+far,far*W-far];
+ for(let l=0;l<count;l++){
+  const k=hits[l],id=ID[k],m=mat[id],z=Z[k];
+  let x=X[k],y=Y[k],n=N[k];
+  if(!fast){
+   const step=Math.max(1,Math.round(S*.16));
+   let nx=x*3,ny=y*3,nz=n*3;
+   for(let b=0;b<4;b++){
+    const j=k+(b<2?step:step*W)*(b%2?1:-1);
+    if(ID[j]&&Math.abs(Z[j]-z)<.48*S&&X[j]*x+Y[j]*y+N[j]*n>.6){nx+=X[j];ny+=Y[j];nz+=N[j]}
+   }
+   const length=Math.sqrt(nx*nx+ny*ny+nz*nz);x=nx/length;y=ny/length;n=nz/length;
+  }
+  const dot=Math.max(0,-.36*x-.51*y+.78*n);
+  const spec=Math.max(0,-.194*x-.27*y+.943*n);
+  let shade=0;
+  if(!fast)for(let j=0;j<8;j++){let kk=k+ns[j];if(ID[kk])shade+=sat((Z[kk]-z)*ss-(j<4?.36:.95),0,1)}
+  const depth=sat(.972+.0046*z*ss,.69,1);
+  const glint=Math.pow(spec,19);
+  let light=(.36+.57*dot+.108*glint+.105*(1-n)**3+.067*Math.max(0,x+y))*depth*(1-.037*shade);
+  const bright=light*m[3]*(1+(((Math.imul(k,1316999347)>>>17)&255)-127)*.000165);
+  const i=k*4;
+  data[i]=bright*m[0];data[i+1]=bright*m[1];data[i+2]=bright*m[2];data[i+3]=255;
+ }
+ ctx.putImageData(img,0,0);
+ ctx.save();ctx.globalCompositeOperation='destination-over';
+ // Paint behind the opaque vessel surface, leaving the depth and hit maps untouched.
+ if(outline){ctx.fillStyle=traceColor;ctx.fill(outline)}
+ landmark();ctx.fillStyle='#06060b';ctx.fillRect(0,0,W,H);ctx.restore();
+ if(!fast&&labels!=='none')paintLabels();
+ orient();
+}
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let raf=0,moveUntil=0;
+function invalidate(motion=false){
+ if(motion)moveUntil=performance.now()+110;
+ if(!raf)raf=requestAnimationFrame(frame);
+}
+function frame(now){
+ raf=0;
+ if(camera){
+  let u=reduced?1:sat((now-camera.start)/380);u=u*u*(3-2*u);
+  const q=camera.q.map((v,i)=>lerp(v,camera.dest[i],u)),len=Math.hypot(...q);
+  Q=q.map(v=>v/len);
+  if(u>=1)camera=null;
+ }
+ let moving=!!camera||now<moveUntil||now-changeAt<transition;
+ paint(moving,now);
+ if(moving)invalidate();
+}
+function matchSamples(prev,pts){
+ if(!prev||prev.length===pts.length)return prev;
+ return pts.map((p,k)=>{
+  const u=k*(prev.length-1)/(pts.length-1),i=Math.floor(u),j=Math.min(i+1,prev.length-1);
+  return prev[i].map((v,d)=>lerp(v,prev[j][d],u-i));
+ });
+}
+function custom(){camera=null;if(view!=='Custom')setViewName('Custom')}
+function resizeZoom(by,cx=0,cy=0){
+ camera=null;const z=sat(zoom*by,.45,6),q=z/zoom;
+ pan=[cx-(cx-pan[0])*q,cy-(cy-pan[1])*q];zoom=z;invalidate(true)
+}
+function pick(x,y){
+ x=Math.round(x*D);y=Math.round(y*D);
+ let best=Infinity,obj;
+ for(let j=-9*D;j<=9*D;j+=1)for(let i=-9*D;i<=9*D;i+=1){
+  const k=Math.round(y+j)*W+Math.round(x+i);
+  if(i*i+j*j<best&&ID[k]){best=i*i+j*j;obj=live[ID[k]]}
+ }
+ return obj;
+}
+
+function paintLabels(){
+ const focused=labels==='key',w=W/D,h=H/D,compact=w<530||h<355;
+ const keys=[...new Set(focused?keyLabels:[...keyLabels,...Object.keys(names)])];
+ const marks=[],rays=[];
+
+ const compactTools=w<600;
+ const sample=(x,y)=>x<0||y<0||x>=w||y>=h?0:ID[Math.floor(y*D)*W+Math.floor(x*D)];
+ const cross=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+ function intersects(a,b,c,d){return cross(a,b,c)*cross(a,b,d)<0&&cross(c,d,a)*cross(c,d,b)<0}
+ ctx.save();ctx.scale(D,D);
+ ctx.font='500 '+(compact?12:focused?14:13)+'px -apple-system,BlinkMacSystemFont,Arial,sans-serif';
+ ctx.textBaseline='middle';
+ for(const key of keys){
+  const preferred=model.pos[key];
+  if(!preferred)continue;
+  // Pick a visible point on the rendered vessel. This keeps callouts
+  // off hidden branches and off the near side of an overlapping artery.
+  const anchors=[];
+  for(let i=1;i<live.length;i++){
+   const vessel=live[i];
+   if(vessel.key!==key||(vessel.detail&&vessel.id.includes(":")&&key!==selected))continue;
+   for(const p of vessel.pts){
+    const [sx,sy]=project(p),x=sx/D,y=sy/D;
+    if(x<5||y<5||x>w-5||y>h-5||sample(x,y)!==i)continue;
+    const dist=Math.hypot(p[0]-preferred[0],p[1]-preferred[1],p[2]-preferred[2]);
+    anchors.push({x,y,dist});
+   }
+  }
+  if(!anchors.length)continue;
+  anchors.sort((a,b)=>a.dist-b.dist);
+
+  const name=names[key]||live.find(a=>a&&a.key===key)?.name||key;
+  const len=ctx.measureText(name).width;
+  let pick=null,bestCost=Infinity;
+  const gap=compact?12:23, tried=[];
+  for(const {x,y,dist} of anchors){
+   if(tried.length>=(focused?22:6))break;
+   const penalty=(dist-anchors[0].dist)*2.25;
+   if(gap+penalty>=bestCost)break;
+   if(tried.some(([u,v])=>(x-u)**2+(y-v)**2<20))continue;
+   const origin=[x,y];tried.push(origin);
+   // Prefer short lines through open space. A centered vertical line
+   // can identify a midline artery without passing through its neighbors.
+   function consider(dx,dy,align,bias){
+    const distance=Math.hypot(dx,dy);
+    const cost=distance+penalty+bias;
+    if(cost>=bestCost)return;
+    const tx=x+dx,ty=y+dy+(align?0:Math.sign(dy)*11);
+    const left=tx+(align===1?5:align===-1?-5-len:-len/2),right=left+len;
+    if((right>w-(compactTools?105:51)&&ty>h-(compactTools?62:173))||(left<72&&ty>h-76)||left<6||right>w-6||ty<14||ty>h-14)return;
+    if(marks.some(([a,b,c])=>Math.abs(ty-b)<21&&left<c+8&&right>a-8))return;
+    const end=[tx,y+dy];
+    for(const [a,b] of rays){
+     if(intersects(origin,end,a,b))return;
+     const l=left-4,r=right+4,u=ty-9,v=ty+9;
+     if(intersects(a,b,[l,u],[r,u])||intersects(a,b,[l,v],[r,v])||
+        intersects(a,b,[l,u],[l,v])||intersects(a,b,[r,u],[r,v]))return;
+    }
+    // Follow this artery to its edge. Skip any ray that would point
+    // at a neighboring vessel, even if the two overlap in projection.
+    let start=0;
+    for(let t=.5;t<=distance;t+=.8){
+     const px=x+dx*t/distance,py=y+dy*t/distance;
+     const id=sample(px,py);
+     if(id&&(start||live[id].key!==key))return;
+     if(!id&&!start)start=t+.6;
+     if(marks.some(([a,b,c])=>px>a-4&&px<c+4&&Math.abs(py-b)<10))return;
+    }
+    if(!start||start>distance-(compact?8:11))return;
+    for(let j=left-3;j<right+3;j+=1.5)for(let k=-9;k<=9;k+=1.5)if(sample(j,ty+k))return;
+    bestCost=cost;
+    pick={left,right,ty,end,edge:[x+dx*start/distance,y+dy*start/distance]};
+   }
+   for(const sign of [1,-1]){
+    const dir=sign*(x>w/2?1:-1);
+    for(let n=0;n<(compact?6:4);n++){
+     const reach=gap+n*(compact?17:14);
+     if(reach+penalty>=bestCost)break;
+     consider(0,sign*reach,0,8);
+     if(focused){
+      for(const dx of [-.65,.65])consider(dx*reach,sign*reach,0,11);
+     }
+     for(let row=0;row<=10;row++){
+      const dy=(row%2?1:-1)*Math.ceil(row/2)*(compact?11:14);
+      consider(dir*reach,dy,dir,(sign<0?8:0)+Math.abs(dy)*.14);
+     }
+    }
+   }
+  }
+  if(!pick)continue;
+  const {left,right,ty,end,edge}=pick;
+  marks.push([left,ty,right]);rays.push([edge,end]);
+  ctx.strokeStyle=focused?'rgba(211,208,223,.82)':'rgba(194,191,207,.64)';
+  ctx.lineWidth=focused?1:.85;ctx.beginPath();ctx.moveTo(...edge);ctx.lineTo(...end);ctx.stroke();
+
+  const a=live.find(a=>a&&a.key===key);
+  const d=hi&&!selected?a?.change:0;
+  ctx.lineJoin="round";ctx.strokeStyle="#06060be0";ctx.lineWidth=3;ctx.strokeText(name,left,ty+.6);
+  ctx.fillStyle=d>0?'#ffca83':d<0?'#93d7ff':hot.includes(key)?'#e0d1ff':'#d6d3dd';
+  ctx.fillText(name,left,ty+.6);
+ }
+ ctx.restore();
+}
+function orient(){
+ const pts=[];
+ for(let i=0;i<3;i++)for(const d of [-1,1])pts.push([axes[i]*d,-axes[i+3]*d,axes[i+6]*d,(d===1?'LSA':'RIP')[i]]);
+ $('orient').innerHTML=pts.sort((a,b)=>a[2]-b[2]).map(([x,y,z,t])=>Math.hypot(x,y)<.46?'':'<g opacity="'+(.76+z*.23)+'"><line x1="37" y1="37" x2="'+(37+19*x)+'" y2="'+(37+19*y)+'" stroke="'+(t==='S'?'#ba9cff':'#777483')+'"/><text font-size="12" font-weight="600" text-anchor="middle" fill="'+(t==='S'?'#c3abff':'#d7d5de')+'" x="'+(37+29*x)+'" y="'+(41+29*y)+'">'+t+'</text></g>').join('');
+}
+const paths={
+ cube:'M12 2 3 7v10l9 5 9-5V7z M3 7l9 5 9-5M12 12v10',book:'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',undo:'M3 10a9 9 0 1 1 2.3 8M3 4v6h6',camera:'M3 7h4l2-3h6l2 3h4q1 0 1 2v10q0 1-2 1H4q-2 0-2-1V9q0-2 1-2 M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0',down:'m6 9 6 6 6-6',layers:'m2 7 10-5 10 5-10 5z M2 12l10 5 10-5 M2 17l10 5 10-5',plus:'M12 5v14M5 12h14',minus:'M5 12h14',fit:'M3 9V4h5m8 0h5v5m0 6v5h-5M8 20H3v-5 M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',expand:'M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6',contract:'M9 3v6H3m18 0h-6V3M9 21v-6H3m12 6v-6h6',close:'M6 6l12 12M18 6 6 18',
+ labels:'M3 3h9l10 10-9 9L3 12z M9 8a1 1 0 1 1-2 0 1 1 0 1 1 2 0',compare:'M12 2v20M8 5H4a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h4M16 5h4a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-4',branch:'M12 22V12C12 8 5 9 5 3m7 12C13 11 19 11 19 5M9 9q2-3 1-6m6 9q3 1 6-2',spark:'M10 3c1 7 2 8 9 9-7 1-8 2-9 9-1-7-2-8-9-9 7-1 8-2 9-9M19 2v5m-2.5-2.5h5',balance:'M12 3v17M7 21h10M3 7l9-2 9 2M5 7l-4 8q4 4 8 0L5 7Zm14 0-4 8q4 4 8 0l-4-8ZM1 15h8m6 0h8',
+
+ orbit:'M2 12Q12 -3 22 12Q12 27 2 12ZM15.5 12a3.5 3.5 0 1 0-7 0a3.5 3.5 0 1 0 7 0Z',
+ link:'M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-2 2 M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l2-2',
+ retina:'M21 12a9 9 0 1 0-18 0 9 9 0 1 0 18 0 M6 8q7 4 6 10 M12 14l4-5m-7 1 2-4m1 8 5 1',
+ gland:'M12 2Q5 11 5 15a7 7 0 0 0 14 0Q19 11 12 2Zm-3 13q0 2 2 3',
+ front:'M5 18A10 10 0 1 1 20 16v4H10l-1-2z M9 16Q12 8 18 6m-6 5 5 1m-3-4V5',
+ back:'M5 18A10 10 0 1 1 20 16v4H10l-1-2z M12 16Q9 8 5 7m5 5-5 2m3-5V5'
+};
+const icon=k=>'<svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="'+paths[k]+'"/></svg>';
+const pointers=new Map();let drag=null,wasDrag=false;
+function loc(e){const r=canvas.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]}
+function pair(){const [[x,y],[u,v]]=Array.from(pointers.values());return [(x+u)/2,(y+v)/2,Math.max(3,Math.hypot(x-u,y-v))]}
+function tumble(dx,dy){custom();Q=mul(mul(qaxis(0,1,0,dx),qaxis(1,0,0,dy)),Q);const n=Math.hypot(...Q);Q=Q.map(x=>x/n);invalidate(true)}
+canvas.addEventListener('pointerdown',e=>{
+ if(pointers.size>=2)return;
+ camera=null;canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,loc(e));$('tip').hidden=true;
+ if(pointers.size===2){
+  // Measure both gestures from one starting pose. Two-finger translation
+  // does not accumulate little changes in scale as the two events arrive.
+  const [x,y,span]=pair();
+  drag.moved=true;drag.pinch={x,y,span,zoom,pan:[...pan]};
+ }else drag={origin:loc(e),moved:false,pan:e.shiftKey||e.button===2||e.button===1};
+});
+canvas.addEventListener('pointermove',e=>{
+ const [x,y]=loc(e);
+ if(!pointers.has(e.pointerId)){
+  if(e.pointerType==='touch'||pointers.size||!ID)return;
+  const a=pick(x,y),tip=$('tip');tip.hidden=!a;
+  if(a){tip.textContent=vesselName(a);tip.style.left=sat(x+13,4,world.clientWidth-tip.offsetWidth-4)+'px';tip.style.top=Math.max(0,y-37)+'px'}
+  return;
+ }
+ const [u,v]=pointers.get(e.pointerId);
+ if(!drag.moved&&Math.hypot(x-drag.origin[0],y-drag.origin[1])<3)return;
+ pointers.set(e.pointerId,[x,y]);
+ drag.moved=true;camera=null;
+ if(drag.pinch){
+  if(pointers.size!==2)return;
+  const start=drag.pinch,[i,j,span]=pair();
+  const change=span-start.span;
+  const threshold=Math.min(6,start.span*.04);
+  const delta=Math.sign(change)*Math.max(0,Math.abs(change)-threshold);
+  zoom=sat(start.zoom*(1+delta/start.span),.45,6);
+  const ratio=zoom/start.zoom,cx=start.x-world.clientWidth/2,cy=start.y-world.clientHeight/2;
+  pan=[i-start.x+cx-(cx-start.pan[0])*ratio,j-start.y+cy-(cy-start.pan[1])*ratio];
+  invalidate(true);
+ }else if(drag.pan||e.shiftKey){
+  pan[0]+=x-u;pan[1]+=y-v;invalidate(true);
+ }else{
+  // Smaller angular steps when the model is magnified.
+  const rate=Math.PI/(sat(Math.min(world.clientWidth,world.clientHeight),360,620)*Math.sqrt(Math.max(1,zoom)));
+  tumble((x-u)*rate,(y-v)*rate);
+ }
+});
+
+function endPointer(e){
+ if(!pointers.has(e.pointerId))return;
+ pointers.delete(e.pointerId);
+ if(!drag.moved&&!drag.pan&&e.type==='pointerup'){
+  const picked=pick(...loc(e));
+  selected=picked&&picked.key!==selected?picked.key:'';
+  trace='';sync();
+ }
+ if(!pointers.size){wasDrag=drag.moved;drag=null}
+}
+for(let type of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(type,endPointer);
+canvas.onpointerleave=()=>$('tip').hidden=true;
+canvas.oncontextmenu=e=>e.preventDefault();
+canvas.ondblclick=()=>{if(!wasDrag)$('fit').click()};
+canvas.addEventListener('wheel',e=>{
+ e.preventDefault();
+ if(pointers.size||!e.deltaY)return;
+ const unit=e.deltaMode===1?16:e.deltaMode===2?world.clientHeight:1;
+ const step=sat(e.deltaY*unit*(e.ctrlKey?.006:.0013),-.14,.14);
+ const [x,y]=loc(e);
+ resizeZoom(Math.exp(-step),x-world.clientWidth/2,y-world.clientHeight/2);
+},{passive:false});
+canvas.onkeydown=e=>{
+ const map={ArrowLeft:[-.13,0],ArrowRight:[.13,0],ArrowUp:[0,-.13],ArrowDown:[0,.13]};
+ if(map[e.key])tumble(...map[e.key]);else if(['+','='].includes(e.key))resizeZoom(1.17);else if(e.key==='-')resizeZoom(.85);else if(e.key==='Home')gotoView(DEFAULT_VIEW,true,true);else return;e.preventDefault()
+};
+new ResizeObserver(()=>invalidate()).observe(world);
+for(const el of document.querySelectorAll('[data-i]'))el.insertAdjacentHTML('afterbegin',icon(el.dataset.i));
+$('variants').innerHTML=variants.map(([id,label])=>'<label class="choice"><input type="checkbox" id="variant-'+id+'">'+label+'</label>').join('');
+$('routes').innerHTML=targets.map(([id,label,sym])=>'<button class="route" id="trace-'+id+'" aria-pressed="false">'+icon(sym)+label+'<span class="source"></span></button>').join('');
+function choose(v,smooth=true){
+ state[side]=v;comparing=false;trace=selected='';build(smooth);
+}
+for(const [id,,val] of variants)$('variant-'+id).onchange=e=>choose(e.target.checked?val:0);
+for(const [id] of targets)$('trace-'+id).onclick=()=>{trace=trace===id?'':id;selected='';sync()};
+$('unselect').onclick=()=>{trace=selected='';sync()};
+$('eye').onclick=()=>{globe=!globe;sync()};
+$('view').onchange=e=>gotoView(e.target.value,true,true);
+$('labels').onchange=e=>{labels=e.target.value;sync()};
+$('color').onchange=e=>{hi=e.target.checked;sync()};
+$('fine').onchange=e=>{detail=e.target.checked;selected='';sync()};
+$('zero').onclick=$('clear').onclick=()=>choose(0);
+$('compare').onclick=()=>{comparing=!comparing;trace=selected='';build(true)};
+let dragging=false;
+$('balance').onpointerdown=()=>dragging=true;
+for(const type of ['pointerup','pointercancel','blur'])window.addEventListener(type,()=>dragging=false);
+$('balance').oninput=e=>{const v=Number(e.target.value);choose(dragging&&Math.abs(v)<=6?0:v,false);invalidate(true)};
+$('balance').ondblclick=()=>choose(0);
+for(const btn of document.querySelectorAll('[data-side]'))btn.onclick=()=>{
+ if(side===btn.dataset.side)return;
+ side=btn.dataset.side;trace=selected='';comparing=false;pan=[0,0];
+ if(view==='Custom'){const [w,x,y,z]=Q;Q=[w,x,-y,-z];camera=null}
+ else gotoView(view,false);
+ build();
+};
+$('plus').onclick=()=>resizeZoom(1.2);$('minus').onclick=()=>resizeZoom(1/1.2);
+$('fit').onclick=fitScene;
+function full(){
+ const active=$('app').classList.toggle('full');
+ $('expand').innerHTML=icon(active?'contract':'expand');
+ $('expand').title=active?'Exit expanded view':'Expand model';
+ $('expand').setAttribute('aria-label',$('expand').title);$('expand').setAttribute('aria-pressed',active);invalidate();
+}
+$('expand').onclick=full;
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&!document.querySelector('dialog[open]')){
+  if($('app').classList.contains('full'))full();
+  else if(trace||selected)$('unselect').click();
+  else if(comparing)$('compare').click();
+ }
+});
+$('reset').onclick=()=>{
+ state={R:0,L:0};side='R';globe=detail=hi=true;trace=selected='';comparing=false;labels='key';
+ if($('app').classList.contains('full'))full();
+ gotoView(DEFAULT_VIEW,false,true);build();document.querySelector('aside').scrollTop=0;
+};
+function snapshot(){
+ const pose=camera?camera.dest:Q;
+ return {state,side,trace,selected,labels,globe,detail,hi,view,closeup,fitView,comparing,Q:pose.map(n=>+n.toFixed(6)),zoom:+zoom.toFixed(4),pan:[pan[0]/world.clientWidth,pan[1]/world.clientHeight].map(n=>+n.toFixed(5))};
+}
+function restore(data){
+ const val=v=>v==='lac'?v:Number.isInteger(v)?sat(v,-100,100):0;
+ if(!data||typeof data!=='object')return;
+ state={R:val(data.state?.R),L:val(data.state?.L)};
+ side=data.side==='L'?'L':'R';
+ trace=targets.some(t=>t[0]===data.trace)?data.trace:'';
+ selected=!trace&&anatomy(side==='R',state[side]).art.some(a=>a.key===data.selected)?data.selected:'';
+ labels=['all','none'].includes(data.labels)?data.labels:'key';
+ globe=data.globe!==false;detail=data.detail!==false;hi=data.hi!==false;
+ const choice=[...$('view').options].some(o=>o.value===data.view)?data.view:DEFAULT_VIEW;
+ gotoView(choice==='Custom'?DEFAULT_VIEW:choice,false,true);
+ const q=data.Q;
+ if(Array.isArray(q)&&q.length===4&&q.every(Number.isFinite)&&Math.abs(Math.hypot(...q)-1)<.001){
+  Q=q.slice();setViewName(choice);closeup=!!data.closeup;if(data.fitView==='Superior')fitView='Superior';comparing=!!data.comparing;
+ }
+ if(Number.isFinite(data.zoom))zoom=sat(data.zoom,.45,6);
+ if(Array.isArray(data.pan)&&data.pan.length===2&&data.pan.every(Number.isFinite))pan=[sat(data.pan[0],-7,7)*world.clientWidth,sat(data.pan[1],-7,7)*world.clientHeight];
+}
+function saveAs(blob,ext){
+ const a=document.createElement('a');a.download='MattVoxel_MMA_Ophthalmic.'+ext;
+ const url=URL.createObjectURL(blob);a.href=url;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+$('guide').onclick=()=>$('help').showModal();
+$('save').onclick=()=>{
+ $('feedback').textContent='The 3D model and your saved settings work offline.';
+ $('copy').hidden=location.protocol==='file:';$('address').hidden=true;
+ $('downloads').showModal()
+};
+for(const btn of document.querySelectorAll('[data-close]'))btn.onclick=()=>btn.closest('dialog').close();
+$('offline').onclick=()=>{
+ const src=cleanSource.replace(/const savedModel = [^;]*;/,'const savedModel = '+JSON.stringify(snapshot())+';');
+ saveAs(new Blob([src],{type:'text/html;charset=utf-8'}),'html');$('downloads').close();
+};
+$('image').onclick=()=>{
+ paint(false,performance.now()+1000);
+ const out=document.createElement('canvas'),c=out.getContext('2d');out.width=W;out.height=H+Math.round(58*D);
+ c.fillStyle='#06060b';c.fillRect(0,0,out.width,out.height);c.drawImage(canvas,0,0);
+ c.fillStyle='#d3c3ff';c.font='600 '+(D*15)+'px Arial';c.fillText((side==='R'?'Right':'Left')+' orbit · '+notes[pattern(current())][0],14*D,H+18*D,W-28*D);
+ c.fillStyle='#c4c1d2';c.font=(D*13)+'px Arial';c.fillText('MattVoxel · '+(trace?targets.find(t=>t[0]===trace)[1]+' · '+routes(current())[trace][0]:selected?$('title').textContent:'MMA & Ophthalmic Artery'),14*D,H+41*D,W-28*D);
+ out.toBlob(blob=>{if(blob)saveAs(blob,'png')});$('downloads').close();
+};
+$('copy').onclick=async()=>{
+ const addr=location.origin+location.pathname+'#view='+btoa(JSON.stringify(snapshot()));
+ $('address').hidden=false;$('address').value=addr;
+ try{await navigator.clipboard.writeText(addr);$('feedback').textContent='View link copied. It works for people who have access to this site.'}
+ catch{$('feedback').textContent='Copy this view link. Recipients need access to this site.';$('address').select()}
+};
+baseArt=new Map(anatomy(true,0).art.map(a=>[a.id,a]));
+function load(){
+ comparing=false;trace=selected='';state={R:0,L:0};side='R';
+ gotoView(DEFAULT_VIEW,false,true);
+ const key=location.hash.slice(1),example=variants.find(x=>x[0]===key);
+ if(key.startsWith('view=')){try{restore(JSON.parse(atob(key.slice(5))))}catch{}}
+ else if(example)state.R=example[2];
+ else if(savedModel)restore(savedModel);
+ build()
+}
+matchMedia('(max-width:1040px),(max-height:510px)').addEventListener('change',sync);
+window.addEventListener('hashchange',load);load();
+</script>
+</body></html>
