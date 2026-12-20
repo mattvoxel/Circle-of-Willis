@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0d0d14">
 <title>Cerebellar arteries | MattVoxel</title>
-<meta name="description" content="Explore superior cerebellar artery branches, PICA territory balance and lateral spinal artery variants in three interactive 3D models.">
+<meta name="description" content="Explore superior cerebellar artery branches, PICA territory balance and lateral spinal artery variants in three interactive 3D models with matching simulated DSA views.">
 <style>*{box-sizing:border-box}
 :root{color-scheme:dark;--trace:#67ead0;font:16px/1.43 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;--bg:#101016;--muted:#acacbf;--edge:#2a2a35;--violet:#baa1ff;--ink:#f5f4fa;--tap:#201b2f;--pad:clamp(18px,2.05vw,34px)}
 body{margin:0;background:#06060b;color:var(--ink)}
@@ -84,8 +84,8 @@ output{font-size:.92rem;color:#ceb8ff;font-weight:550}
 @media(max-width:370px){#legend:has(.traced:not([hidden])){gap:9px}}
 .options{justify-content:space-between;gap:10px;border:none;padding-bottom:max(18px,env(safe-area-inset-bottom))}
 .options label{gap:7px;font-size:.85rem;color:#cdccda;cursor:pointer;min-height:36px}
-.options input{appearance:none;width:30px;height:18px;border-radius:14px;position:relative;background:#424150;margin:0}
-.options input:checked{background:#855fdb}.options input:before{content:"";width:14px;height:14px;position:absolute;top:2px;left:2px;background:#fff;border-radius:100%}.options input:checked:before{left:14px}
+.options input[type=checkbox]{appearance:none;width:30px;height:18px;border-radius:14px;position:relative;background:#424150;margin:0}
+.options input[type=checkbox]:checked{background:#855fdb}.options input[type=checkbox]:before{content:"";width:14px;height:14px;position:absolute;top:2px;left:2px;background:#fff;border-radius:100%}.options input[type=checkbox]:checked:before{left:14px}
 dialog{color:var(--ink);border-radius:18px;background:#181820;border:1px solid #393746;width:min(540px,94vw);max-height:87dvh;padding:23px;scrollbar-width:thin}
 dialog::backdrop{background:#030307bf;backdrop-filter:blur(5px)}
 dialog .row{position:sticky;top:-23px;z-index:1;padding:14px 0 10px;background:#181820;margin-top:-12px}
@@ -251,6 +251,85 @@ aside{scroll-padding-top:80px;overscroll-behavior:contain}
   #orient{bottom:3px;left:6px;width:58px;height:58px}
  }
 }
+
+/* The projection controls and detector settings occupy the existing bars. */
+#modality,#detector{display:flex;align-items:center;padding:3px;gap:2px;background:#121219;border:1px solid #353444;border-radius:10px;flex-shrink:0}
+#modality button,#detector button{display:flex;align-items:center;justify-content:center;gap:6px;border-radius:7px;min-height:32px;padding-inline:12px;font-weight:590;font-size:.87rem;white-space:nowrap}
+#modality button[aria-pressed=true],#detector button[aria-pressed=true]{background:#392858;border-color:#594377;color:#e4d6ff}
+#modality .ico{width:16px;height:16px}
+#detector{padding:2px;border-radius:9px}
+#detector button,#invert{font-size:.82rem;min-height:27px;padding-inline:10px}
+#invert{min-height:32px;border-color:#373744;gap:6px}
+#invert svg,#detector svg{width:15px;height:15px}
+#angioBar{display:flex;align-items:center;gap:8px;width:100%;height:33px}
+#angioBar .sim{margin-right:auto;font-size:.83rem;font-weight:520;color:#c9c6d8;letter-spacing:.01em;white-space:nowrap}
+#angioBar .sim:before{content:'';display:inline-block;width:6px;height:6px;margin-right:8px;background:#b89df3;border-radius:50%;vertical-align:.12em}
+#angioBar .fieldLabel{color:#a7a6b9;font-size:.8rem}
+#viewer.angio #legend>span,#viewer.angio #boneControls{display:none}
+#viewer.angio #orient{filter:drop-shadow(0 0 2px #06060b) drop-shadow(0 0 1px #000)}
+#viewer.angio #badge{font-size:.82rem;background:#161323d9}
+#viewer.angio #tip{background:#13141aeb;border-color:#646476;color:#fff}
+#viewer .toolbar{min-height:0}
+#viewer .toolbar .chooser:not(.slim) .ico{display:none}
+#viewer .toolbar .chooser:not(.slim){min-width:112px}
+#viewer .toolbar .chooser:not(.slim) #angle{display:block}
+#viewer .toolbar #side,#viewer .toolbar .chooser,#viewer .toolbar>button{flex-shrink:0}
+#viewer .toolbar .gap{min-width:0}
+#detectorSettings{display:flex;gap:10px;align-items:center;justify-content:space-between;padding-top:0;flex-wrap:wrap}
+#detectorSettings label{display:flex;align-items:center;gap:8px}
+#exposureRow{width:100%;display:flex;align-items:center;gap:12px}
+#contrast{appearance:none;touch-action:pan-y;min-width:72px;width:100%;height:32px;margin:0;cursor:pointer;background:linear-gradient(90deg,#ac90f7 var(--fill),#404055 var(--fill)) no-repeat center / 100% 4px;outline-offset:0}
+#contrast::-webkit-slider-thumb{appearance:none;width:17px;height:17px;background:#c2aaff;border:1.5px solid #f5eeff;border-radius:50%;box-shadow:0 1px 5px #0009}
+#contrast::-moz-range-thumb{width:16px;height:16px;background:#c2aaff;border:1.5px solid #f5eeff;border-radius:50%}
+#normalGain{min-width:55px;font-variant-numeric:tabular-nums}
+#exposureRow button{min-height:32px;font-size:.8rem;white-space:nowrap;border-color:#353447;color:#d4c3f9;padding-inline:9px}
+@container viewer (max-width:850px){
+ #viewer .toolbar>button span,#viewer .toolbar .slim span,#viewer .toolbar #side span{display:none}
+ #viewer .toolbar .slim,#viewer .toolbar>button{padding-inline:10px}
+ #viewer .toolbar #side button{padding-inline:11px}
+ #viewer .toolbar .chooser:not(.slim){min-width:106px}
+ #viewer .toolbar{gap:6px;padding-inline:14px}
+}
+@container viewer (max-width:600px){
+ #modality .ico{display:none}
+ #modality button{padding-inline:10px;font-size:.83rem}
+ #viewer .toolbar{padding-inline:8px;gap:4px}
+ #viewer .toolbar #side button{padding-inline:8px}
+ #viewer .toolbar .slim,#viewer .toolbar>button{padding-inline:8px}
+ #viewer .toolbar .chooser:not(.slim){padding-inline:7px;min-width:94px}
+ #viewer .toolbar .slim:after{display:none}
+ #angioBar .fieldLabel{display:none}
+}
+@container viewer (max-width:445px){
+ #viewer .toolbar{padding-inline:6px;gap:4px}
+ #modality button{padding-inline:7px;font-size:.8rem}
+ #viewer .toolbar #side button{padding-inline:7px;font-size:.8rem}
+ #viewer .toolbar .slim,#viewer .toolbar>button{padding-inline:6px}
+ #viewer .toolbar .chooser:not(.slim){font-size:.8rem;min-width:85px;gap:3px}
+ #angioBar .sim{font-size:.76rem}
+ #angioBar{gap:6px}
+ #invert,#detector button{font-size:.76rem;min-height:29px;padding-inline:8px}
+}
+@container viewer (max-width:372px){
+ #viewer .toolbar{padding-inline:4px;gap:3px}
+ #modality button{padding-inline:6px;font-size:.76rem}
+ #viewer .toolbar .chooser:not(.slim){padding-inline:4px;min-width:74px;font-size:.76rem}
+ #viewer .toolbar #side button{padding-inline:5px}
+ #viewer .toolbar .slim,#viewer .toolbar>button{padding-inline:5px}
+ #viewer .toolbar .ico{width:17px}
+ #angioBar .sim:before{display:none}
+ #angioBar{gap:5px}
+ #invert,#detector button{gap:4px;padding-inline:6px}
+ #invert svg{display:none}
+}
+@container viewer (max-width:319px){
+ #viewer .toolbar{overflow-x:auto;scrollbar-width:none}
+ #angioBar svg{display:none}
+}
+@media(orientation:landscape) and (max-height:510px){
+ #angioBar{height:31px}
+ #detector button,#invert{min-height:25px}
+}
 </style>
 </head>
 <body>
@@ -264,6 +343,9 @@ aside{scroll-padding-top:80px;overscroll-behavior:contain}
 <main>
 <section id="viewer" aria-label="Interactive 3D model">
 <div class="toolbar">
+<div id="modality" role="group" aria-label="Image mode">
+<button id="volume" type="button" aria-label="3D model" aria-pressed="true" title="3D vessel model" data-i="cube">3D</button>
+<button id="angio" type="button" aria-label="Simulated angiogram" aria-pressed="false" title="Simulate digital subtraction angiography in this projection"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 22v-8c0-4-6-4-6-9m6 10c0-5 6-6 6-10m-9 5 1-4m5 5 4-1"/></svg>DSA</button></div>
 <div id="side" role="group" aria-label="Side to edit">
 <button aria-label="Right side" data-side="R" aria-pressed="true">R<span>ight</span></button>
 <button aria-label="Left side" data-side="L" aria-pressed="false">L<span>eft</span></button></div>
@@ -282,7 +364,13 @@ aside{scroll-padding-top:80px;overscroll-behavior:contain}
 <div id="nav"><button id="plus" data-i="plus" aria-label="Zoom in" title="Zoom in"></button><button id="minus" data-i="minus" aria-label="Zoom out" title="Zoom out"></button><button id="fit" data-i="fit" title="Fit and center" aria-label="Fit and center"></button><button id="expand" data-i="expand" title="Expand model" aria-label="Expand model" aria-pressed="false"></button></div>
 <div id="badge" hidden>Classic anatomy</div>
 </div>
-<div id="legend"><span id="key"><i></i><span id="colorName">In focus</span></span><span class="larger"><i></i>Larger</span><span class="smaller"><i></i>Smaller</span><span class="traced" hidden><i></i>Trace</span><div id="boneControls" role="group" aria-label="Bone reference">
+<div id="legend"><div id="angioBar" hidden>
+<span class="sim">Simulated DSA</span><span class="fieldLabel">Detector</span>
+<div id="detector" role="group" aria-label="Detector field">
+<button id="circleField" type="button" aria-label="Circular image intensifier" aria-pressed="true" title="Circular image intensifier field"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.25"/></svg>II</button>
+<button id="panelField" type="button" aria-label="Rectangular flat panel" aria-pressed="false" title="Rectangular flat-panel detector"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><rect x="1.7" y="3.1" width="16.6" height="13.8" rx="1.6"/></svg>Panel</button>
+</div>
+<button id="invert" aria-pressed="false" title="Invert angiogram"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="M10 2.5A7.5 7.5 0 0 1 10 17.5Z" fill="currentColor"/></svg>Invert</button></div><span id="key"><i></i><span id="colorName">In focus</span></span><span class="larger"><i></i>Larger</span><span class="smaller"><i></i>Smaller</span><span class="traced" hidden><i></i>Trace</span><div id="boneControls" role="group" aria-label="Bone reference">
 <button type="button" id="bones" title="Hide bones" aria-label="Hide bones" aria-pressed="true"><svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="M15 4.5a3 3 0 1 1 6 0 3 3 0 0 1-1.5 5.6 4 4 0 0 1-1.8-.5l-8.1 8.1c.3.5.5 1.1.5 1.8A3 3 0 0 1 4.5 21a3 3 0 0 1 0-6l1.7.1 8.9-8.9z"/></svg><span>Bones</span></button>
 <input id="boneFade" type="range" min="0" max="85" value="39" step="1" aria-label="Bone opacity" title="Bone opacity">
 </div></div>
@@ -307,6 +395,9 @@ aside{scroll-padding-top:80px;overscroll-behavior:contain}
 <div class="supply"><div class="row"><h2>Trace supply</h2><span>Origin</span></div>
 <div id="routes"></div></div>
 <div class="options"><label><input id="color" role="switch" type="checkbox" checked>Highlight vessels</label><label><input id="fine" role="switch" type="checkbox" checked>Fine branches</label></div>
+<div class="options" id="detectorSettings">
+<label id="previewRow"><input id="preview" role="switch" type="checkbox">Preview II field</label>
+<div id="exposureRow" hidden><label for="contrast">Contrast</label><input id="contrast" aria-label="Angiogram contrast" type="range" min="40" max="180" step="1" value="100"><button id="normalGain" aria-label="Reset angiogram contrast">100%</button></div></div>
 </aside>
 </main>
 </div>
@@ -314,6 +405,11 @@ aside{scroll-padding-top:80px;overscroll-behavior:contain}
 <div class="row"><h2 id="helpTitle">Cerebellar arteries</h2><button data-i="close" aria-label="Close guide" data-close></button></div>
 <p>Drag to rotate. Pinch or scroll to zoom. Use two fingers or Shift and drag to pan. Select a branch to name it. The compass shows the patient’s right and left.</p>
 <p>For SCA and PICA / LSA, choose the side to edit. Each side keeps its own settings. Compare temporarily shows classic anatomy. Trace supply outlines one route in mint without changing the variant.</p>
+<h3>Simulated angiography</h3>
+<p>Choose DSA to project the current 3D anatomy as a grayscale subtraction angiogram. Rotate, zoom or pan in either view. Switch back to 3D to check the same angle. Press D to switch views.</p>
+<p>The circular image intensifier (II) stays fixed while you move the vessels. Preview the II field in 3D to plan your projection. Fit centers the vessels inside the full circle. Panel uses a rectangular detector. Invert reverses image polarity.</p>
+<p>Denser overlaps come from the combined thickness of the modeled vessels. All visible arteries are shown opacified at once. The model does not simulate a particular injection, timing or blood flow. The field has no clinical size calibration.</p>
+<p>Labels start off in DSA. Select a vessel or trace a route for a teaching overlay. Clear the overlay before saving a plain angiogram.</p>
 <h3>Bone reference</h3>
 <p>Tap the bone icon to hide or show the skull base. Drag the slider beside it to adjust opacity. The bones rotate and zoom with the vessels. With labels enabled, hover over a bone or tap it to see its name.</p>
 <p>Look for the sloping clivus, petrous ridges and foramen magnum. The PICA views add the atlas (C1). The lateral spinal view also shows the axis (C2) and dens. Bone surfaces are schematic landmarks, not a segmentation of a patient scan.</p>
@@ -336,7 +432,7 @@ aside{scroll-padding-top:80px;overscroll-behavior:contain}
 <button id="image" data-i="camera">Save image<span>PNG</span></button>
 <button id="offline" data-i="cube">Save interactive copy<span>HTML</span></button>
 <button id="copy" data-i="link">Copy view link</button>
-<p id="feedback" role="status">The 3D model and your saved settings work offline.</p>
+<p id="feedback" role="status">The model and your current projection work offline.</p>
 <input readonly hidden id="address" aria-label="Link to current view"></dialog>
 <script id="modelCode">'use strict';
 // Patient coordinates: +X left, +Y superior, +Z anterior. Each branch starts at a
@@ -580,6 +676,199 @@ const traceColor=getComputedStyle(document.documentElement).getPropertyValue('--
 let traceKeys=new Set();
 
 let mode=0,state=emptyState(),side='R',trace='',selected='',comparing=false,labels='key',isolate=false,detail=true,hi=true,names={};
+
+let dsa=false,detector='ii',reverseFilm=false,guideField=false,angioLabels='none',gain=100;
+let fullAperture=false,fieldR=0,screenWasDSA=false;
+let photo=null,photoWidth=0,photoHeight=0,filmKey='',rayHighlight;
+function activeLabels(){return dsa?angioLabels:labels}
+function activeFieldRadius(w,h,base){
+ const inscribed=Math.max(1,Math.min(w,h)*.5-5);
+ // Keep the field fixed during rotation, magnification, tracing and caliber edits.
+ // On a wide viewport, the top and bottom of the detector may be collimated.
+ return fullAperture?inscribed:Math.max(inscribed,base*frameBox.radius+5);
+}
+function inDetector(x,y){
+ if(!dsa)return true;
+ if(detector==='panel')return x>=0&&y>=0&&x<W&&y<H;
+ return (x-W/2)**2+(y-H/2)**2<fieldR*fieldR;
+}
+function detectorGuide(){
+ if(dsa||!guideField)return;
+ ctx.save();ctx.beginPath();ctx.rect(0,0,W,H);
+ ctx.arc(W/2,H/2,fieldR,0,Math.PI*2,true);
+ ctx.fillStyle='rgba(4,4,9,.58)';ctx.fill('evenodd');
+ ctx.beginPath();ctx.arc(W/2,H/2,fieldR,0,Math.PI*2);
+ ctx.strokeStyle='rgba(196,211,239,.67)';ctx.setLineDash([5*D,4*D]);ctx.lineWidth=1.1*D;ctx.stroke();
+ ctx.restore();
+}
+// For each detector sample intersect the ray with the same tapered segments
+// used by the 3D renderer. Track the entry and exit surfaces rather than just
+// the visible surface. Merge neighboring segments so sampling density does
+// not inflate attenuation. Disjoint intervals at crossings add independently.
+function exposeSegment(x,y,z,r,u,v,w,s,id,marked){
+ const dx=u-x,dy=v-y,dz=w-z,dr=s-r,l=dx*dx+dy*dy-dr*dr;
+ const mx=Math.max(0,Math.ceil(Math.min(x-r,u-s))),xx=Math.min(W-1,Math.floor(Math.max(x+r,u+s)));
+ const my=Math.max(0,Math.ceil(Math.min(y-r,v-s))),yy=Math.min(H-1,Math.floor(Math.max(y+r,v+s)));
+ if(mx>xx||my>yy)return;
+ const factor=dz/Math.sqrt(Math.max(.000001,l+dz*dz));
+ for(let j=my;j<=yy;j++){
+  const py=j-y;
+  for(let i=mx;i<=xx;i++){
+   const px=i-x;
+   let t=1,q=0;
+   if(l>.000001){
+    const a=px*dx+py*dy+r*dr;
+    const discriminant=a*a+l*(r*r-px*px-py*py);
+    if(discriminant<0)continue;
+    const shift=factor*Math.sqrt(discriminant);
+    t=Math.min(1,Math.max(0,(a+shift)/l));
+    q=Math.min(1,Math.max(0,(a-shift)/l));
+   }
+   const tx=px-t*dx,ty=py-t*dy,tr=r+t*dr;
+   const qx=px-q*dx,qy=py-q*dy,qr=r+q*dr;
+   const f=tr*tr-tx*tx-ty*ty,g=qr*qr-qx*qx-qy*qy;
+   if(f<=0&&g<=0)continue;
+   let front,back;
+   if(l<=.000001||f<0||g<0){
+    const rf=Math.sqrt(Math.max(0,f)),rg=Math.sqrt(Math.max(0,g));
+    front=z+Math.max(f>0?t*dz+rf:-Infinity,g>0?q*dz+rg:-Infinity);
+    back=z+Math.min(f>0?t*dz-rf:Infinity,g>0?q*dz-rg:Infinity);
+   }else{
+    front=z+t*dz+Math.sqrt(f);back=z+q*dz-Math.sqrt(g);
+   }
+   const k=j*W+i;
+   if(!ID[k]){
+    hits[count++]=k;
+    ID[k]=id;Z[k]=X[k]=front;Y[k]=back;N[k]=0;rayHighlight[k]=marked?1:0;
+   }else{
+    if(marked)rayHighlight[k]=1;
+    if(front>Z[k]){Z[k]=front;ID[k]=id}
+    if(back<=X[k]+.001&&front>=Y[k]-.001){
+     X[k]=Math.max(X[k],front);Y[k]=Math.min(Y[k],back);
+    }else{
+     N[k]+=X[k]-Y[k];X[k]=front;Y[k]=back;
+    }
+   }
+  }
+ }
+}
+// A fixed, neutral gray detector texture. The deterministic noise pattern
+// prevents the background from flickering while the model is manipulated.
+function prepareFilm(fast){
+ const key=[W,H,detector,fieldR.toFixed(2),fast].join('/');
+ if(key===filmKey)return;
+ filmKey=key;
+ if(photoWidth!==W||photoHeight!==H){
+  photoWidth=W;photoHeight=H;
+  photo=new Uint8Array(W*H);
+ }
+ const circ=detector==='ii',invRadius=1/(fieldR*fieldR);
+ const tx=2/W,ty=2/H,seed=172971;
+ let rnd=seed;
+ const grain=fast?3.35:5.7;
+ // Correlated detector variation at two spatial scales, fixed to the field.
+ function texture(spacing,seed){
+  const cols=Math.ceil(W/spacing)+2,texels=new Float32Array((Math.ceil(H/spacing)+2)*cols);
+  for(let i=0;i<texels.length;i++){
+   seed=(Math.imul(1664525,seed)+1013904223)|0;
+   texels[i]=(seed>>>16)/32768-1;
+  }
+  const ix=new Uint32Array(W),mix=new Float32Array(W);
+  for(let x=0;x<W;x++){ix[x]=Math.floor(x/spacing);const f=x/spacing-ix[x];mix[x]=f*f*(3-2*f)}
+  return (y,row)=>{
+   const t=y/spacing,offset=Math.floor(t)*cols,v=t-Math.floor(t),b=v*v*(3-2*v);
+   let left=0,right=0;
+   for(let x=0,last=-1;x<W;x++){
+    if(last!==ix[x]){
+     last=ix[x];const k=offset+last;
+     left=lerp(texels[k],texels[k+cols],b);right=lerp(texels[k+1],texels[k+cols+1],b);
+    }
+    row[x]=lerp(left,right,mix[x]);
+   }
+  };
+ }
+ const soft=texture(32*D,311),fine=texture(2.1*D,12417);
+ const drift=new Float32Array(W),mottle=new Float32Array(W);
+ for(let y=0,k=0;y<H;y++){
+  soft(y,drift);fine(y,mottle);
+  const dy=y-H/2,y2=dy*dy;
+  const line=.45*Math.sin(y*ty*49)+.7*Math.sin(y*ty*11.5);
+  const limit=circ?Math.sqrt(Math.max(0,fieldR*fieldR-y2)):W;
+  const x0=Math.max(0,Math.ceil(W/2-limit)),x1=Math.min(W,Math.ceil(W/2+limit));
+  if(circ)photo.fill(0,k,k+x0);
+  k+=x0;
+  let slow=0,trend=0;
+  for(let x=x0;x<x1;x++,k++){
+   const dx=x-W/2,rr=circ?(dx*dx+y2)*invRadius:(dx*dx*tx*tx+y2*ty*ty)*.5;
+   rnd=(Math.imul(1664525,rnd)+1013904223)|0;
+   const noise=(((rnd>>>24)+((rnd>>>16)&255)+((rnd>>>8)&255))-382.5)/128;
+   slow=slow*.84+noise*.16;trend=trend*.965+noise*.035;
+   const r4=rr*rr,r8=r4*r4;
+   const vignette=(circ?10:5)*r4+(circ?9:0)*r8*r8;
+   const edge=circ?Math.min(1,Math.max(0,(1-rr)*fieldR/(3.4*D))):1;
+   photo[k]=Math.max(1,Math.min(255,(193+line-vignette+3.9*drift[x]+3.4*mottle[x]+grain*(noise+.31*slow+.45*trend))*edge+7*(1-edge)));
+  }
+  if(circ)photo.fill(0,k,k+W-x1);
+  k+=W-x1;
+ }
+}
+function exposeImage(fast){
+ prepareFilm(fast);
+ const d=img.data,active=!!(selected||trace);
+ const exposure=.415*(gain/100)/S;
+ // Use the detector-integrated iodine path length as the grayscale input.
+ // Tone compression keeps small arteries visible without clipping overlaps.
+ for(let j=0;j<count;j++){
+  const k=hits[j],line=Math.max(0,X[k]-Y[k]+N[k]);
+  N[k]=(1-Math.exp(-line*exposure))*(active&&!rayHighlight[k] ? .56 : 1);
+ }
+ // A short separable point-spread function and a restrained edge boost.
+ // Only the occupied part of each line carries contrast.
+ const step=Math.max(1,Math.round(.6*D)),b=step*W;
+ const wide=Math.max(2,Math.round(1.65*D)),bw=W*wide;
+ const n=W*H,ii=detector==='ii';
+ for(let i=0,x=0;i<n;i++,x++){
+  if(x===W)x=0;
+  const center=ID[i]?N[i]:0;
+  const left=x>=step&&ID[i-step]?N[i-step]:0,right=x<W-step&&ID[i+step]?N[i+step]:0;
+  X[i]=center*.54+(left+right)*.23;
+ }
+ for(let i=0,k=0,x=0;i<n;i++,k+=4,x++){
+  if(x===W)x=0;
+  const base=photo[i];
+  if(!base){d[k]=6;d[k+1]=6;d[k+2]=11;d[k+3]=255;continue}
+  let f=X[i]*.54;
+  if(i>=b)f+=X[i-b]*.23;
+  if(i<n-b)f+=X[i+b]*.23;
+  let emphasis=0;
+  if(!fast&&i>=bw&&i<n-bw&&x>=wide&&x<W-wide){
+   const smooth=(X[i-bw]+X[i+bw]+X[i-wide]+X[i+wide])*.25;
+   emphasis=(f-smooth)*.10;
+  }
+  const opacity=Math.min(1,base/154);
+  let c=Math.max(9,base-199*(f+emphasis));
+  if(reverseFilm)c=opacity*(255-c)+(1-opacity)*6;
+  let highlight=0;
+  if(active){
+   if(ID[i]&&rayHighlight[i])highlight=.73;
+   else if((x>=step&&ID[i-step]&&rayHighlight[i-step])||(x<W-step&&ID[i+step]&&rayHighlight[i+step])||
+           (ID[i-b]&&rayHighlight[i-b])||(ID[i+b]&&rayHighlight[i+b]))highlight=.26;
+  }
+  if(highlight){
+   const target=trace?(reverseFilm?[64,233,210]:[0,94,83]):(reverseFilm?[212,167,255]:[87,35,154]);
+   d[k]=lerp(c,target[0],highlight);d[k+1]=lerp(c,target[1],highlight);d[k+2]=lerp(c,target[2],highlight);
+  }else{d[k]=d[k+1]=d[k+2]=c}
+  d[k+3]=255;
+ }
+ ctx.putImageData(img,0,0);
+ if(ii){
+  ctx.save();ctx.beginPath();ctx.arc(W/2,H/2,Math.max(1,fieldR-.4*D),0,Math.PI*2);
+  ctx.lineWidth=.7*D;ctx.strokeStyle='rgba(208,210,223,.50)';ctx.stroke();ctx.restore();
+ }
+ if(!fast&&angioLabels!=='none'){levelRects=[];paintLabels()}
+ orient();
+}
+
 let DEFAULT_VIEW='Oblique';
 let fitView=DEFAULT_VIEW,view=DEFAULT_VIEW,zoom=1,pan=[0,0],Q,axes,scale,camera=null,model,tree=[],keyLabels=[],hot=[],baseArt,changeAt=0,transition=0;
 function projectAngle(v){
@@ -589,7 +878,7 @@ function projectAngle(v){
 }
 function setViewName(v){view=v;$('view').value=v;$('angle').textContent=v}
 function gotoView(v,animate=true,fit=false){
- if(fit){pan=[0,0];zoom=1}
+ if(fit){pan=[0,0];zoom=1;fullAperture=false}
  fitView=v;setViewName(v);
  const to=projectAngle(v);
  if(animate&&!reduced&&Q){const dest=to.reduce((s,n,i)=>s+n*Q[i],0)<0?to.map(n=>-n):to;camera={q:Q,dest,start:performance.now()}}
@@ -598,6 +887,7 @@ function gotoView(v,animate=true,fit=false){
 }
 function fitScene(){
  camera=null;
+ fullAperture=dsa?detector==='ii':guideField;
 
  const w=world.clientWidth,h=world.clientHeight, [baseSize,origin]=frameGeometry(w,h);
  const m=matrix(Q);
@@ -609,7 +899,18 @@ function fitScene(){
  }
  for(const branch of tree)if(!branch.detail||detail)for(const p of branch.pts)include(p,p[3]);
 
- if(boneStrength)for(let i=0;i<=mode+1;i++){
+ if(fullAperture){
+  const cx=(l+r)/2,cy=(t+b)/2;
+  let limit=1;
+  for(const a of tree)if(!a.detail||detail)for(const p of a.pts){
+   const x=p[0]-origin[0],y=p[1]-origin[1],z=p[2]-origin[2];
+   const u=x*m[0]+y*m[1]+z*m[2]-cx,v=-(x*m[3]+y*m[4]+z*m[5])-cy;
+   limit=Math.max(limit,Math.hypot(u,v)+p[3]);
+  }
+  zoom=sat(.915*activeFieldRadius(w,h,baseSize)/(baseSize*limit),.35,6);
+  pan=[-cx*baseSize*zoom,-cy*baseSize*zoom];invalidate();return;
+ }
+ if(!dsa&&boneStrength)for(let i=0;i<=mode+1;i++){
   if(!bSurfaces[i])continue;
   const v=bSurfaces[i].v;
   for(let j=0;j<v.length;j+=7)include([v[j],v[j+1]-(mode===0?18:0),v[j+2]],.5);
@@ -633,9 +934,14 @@ function frameGeometry(w,h){
   const center=[0,1,2].map(i=>bounds.reduce((sum,b,j)=>sum+b[0]*m[3*j+i],0));
   const up=fitView==='Oblique'?(mode===0?4.3:mode===2?1.6:0):0;
   for(let i=0;i<3;i++)center[i]+=m[3+i]*up;
-  frameBox={id,center,w:bounds[0][1]+(isolate?13:20),h:bounds[1][1]+(mode===2?16:mode===0?26:16)};
+  const radius=points.reduce((max,p)=>{
+   const x=p[0]-center[0],y=p[1]-center[1],z=p[2]-center[2];
+   return Math.max(max,Math.hypot(m[0]*x+m[1]*y+m[2]*z,m[3]*x+m[4]*y+m[5]*z));
+  },0)+3.65;
+  frameBox={id,center,radius,w:bounds[0][1]+(isolate?13:20),h:bounds[1][1]+(mode===2?16:mode===0?26:16)};
  }
- return [Math.min((w-18)/frameBox.w,(h-10)/frameBox.h),frameBox.center];
+ const fieldScale=fullAperture?activeFieldRadius(w,h,1)/frameBox.radius:Infinity;
+ return [Math.min((w-18)/frameBox.w,(h-10)/frameBox.h,fieldScale),frameBox.center];
 }
 let levelRects=[];
 function landmark(){
@@ -728,7 +1034,7 @@ function build(smooth=false){
  sync();
 }
 function sync(){
- syncBoneUI();
+ syncBoneUI();syncImageMode();
  const n=mode===1?state.n:state[side].n,kind=activeVariant();
  $('tip').hidden=true;
  for(const b of document.querySelectorAll('[data-side]')){
@@ -756,7 +1062,7 @@ function sync(){
  $('eye').querySelector('span').textContent=isolate?'Isolated':'Isolate';
  $('eye').title=isolate?'Show both sides':'Isolate selected side';
  $('eye').setAttribute('aria-label',$('eye').title);
- $('labels').value=labels;$('labelsText').textContent=labels==='all'?'All':labels==='none'?'Off':'Labels';
+ $('labels').value=activeLabels();$('labelsText').textContent=activeLabels()==='all'?'All':activeLabels()==='none'?'Off':'Labels';
  $('color').checked=hi;$('fine').checked=detail;
  for(const r of model.routes){
   const el=$('trace-'+r.id);el.querySelector('.source').textContent=r.source;
@@ -800,11 +1106,14 @@ function setup(fast){
   const data=new Uint32Array(img.data.buffer);
   for(let k=0;k<count;k++){const j=hits[k];data[j]=blackPixel;ID[j]=0}
  }
+ if(screenWasDSA&&!dsa)new Uint32Array(img.data.buffer).fill(blackPixel);
+ if(dsa&&(!rayHighlight||rayHighlight.length!==W*H))rayHighlight=new Uint8Array(W*H);
+ screenWasDSA=dsa;
  count=0;axes=matrix(Q);
  // Camera orientation only changes the projection. Magnification is
  // determined by the viewport, the active framing and the user's zoom.
  const [baseScale,center]=frameGeometry(w,h);
- scale=baseScale*zoom;S=scale*D;
+ scale=baseScale*zoom;S=scale*D;fieldR=activeFieldRadius(w,h,baseScale)*D;
  ox=W/2+pan[0]*D;oy=H/2+pan[1]*D;
  if(center){
   const [x,y,z]=center;
@@ -1162,6 +1471,7 @@ function paintBones(fast){
 
 
 function boneAt(x,y){
+ if(dsa)return '';
  if(!boneStrength||labels==='none'||!boneCache||!boneDepth)return '';
  const w=boneCanvas.width,h=boneCanvas.height;
  const k=Math.floor(y*h/world.clientHeight)*w+Math.floor(x*w/world.clientWidth);
@@ -1195,7 +1505,7 @@ function paint(fast,now){
  setup(fast);
  const u=transition?sat((now-changeAt)/transition):1,blend=u*u*(3-2*u);
  const mat=[null];live=[null];
- const outline=trace?new Path2D():null;
+ const outline=trace&&!dsa?new Path2D():null;
  for(const a of tree){
   if(!detail&&a.detail)continue;
   const id=live.push(a)-1,pts=a.pts,old=a.prev;
@@ -1208,7 +1518,12 @@ function paint(fast,now){
    let x=lerp(q[0],p[0],blend),y=lerp(q[1],p[1],blend),z=lerp(q[2],p[2],blend),radius=lerp(old?q[3]:0,p[3],blend);
    if(radius<.022)continue;
    let [a1,b1,c1]=project([x,y,z]),r1=Math.max(.68*D,radius*S);
-   if(R!==undefined)sweep(A,B,C,R,a1,b1,c1,r1,id);
+   if(R!==undefined){
+    if(dsa){
+     const marked=selected?a.key===selected:!!trace&&traceKeys.has(a.key)&&(a.endAt==null||a.endAt<0||k<=a.endAt);
+     exposeSegment(A,B,C,R,a1,b1,c1,r1,id,marked);
+    }else sweep(A,B,C,R,a1,b1,c1,r1,id);
+   }
    if(onRoute&&(a.endAt==null||a.endAt<0||k<=a.endAt)){
     if(R!==undefined){const dx=a1-A,dy=b1-B,len=Math.hypot(dx,dy);if(len>0){const ux=-dy/len,uy=dx/len,lo=R+1.65*D,hi=r1+1.65*D;outline.moveTo(A+ux*lo,B+uy*lo);outline.lineTo(A-ux*lo,B-uy*lo);outline.lineTo(a1-ux*hi,b1-uy*hi);outline.lineTo(a1+ux*hi,b1+uy*hi);outline.closePath()}}
     const rim=r1+1.65*D;
@@ -1218,6 +1533,7 @@ function paint(fast,now){
    A=a1;B=b1;C=c1;R=r1;
   }
  }
+ if(dsa){exposeImage(fast);return}
  const data=img.data, ss=1/S;
  const near=Math.max(1,Math.round(S*.79)),far=Math.max(2,Math.round(S*2.25)),ns=[near,-near,near*W,-near*W,far-W*far,-far-W*far,far*W+far,far*W-far];
  for(let l=0;l<count;l++){
@@ -1248,6 +1564,7 @@ function paint(fast,now){
  // Paint behind the opaque vessel surface, leaving the depth and hit maps untouched.
  if(outline){ctx.fillStyle=traceColor;ctx.fill(outline)}
  landmark();paintBones(fast);ctx.fillStyle='#06060b';ctx.fillRect(0,0,W,H);ctx.restore();
+ detectorGuide();
  if(!fast&&labels!=='none')paintLabels();
  orient();
 }
@@ -1282,17 +1599,18 @@ function resizeZoom(by,cx=0,cy=0){
  pan=[cx-(cx-pan[0])*q,cy-(cy-pan[1])*q];zoom=z;invalidate(true)
 }
 function pick(x,y){
+ if(!inDetector(x*D,y*D))return null;
  x=Math.round(x*D);y=Math.round(y*D);
  let best=Infinity,obj;
  for(let j=-9*D;j<=9*D;j+=1)for(let i=-9*D;i<=9*D;i+=1){
   const k=Math.round(y+j)*W+Math.round(x+i);
-  if(i*i+j*j<best&&ID[k]){best=i*i+j*j;obj=live[ID[k]]}
+  if(i*i+j*j<best&&ID[k]&&inDetector(x+i,y+j)){best=i*i+j*j;obj=live[ID[k]]}
  }
  return obj;
 }
 
 function paintLabels(){
- const focused=labels==='key',w=W/D,h=H/D,compact=w<530||h<355;
+ const focused=activeLabels()==='key',w=W/D,h=H/D,compact=w<530||h<355;
  const keys=[...new Set(focused?keyLabels:[...keyLabels,...Object.keys(names)])];
  const marks=[...levelRects],rays=[];
 
@@ -1314,7 +1632,7 @@ function paintLabels(){
    if(vessel.key!==key||(vessel.detail&&vessel.id.includes(":")&&key!==selected))continue;
    for(const p of vessel.pts){
     const [sx,sy]=project(p),x=sx/D,y=sy/D;
-    if(x<5||y<5||x>w-5||y>h-5||sample(x,y)!==i)continue;
+    if(x<5||y<5||x>w-5||y>h-5||!inDetector(sx,sy)||sample(x,y)!==i)continue;
     const dist=Math.hypot(p[0]-preferred[0],p[1]-preferred[1],p[2]-preferred[2]);
     anchors.push({x,y,dist});
    }
@@ -1383,13 +1701,13 @@ function paintLabels(){
   if(!pick)continue;
   const {left,right,ty,end,edge}=pick;
   marks.push([left,ty,right]);rays.push([edge,end]);
-  ctx.strokeStyle=focused?'rgba(211,208,223,.82)':'rgba(194,191,207,.64)';
+  ctx.strokeStyle=dsa&&!reverseFilm?'rgba(24,20,30,.85)':focused?'rgba(211,208,223,.82)':'rgba(194,191,207,.64)';
   ctx.lineWidth=focused?1:.85;ctx.beginPath();ctx.moveTo(...edge);ctx.lineTo(...end);ctx.stroke();
 
   const a=live.find(a=>a&&a.key===key);
   const d=hi&&!selected?a?.change:0;
-  ctx.lineJoin="round";ctx.strokeStyle="#06060be0";ctx.lineWidth=3;ctx.strokeText(name,left,ty+.6);
-  ctx.fillStyle=d>0?'#ffca83':d<0?'#93d7ff':hot.includes(key)?'#e0d1ff':'#d6d3dd';
+  ctx.lineJoin='round';ctx.strokeStyle=dsa&&!reverseFilm?'#e4e4e4eb':'#06060be0';ctx.lineWidth=3;ctx.strokeText(name,left,ty+.6);
+  ctx.fillStyle=dsa?(reverseFilm?'#f9f9fa':'#111015'):d>0?'#ffca83':d<0?'#93d7ff':hot.includes(key)?'#e0d1ff':'#d6d3dd';
   ctx.fillText(name,left,ty+.6);
  }
  ctx.restore();
@@ -1506,6 +1824,50 @@ $('boneFade').oninput=e=>{
  if(boneStrength)lastBoneStrength=boneStrength;
  syncBoneUI();invalidate();
 };
+
+function syncImageMode(){
+ $('viewer').classList.toggle('angio',dsa);
+ $('volume').setAttribute('aria-pressed',!dsa);$('angio').setAttribute('aria-pressed',dsa);
+ $('circleField').setAttribute('aria-pressed',detector==='ii');
+ $('panelField').setAttribute('aria-pressed',detector==='panel');
+ $('angioBar').hidden=!dsa;
+ $('invert').setAttribute('aria-pressed',reverseFilm);
+ $('previewRow').hidden=dsa;$('preview').checked=guideField;
+ $('color').closest('label').hidden=dsa;
+ $('exposureRow').hidden=!dsa;
+ $('contrast').style.setProperty('--fill',(gain-40)/1.4+'%');
+ $('contrast').value=gain;$('contrast').setAttribute('aria-valuetext',gain+'%');
+ $('normalGain').textContent=gain+'%';
+ $('normalGain').title='Restore contrast to 100%';
+ $('fit').title=dsa&&detector==='ii'||!dsa&&guideField?'Fit vessels inside the full II field':'Fit and center';
+ $('fit').setAttribute('aria-label',$('fit').title);
+ $('image').childNodes.forEach(n=>{if(n.nodeType===3)n.nodeValue=dsa?'Save simulated angiogram':'Save image'});
+ $('viewer').setAttribute('aria-label',dsa?'Interactive simulated digital subtraction angiogram':'Interactive 3D model');
+ canvas.setAttribute('aria-label',(dsa?'Simulated subtraction angiogram. ':'3D cerebellar and spinal arteries. ')+'Drag or use arrow keys to rotate. Scroll or pinch to zoom. Shift drag or use two fingers to pan. Select a vessel to identify it.');
+}
+function showAngio(on){
+ if(on===dsa)return;
+ dsa=on;
+ clearTimeout(boneTipTimer);
+ sync();
+}
+$('angio').onclick=()=>showAngio(true);
+$('volume').onclick=()=>showAngio(false);
+$('circleField').onclick=()=>{detector='ii';syncImageMode();invalidate()};
+$('panelField').onclick=()=>{detector='panel';syncImageMode();invalidate()};
+$('invert').onclick=()=>{reverseFilm=!reverseFilm;syncImageMode();invalidate()};
+$('preview').onchange=e=>{
+ guideField=e.target.checked;
+ if(guideField)detector='ii';
+ syncImageMode();invalidate();
+};
+$('contrast').oninput=e=>{gain=Number(e.target.value);syncImageMode();invalidate()};
+$('normalGain').onclick=()=>{gain=100;syncImageMode();invalidate()};
+document.addEventListener('keydown',e=>{
+ if(e.key.toLowerCase()!=='d'||e.ctrlKey||e.metaKey||e.altKey||e.repeat||e.target.matches('input,select,textarea')||document.querySelector('dialog[open]'))return;
+ e.preventDefault();showAngio(!dsa);
+});
+
 function edit(smooth=true){
  comparing=false;trace=selected='';build(smooth);
 }
@@ -1517,7 +1879,7 @@ function chooseBalance(v,smooth=true){
 $('unselect').onclick=()=>{trace=selected='';sync()};
 $('eye').onclick=()=>{isolate=!isolate;zoom=1;pan=[0,0];build()};
 $('view').onchange=e=>gotoView(e.target.value,true,true);
-$('labels').onchange=e=>{labels=e.target.value;sync()};
+$('labels').onchange=e=>{if(dsa)angioLabels=e.target.value;else labels=e.target.value;sync()};
 $('color').onchange=e=>{hi=e.target.checked;sync()};
 $('fine').onchange=e=>{detail=e.target.checked;selected='';sync()};
 $('zero').onclick=()=>chooseBalance(0);
@@ -1559,6 +1921,7 @@ document.addEventListener('keydown',e=>{
 });
 
 $('reset').onclick=()=>{
+ dsa=false;detector='ii';fullAperture=guideField=reverseFilm=false;gain=100;angioLabels='none';
  boneStrength=lastBoneStrength=39;
  state=emptyState();side='R';isolate=mode===2;detail=hi=true;trace=selected='';comparing=false;labels='key';
  if($('app').classList.contains('full'))full();
@@ -1566,7 +1929,7 @@ $('reset').onclick=()=>{
 };
 function snapshot(){
  const pose=camera?camera.dest:Q;
- return {mode,state,side,trace,selected,labels,isolate,detail,hi,boneStrength,lastBoneStrength,view,fitView,comparing,Q:pose.map(n=>+n.toFixed(6)),zoom:+zoom.toFixed(4),pan:[pan[0]/world.clientWidth,pan[1]/world.clientHeight].map(n=>+n.toFixed(5))};
+ return {mode,state,side,trace,selected,labels,dsa,detector,reverseFilm,guideField,angioLabels,gain,fullAperture,isolate,detail,hi,boneStrength,lastBoneStrength,view,fitView,comparing,Q:pose.map(n=>+n.toFixed(6)),zoom:+zoom.toFixed(4),pan:[pan[0]/world.clientWidth,pan[1]/world.clientHeight].map(n=>+n.toFixed(5))};
 }
 function restore(data){
  const val=v=>Number.isInteger(v)?sat(v,-100,100):0;
@@ -1589,19 +1952,23 @@ function restore(data){
  if(Array.isArray(q)&&q.length===4&&q.every(Number.isFinite)&&Math.abs(Math.hypot(...q)-1)<.001){
   Q=q.slice();setViewName(choice);if(valid(data.fitView)&&data.fitView!=='Custom')fitView=data.fitView;
  }
- if(Number.isFinite(data.zoom))zoom=sat(data.zoom,.45,6);
+ dsa=data.dsa===true;detector=data.detector==='panel'?'panel':'ii';
+ reverseFilm=data.reverseFilm===true;guideField=data.guideField===true;
+ angioLabels=['key','all'].includes(data.angioLabels)?data.angioLabels:'none';
+ fullAperture=data.fullAperture===true;gain=Number.isFinite(data.gain)?sat(data.gain,40,180):100;
+ if(Number.isFinite(data.zoom))zoom=sat(data.zoom,.35,6);
  if(Array.isArray(data.pan)&&data.pan.length===2&&data.pan.every(Number.isFinite))pan=[sat(data.pan[0],-7,7)*world.clientWidth,sat(data.pan[1],-7,7)*world.clientHeight];
  const m=anatomy(mode,comparing?emptyState():state,side,isolate);
  trace=m.routes.some(r=>r.id===data.trace)?data.trace:'';
  selected=!trace&&m.art.some(a=>a.key===data.selected)?data.selected:'';
 }
 function saveAs(blob,ext){
- const a=document.createElement('a');a.download='MattVoxel_'+ids[mode]+'.'+ext;
+ const a=document.createElement('a');a.download='MattVoxel_'+ids[mode]+(dsa?'_Simulated_DSA':'')+'.'+ext;
  const url=URL.createObjectURL(blob);a.href=url;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
 }
 $('guide').onclick=()=>$('help').showModal();
 $('save').onclick=()=>{
- $('feedback').textContent='The 3D model and your saved settings work offline.';
+ $('feedback').textContent='The model and your current projection work offline.';
  $('copy').hidden=location.protocol==='file:';$('address').hidden=true;
  $('downloads').showModal()
 };
@@ -1615,7 +1982,7 @@ $('image').onclick=()=>{
  const out=document.createElement('canvas'),c=out.getContext('2d');out.width=W;out.height=H+Math.round(58*D);
  c.fillStyle='#06060b';c.fillRect(0,0,out.width,out.height);c.drawImage(canvas,0,0);
  c.fillStyle='#d3c3ff';c.font='600 '+(D*15)+'px Arial';c.fillText(labelsFor[mode]+'  /  '+describe()[0],14*D,H+18*D,W-28*D);
- const rt=model.routes.find(r=>r.id===trace);c.fillStyle='#c4c1d2';c.font=(D*13)+'px Arial';c.fillText('MattVoxel · '+(rt?rt.title+' via '+rt.source:selected?$('title').textContent:view+' view'),14*D,H+41*D,W-28*D);
+ const rt=model.routes.find(r=>r.id===trace);c.fillStyle='#c4c1d2';c.font=(D*13)+'px Arial';c.fillText('MattVoxel · '+(dsa?'Simulated DSA · '+(detector==='ii'?'II':'Panel')+' · ':'')+(rt?rt.title+' via '+rt.source:selected?$('title').textContent:view+' view'),14*D,H+41*D,W-28*D);
  out.toBlob(blob=>{if(blob)saveAs(blob,'png')});$('downloads').close();
 };
 $('copy').onclick=async()=>{
@@ -1629,6 +1996,8 @@ const sessions=new Map();
 function load(){
  if(tree.length)sessions.set(mode,snapshot());
  let key=location.hash.slice(1),stored=null;
+ const startDSA=key.endsWith('-dsa')&&ids.includes(key.slice(0,-4));
+ if(startDSA)key=key.slice(0,-4);
  if(key.startsWith('view=')){try{stored=JSON.parse(atob(key.slice(5)))}catch{}}
  if(!key&&savedModel)stored=savedModel;
  mode=[0,1,2].includes(stored?.mode)?stored.mode:Math.max(0,ids.indexOf(key));
@@ -1659,7 +2028,10 @@ function load(){
  };
  gotoView(DEFAULT_VIEW,false,true);
  if(stored)restore(stored);
- build();document.querySelector('aside').scrollTop=0;
+ if(startDSA)dsa=true;
+ build();
+ if(!stored&&dsa&&detector==='ii')fitScene();
+ document.querySelector('aside').scrollTop=0;
 }
 matchMedia('(max-width:1040px),(max-height:510px)').addEventListener('change',sync);
 window.addEventListener('hashchange',load);load();startBones();
