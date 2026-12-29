@@ -505,9 +505,9 @@ h3{font-size:1rem;font-weight:590;margin:20px 0 4px;color:#efebff}
  @media(max-width:900px){#vesselNav button{font-size:.73rem}}
 }
 @media (min-width:706px) and (min-height:976px){#vesselNav{display:none}}
-/* Keep all six groups accessible at a fixed height. */
-#vesselNav{display:grid;grid-template-columns:1fr 1fr .68fr 1.06fr 1.12fr .92fr}
-#vesselNav button{padding:0 1px;letter-spacing:-.025em;font-size:clamp(.72rem,3.42cqi,.82rem);white-space:nowrap}
+/* Keep all seven groups accessible at a fixed height. */
+#vesselNav{display:grid;grid-template-columns:1.04fr 1.04fr .61fr .98fr 1.04fr .88fr .85fr}
+#vesselNav button{padding:0 1px;letter-spacing:-.025em;font-size:clamp(.72rem,3.18cqi,.82rem);white-space:nowrap}
 #vesselNav button span{line-height:1.18}
 #panel{container-type:inline-size}
 @media(min-width:706px) and (min-height:976px){
@@ -550,6 +550,38 @@ h3{font-size:1rem;font-weight:590;margin:20px 0 4px;color:#efebff}
  #sections #acomPosition .caliber{display:block}
  #bodyaca #acomPosition .lab{position:static;clip-path:none;width:auto;height:auto;display:flex;font-size:.86rem}
  #bodyaca #acomPosition .ends{display:flex}
+}
+#bodylie .lieHeader,#lieSide{display:flex;align-items:center;gap:6px}
+#bodylie .lieHeader{padding-top:6px}
+.lieHeader h3{font-size:1rem;font-weight:580;letter-spacing:-.015em}
+#bodylie button{border:1px solid #383744;background:#1c1c25;color:#dad8e3;padding:0 11px;font-size:.86rem}
+#bodylie button:hover{background:#2c2939;border-color:#85769b}
+#bodylie button[aria-pressed=true]{background:#33284c;border-color:#ad91ff;color:white}
+#bodylie .lieCards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:10px 0}
+#bodylie .lieCards button{flex-direction:column;padding:8px 1px;gap:3px;line-height:1.18;min-width:0}
+.lieCards svg{height:clamp(56px,20cqi,82px);max-width:100%;margin-bottom:3px}
+.lieCards b{font-size:.86rem;font-weight:580}
+.lieCards span{font-size:clamp(.57rem,2.95cqi,.79rem);letter-spacing:-.025em;color:#c4c2d0}
+.lieCards button[aria-pressed=true] span{color:#e4dbff}
+#bodylie .lieHeader button,#lieSide span{margin-right:auto}
+#bodylie .lieHeader button{margin-left:auto;margin-right:0}
+#bodylie #lieSide{margin:0;font-size:.88rem}
+#lieSide button{min-width:64px}
+#bodylie[data-side=L] .lieCards svg{transform:scaleX(-1)}
+#bodylie details{font-size:.85rem;color:#cdcbd8;line-height:1.45}
+#bodylie summary{margin-top:10px;cursor:pointer;padding:11px 0;border-top:1px solid var(--line);color:#cab7ff}
+#bodylie dl{margin:0 0 10px;display:grid;grid-template-columns:auto 1fr;gap:5px 10px;font-size:.8rem}
+#bodylie dt{color:#eee9ff;font-weight:600}
+#bodylie dd{margin:0}
+#bodylie a{color:var(--violet)}
+@media(max-width:705px),(max-height:550px){
+ #panel #sections #bodylie{display:flex;flex-direction:column}
+ #bodylie .lieHeader{order:-2}
+ #bodylie #lieSide{order:-1;margin-top:4px}
+ #bodylie .lieCards{margin:5px 0}
+ #bodylie .lieCards button{padding:5px 0}
+ .lieCards svg{height:46px;margin:0}
+ #bodylie button{min-height:36px}
 }
 </style>
 </head>
@@ -613,7 +645,7 @@ h3{font-size:1rem;font-weight:590;margin:20px 0 4px;color:#efebff}
 </div>
 <dialog id="exampleDialog" aria-labelledby="examplesTitle">
 <div class="guideTitle"><h2 id="examplesTitle">Load an example</h2><button id="closeExamples" data-icon="close" aria-label="Close examples"></button></div>
-<p>Choose one of 43 examples to replace the current variants.</p>
+<p>Choose an example to replace the current variants.</p>
 <div id="exampleList"></div>
 </dialog>
 <dialog id="guideDialog">
@@ -621,6 +653,8 @@ h3{font-size:1rem;font-weight:590;margin:20px 0 4px;color:#efebff}
 <div class="guideBody">
 <h3>Choose variants</h3>
 <p>Start with all boxes clear for textbook anatomy. Right and left are the patient’s sides. Choose a variant or load a preset. A new choice replaces conflicting variants. Scroll the controls to see more options.</p>
+<h3>Lie A to F · congenital ICA variants</h3>
+<p>Open Lie to compare six patterns of collateral supply. Pick the affected ICA for types A, B and D. The other three examples are bilateral. Normal shows both carotid bifurcations. Compare holds the same angle. These examples focus on the main arteries and omit cerebellar branches. The diagrams show possible supply routes and do not measure flow.</p>
 <h3>Follow the supply</h3>
 <p>Make the right A1 small. Follow the larger left A1 across the AComm toward the right A2 and compare the ICAs. Then load bilateral fetal PCAs. Trace both P2 segments to the carotids and compare the basilar caliber.</p>
 <h3>Read the patterns</h3>
@@ -686,7 +720,7 @@ const sourcePage=(()=>{
 // Calibers are illustrative. Each array describes a tapered, curved vessel, with shared branch points.
 const sides=['R','L'], long={R:'Right',L:'Left'}, opp=s=>s==='R'?'L':'R', sat=(x,l=0,h=1)=>Math.min(h,Math.max(l,x)), lerp=(x,y,t)=>x+(y-x)*t;
 const base=()=>({
- a:0,aca:'paired',acom:'',acomPos:0,aFenR:false,aFenL:false,
+ lie:'',lieSide:'R',a:0,aca:'paired',acom:'',acomPos:0,aFenR:false,aFenL:false,
  pR:'adult',pL:'adult',perch:'',scaR:false,scaL:false,
  v:0,end:'',terminal:48,pair:0,divR:0,divL:0,splitR:false,splitL:false,lsaR:'',lsaL:'',orbR:0,orbL:0,cR:0,cL:0,terrR:'',terrL:'',biP:'',
  ica:'',pta:'',pha:'',fen:false,mR:'',mL:'',achR:false,achL:false
@@ -709,7 +743,102 @@ function cerebellarDimensions(st,s){
   const pd=Math.min(shortP?.63:pi,v*(stop?.98:1));
   return {mode,c,superior,ai,stop,v,shortP,pd,weight};
 }
+// Lie patterns use an independent textbook tree. Keep any custom builder
+// settings intact while switching between these teaching examples.
+function collateralModel(type,side){
+ const {art,pos,width}=anatomy(base());
+ const byId=new Map(art.map(a=>[a.id,a])), get=id=>byId.get(id).path;
+ const network=art.filter(a=>/^(ICA|A1|A2|AComm|M1|M2|PComm|P1|P2|BA|Tip|VA|V4)/.test(a.key));
+ const remove=(...ids)=>ids.forEach(id=>byId.delete(id));
+ function resize(id,d,e=d){Object.assign(byId.get(id),{d,e})}
+ function branch(id,name,path,d,e=d){
+  const key=id.split(':')[0];
+  network.push({id,key,section:'lie',name,path,d,e,detail:false,extra:true});
+ }
+ const donor=opp(side),cross=type==='A'||type==='B';
+ if(cross){
+  resize('AComm',type==='B'?3.28:2.48);
+  resize('A1'+donor,type==='B'?3.88:3.15);
+  if(type==='B')resize('A1'+side,3.1,3.24);
+  else remove('A1'+side);
+ }
+ if(type==='E')resize('AComm',.68);
+ if(type==='D'){
+  const sign=side==='R'?-1:1;
+  const start=get('ICA'+donor+':siphon')[3],end=get('ICA'+side+':siphon')[3];
+  branch('IC','Intercavernous communication',[start,[-6*sign,-11.5,15.9],[0,-12.8,16.6],[6*sign,-10.2,16],end],3.12,2.98);
+ }
+ if(['A','C','E'].includes(type)){
+  const factor=type==='A'?1.12:1.22;
+  for(const a of network)if(/^(BA|Tip|VA|V4)/.test(a.key))resize(a.id,a.d*factor,a.e*factor);
+ }
+ for(const s of sides){
+  const x=s==='R'?-1:1,name=long[s]+' ',ica='ICA'+s,siphon=ica+':siphon',end=ica+':end',pc='PComm'+s;
+  const absent=type==='C'||(cross&&s===side),short=type==='D'&&s===side;
+  const bif=get(ica)[0],eca=[36*x,-29,9],term=get('M1'+s)[0];
+  branch('CCA'+s,name+'common carotid artery',[[25*x,-57,3.5],[24*x,-52,4],bif],5.54,5.24);
+  branch('ECA'+s,name+'external carotid artery',[bif,[30*x,-41,8],[33*x,-36,10],eca],type==='F'?4.6:3.58,3.08);
+  if(absent){
+   remove(ica,siphon,end);
+   if(type==='B')remove(pc);
+  }else if(short){
+   remove(ica,pc);
+   byId.get(siphon).path=get(siphon).slice(3);
+   pos[ica]=get(siphon)[2];
+  }else if(type==='E'){
+   // The small carotid continues as the ACA. The posterior channel
+   // runs separately to M1, without a shared carotid terminus.
+   resize(ica,1.62,1.42);resize(siphon,1.42,1.27);resize(end,1.27,1.2);
+   resize('A1'+s,1.2,1.14);resize('A2'+s,1.14,.56);
+   for(const a of network)if(a.key==='A2'+s&&a.detail)resize(a.id,a.d*.55,a.e*.6);
+   byId.get(ica).name=name+'hypoplastic internal carotid artery';
+   byId.get(end).name=name+'hypoplastic ICA to ACA';
+   byId.get(end).path=[get(siphon).at(-1),[10*x,3.7,14.3],get('A1'+s)[2]];
+   byId.get('A1'+s).path=get('A1'+s).slice(2);
+  }else if(type==='F'){
+   // Maxillary feeder and multiple communicating channels converging
+   // on the reconstituted cavernous carotid, with no cervical ICA.
+   const origin=[25*x,-20,11],target=get(siphon)[0],channels=[];
+   remove(ica);pos[ica]=get(siphon)[4];
+   branch('IMAX'+s,name+'maxillary artery',[eca,[35*x,-24,11],[30*x,-22,11.5],origin],3.08,2.65);
+   for(let i=-3;i<=3;i++){
+    const path=[origin];
+    for(let j=1;j<7;j++){
+     const t=j/7,a=Math.sin(Math.PI*t),k=i*1.28*a;
+     path.push([lerp(origin[0],target[0],t)+x*(k*.49+.46*Math.cos(2*j+i)*a),
+      lerp(origin[1],target[1],t)+k+.48*Math.sin(i+j*2.5)*a,
+      lerp(origin[2],target[2],t)+1.78*Math.sin(i*1.84+j*.91)*a]);
+    }
+    path.push(target);channels.push(path);
+    branch('RM'+s+':'+i,name+'carotid rete mirabile',path,.79,.69);
+   }
+   for(let j=0;j<6;j++){
+    const p=2+j%3;
+    branch('RM'+s+':link'+j,name+'rete anastomosis',[channels[j][p],channels[j+1][p+1]],.49);
+   }
+   pos['RM'+s]=channels[3][3];
+  }else if((cross||type==='D')&&s===donor){
+   resize(ica,5.47,4.96);resize(siphon,4.96,type==='D'?3.91:4.46);
+   if(cross)resize(end,4.46,4.22);
+  }
+  if((type==='A'&&s===side)||type==='C'||type==='E'){
+   const p=get(pc);
+   byId.get(pc).path=[term,[12*x,3.1,8.5],[10*x,1.45,5.4],...p.slice(3)];
+   pos[pc]=get(pc)[2];
+   resize(pc,3.29,3.49);resize('P1'+s,3.72,3.57);
+  }
+ }
+ const result=network.filter(a=>a.extra||byId.has(a.id));
+ const keys=new Set(result.map(a=>a.key));
+ for(const key in pos)if(!keys.has(key)){delete pos[key];delete width[key]}
+ for(const a of result){
+  if(!pos[a.key])pos[a.key]=a.path[Math.floor(a.path.length/2)];
+  if(!a.id.includes(':')||!width[a.key])width[a.key]=a.d;
+ }
+ return {art:result,pos,width};
+}
 function anatomy(st){
+ if(st.lie)return collateralModel(st.lie,st.lieSide);
  const art=[], width={}, pos={}, coord={}; let n=0;
  function vessel(id,section,name,path,d,e=d,detail=false){
   if(d<.035)return;
@@ -992,6 +1121,15 @@ function anatomy(st){
 // A partial fetal PCA retains a P1 and has both supply paths.
 const orbitalKey=k=>/^(OphA|Lacr|MMA|ECA|IMAX|MOrb|CRA|RecM|MOph|MLac|DurA|DurP|Orbit)/.test(k);
 function inCirculation(key,mode,st){
+ if(st.lie){
+  if(mode==='all')return true;
+  const s=key.at(-1),posterior=mode==='posterior';
+  if(/^(VA|V4|BA|Tip|P1|P2)/.test(key))return posterior;
+  if(key.startsWith('PComm'))return !posterior||['C','E'].includes(st.lie)||st.lie==='A'&&s===st.lieSide;
+  if(/^M[12]/.test(key))return posterior===([ 'C','E'].includes(st.lie)||st.lie==='A'&&s===st.lieSide);
+  if(/^(A1|A2|AComm)/.test(key))return posterior===(st.lie==='C');
+  return !posterior;
+ }
  if(mode==='orbit')return (orbitalKey(key)||key.startsWith('ICA'))&&key.endsWith(orbitSide);
  if(orbitalKey(key))return false;
  if(mode==='all'||/^(PTA|PHA)/.test(key))return true;
@@ -1045,7 +1183,7 @@ function vesselMaterial(a,enabled){
  const hue=a.detail?1-Math.min(1,a.d*.44):0;
  const natural=[252,246-70*hue,233-100*hue];
  const selected=selectedVessel===a.key;
- const focus=selected||(!selectedVessel&&(currentKeys.includes(a.key)||!referenceById.has(a.id)));
+ const focus=selected||(!selectedVessel&&(currentKeys.includes(a.key)||!a.extra&&!referenceById.has(a.id)));
  const color=!enabled?null:a.change>0?largerRGB:a.change<0?smallerRGB:focus?focusRGB:null;
  // Keep the direction visible when one vessel has been picked.
  const strength=selectedVessel&&!selected ? .42 : 1;
@@ -1081,6 +1219,7 @@ const posteriorRadius=Math.ceil(anatomy(envelopeState).art.reduce((radius,a)=>{
 },0));
 const circlePivot=[0,2,5];
 function frameGeometry(w,h){
+ if(state.lie&&!isolated)return [Math.min(w/(detail?137:101),h/119),[0,-5,0]];
  if(circulation==='orbit')return [Math.min((w-22)/105,(h-10)/105),[orbitSide==='R'?-29:29,-6,20]];
  if(!isolated&&circulation==='posterior'){
   if(open==='spine')return [Math.min((w-29)/67,(h-14)/53),[0,-37,-21]];
@@ -1173,7 +1312,7 @@ function paint(fast,now){
   }
   const acaTrunk=a.key.startsWith('A2')||a.key==='Azy';
   if(clearPComms&&acaTrunk&&(a.detail||a.id.includes(':cross')))continue;
-  if(isolated&&!(a.key.startsWith("SCA")&&(state["sca"+a.key.at(-1)]||state.pL==="full"&&state.pR==="full"))&&!/^(A1|A2|AComm|Azy|PComm|P1|P2|M1|Tip|BA|ICA|AOP|AChA|Acc|Dup)/.test(a.key))continue;
+  if(isolated&&!(a.key.startsWith("SCA")&&(state["sca"+a.key.at(-1)]||state.pL==="full"&&state.pR==="full"))&&!/^(A1|A2|AComm|Azy|PComm|P1|P2|M1|Tip|BA|ICA|AOP|AChA|Acc|Dup|IC$|RM|IMAX)/.test(a.key))continue;
   if(isolated&&(a.detail||a.id.includes(':root')||a.key.startsWith('ICA')&&!a.id.includes(':')))continue;
   const id=live.push(a)-1, pts=a.pts,old=a.prev;
   if(a.change)hasCaliber=true;
@@ -1256,7 +1395,7 @@ function changeModel(smooth=true){
  const map=new Map(tree.map(a=>[a.id,a]));
  model=anatomy(state);tree=model.art.map(a=>{const pts=spline(a);return {...a,change:caliberChange(a),pts,prev:matchSamples(map.get(a.id)?.pts,pts)}});
  if(!compareState&&selectedVessel&&!tree.some(a=>a.key===selectedVessel))selectedVessel='';
- transition=smooth&&!reduced?320:0;changeAt=performance.now();invalidate();
+ transition=smooth&&!reduced&&!state.lie?320:0;changeAt=performance.now();invalidate();
 }
 function setViewName(v){
  view=v;$('view').value=v;
@@ -1295,6 +1434,7 @@ function paintLabels(){
  const w=W/D,h=H/D,compact=w<530||h<355;
  const names=['AComm','Azy','PTAR','PTAL','PHAR','PHAL','AOPR','AOPL','AccR','AccL','DupR','DupL','AChAR','AChAL','Fen','BA','A1R','A1L','PCommR','PCommL','P1R','P1L','VAR','VAL','PICAR','PICAL','AICAR','AICAL','ICAR','ICAL','M1R','M1L','A2R','A2L','P2R','P2L','SCAR','SCAL'];
  for(const s of sides)for(const k of ['Verm','Hemi','LSA','SpP','Cross','MMA','OphA','Lacr','IMAX','ECA','CRA','DurA','DurP','MOrb','MLac','RecM','MOph'])names.push(k+s);
+ if(state.lie)names.push('IC','RMR','RML','CCAR','CCAL');
  const keys=focused?keyLabels:[...new Set([...keyLabels,...names])];
  const marks=[],rays=[];
  const compactTools=typeof handheld!=='undefined'&&handheld.matches&&!$('app').classList.contains('full');
@@ -1322,7 +1462,7 @@ function paintLabels(){
   }
   if(!anchors.length)continue;
   anchors.sort((a,b)=>a.dist-b.dist);
-  const name=key==='AComm'||key==='BA'?key:key==='Tip'?'BA tip':key==='Azy'?'Azygos':key==='Fen'?'Fenestration':key.at(-1)+' '+({Acc:'Acc MCA',Dup:'Dup MCA',AOP:'Percheron',Verm:'Vermian',Hemi:'Hemispheric',Cross:'Crossing PICA',SpP:'C1 limb',MOrb:'Orbital link',MOph:'Meningo-OphA',MLac:'Meningolacrimal',RecM:'Recurrent',DurA:'Frontal MMA',DurP:'Parietal MMA',Lacr:'Lacrimal'}[key.slice(0,-1)]||key.slice(0,-1));
+  const name=key==='IC'?'IC':key==='AComm'||key==='BA'?key:key==='Tip'?'BA tip':key==='Azy'?'Azygos':key==='Fen'?'Fenestration':key.at(-1)+' '+({Acc:'Acc MCA',Dup:'Dup MCA',AOP:'Percheron',Verm:'Vermian',Hemi:'Hemispheric',Cross:'Crossing PICA',SpP:'C1 limb',MOrb:'Orbital link',MOph:'Meningo-OphA',MLac:'Meningolacrimal',RecM:'Recurrent',DurA:'Frontal MMA',DurP:'Parietal MMA',Lacr:'Lacrimal'}[key.slice(0,-1)]||key.slice(0,-1));
   const len=ctx.measureText(name).width;
   let pick=null,bestCost=Infinity;
   const gap=compact?16:23, tried=[];
@@ -1398,6 +1538,7 @@ function orient(){
  $('orient').innerHTML=pts.sort((a,b)=>a[2]-b[2]).map(([x,y,z,t])=>Math.hypot(x,y)<.46?'':'<g opacity="'+(.76+z*.23)+'"><line x1="37" y1="37" x2="'+(37+19*x)+'" y2="'+(37+19*y)+'" stroke="'+(t==='S'?'#ba9cff':'#777483')+'"/><text font-size="12" font-weight="600" text-anchor="middle" fill="'+(t==='S'?'#c3abff':'#d7d5de')+'" x="'+(37+29*x)+'" y="'+(41+29*y)+'">'+t+'</text></g>').join('');
 }
 const paths={
+ lie:'M5 22V15L2 11M19 22V15L22 11M19 15Q16 11 18 7L22 3M2 3L6 7L10 3M14 3L18 7M8 5H16M6 7Q6 13 12 13T18 7M12 13V18L9 22M12 18L15 22',
  cube:'M12 2 3 7v10l9 5 9-5V7z M3 7l9 5 9-5M12 12v10',book:'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',undo:'M3 10a9 9 0 1 1 2.3 8M3 4v6h6',camera:'M3 7h4l2-3h6l2 3h4q1 0 1 2v10q0 1-2 1H4q-2 0-2-1V9q0-2 1-2 M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0',down:'m6 9 6 6 6-6',layers:'m2 7 10-5 10 5-10 5z M2 12l10 5 10-5 M2 17l10 5 10-5',plus:'M12 5v14M5 12h14',minus:'M5 12h14',fit:'M3 9V4h5m8 0h5v5m0 6v5h-5M8 20H3v-5 M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',expand:'M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6',contract:'M9 3v6H3m18 0h-6V3M9 21v-6H3m12 6v-6h6',close:'M6 6l12 12M18 6 6 18',
  labels:'M3 3h9l10 10-9 9L3 12z M9 8a1 1 0 1 1-2 0 1 1 0 1 1 2 0',compare:'M12 2v20M8 5H4a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h4M16 5h4a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-4',branch:'M12 22V12C12 8 5 9 5 3m7 12C13 11 19 11 19 5M9 9q2-3 1-6m6 9q3 1 6-2',spark:'M10 3c1 7 2 8 9 9-7 1-8 2-9 9-1-7-2-8-9-9 7-1 8-2 9-9M19 2v5m-2.5-2.5h5',balance:'M12 3v17M7 21h10M3 7l9-2 9 2M5 7l-4 8q4 4 8 0L5 7Zm14 0-4 8q4 4 8 0l-4-8ZM1 15h8m6 0h8',
  aca:'M10 2c0 6 1 8-3 10L2 14m5-2q-2 3-2 9M14 2c0 6-1 8 3 10l5 2m-5-2q2 3 2 9M10 8h4',
@@ -1412,12 +1553,58 @@ const paths={
 };
 const icon=k=>'<svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="'+paths[k]+'"/></svg>';
 function icons(root){root.querySelectorAll('[data-icon]').forEach(el=>el.insertAdjacentHTML('afterbegin',icon(el.dataset.icon)));root.querySelectorAll('.pick').forEach(el=>el.insertAdjacentHTML('beforeend',icon('down')))}
-const groups={aca:'ACOM',pca:'PCOM',vert:'VA',cereb:'AICA/PICA',pair:'PICA/PICA',division:'SCA',spine:'PICA/LSA',base:'ICA/BA',orbit:'MMA / OphA'};
+const lieTitles={A:'AComm + PComm',B:'AComm alone',C:'Bilateral PComms',D:'Intercavernous',E:'Small ICAs',F:'Rete mirabile'};
+const unilateral=t=>['A','B','D'].includes(t);
+function lieNote(st){
+ const t=st.lie,s=st.lieSide,o=opp(s),a=lower(s),b=lower(o);
+ const [note,keys]={
+  N:['Both common carotids divide into internal and external branches. Compare the paired ICAs and communicating arteries with types A to F.',['ICAR','CCAR','ECAR','AComm','PCommL','BA']],
+  A:['The '+a+' ICA is absent. The '+b+' ICA supplies the '+a+' ACA through the AComm. The enlarged '+a+' PComm supplies the MCA.',['AComm','PComm'+s,'A1'+o,'M1'+s,'A2'+s]],
+  B:['The '+a+' ICA is absent. Blood crosses the AComm from the '+b+' ICA to supply the '+a+' ACA and reaches the MCA through a retrograde '+a+' A1.',['AComm','A1'+s,'A1'+o,'M1'+s,'A2'+s]],
+  C:['Both ICAs are absent. The basilar artery supplies both ACAs and MCAs through the P1 segments and enlarged PComms.',['PCommR','PCommL','BA','P1R','P1L']],
+  D:['The '+a+' cervical ICA is absent. An intercavernous artery crosses from the '+b+' cavernous ICA to reconstitute the '+a+' carotid siphon.',['IC','ICA'+o,'ICA'+s]],
+  E:['The hypoplastic ICAs continue into the ACAs. Both MCAs receive their supply from the posterior circulation through enlarged PComms.',['ICAR','ICAL','PCommR','PCommL','A1R','A1L']],
+  F:['On each side, maxillary branches of the ECA form a rete mirabile. These fine channels reconstitute the cavernous ICA above the absent cervical segment.',['RMR','RML','ECAR','ECAL','IMAXR','IMAXL','ICAR','ICAL']]
+ }[t];
+ return {title:t==='N'?'Normal carotid anatomy':'Lie '+t+' · '+(unilateral(t)?long[s]+' ICA':lieTitles[t]),note,keys};
+}
+// Original frontal schematics, mirrored with the chosen patient side.
+function lieSketch(t){
+ const line=(d,w=3,c='#dddbe7')=>'<path d="'+d+'" stroke="'+c+'" stroke-width="'+w+'"/>';
+ const gold='#ffc472',blue='#58c8ff',violet='#be9cff';
+ let art=line('M40 48V60M28 74Q38 65 40 60Q42 65 52 74',3.8);
+ for(const right of [true,false]){
+  const gone=t==='C'||t==='F'||(right&&unilateral(t)),small=t==='E';
+  const cross=t==='B'||(t==='A'&&!right),post=small||t==='C'||(right&&t==='A');
+  art+='<g'+(right?'':' transform="translate(80 0) scale(-1 1)"')+'>';
+  art+=line('M5 7Q8 17 18 20M13 72V62L6 52',3.6);
+  art+=line('M36 5V13',small?1.45:3.4,small?blue:undefined);
+  if(!(right&&t==='A'))art+=line(small?'M23 20Q32 21 36 13':'M18 20Q32 21 36 13',small?1.3:cross?4:3,small?blue:cross?gold:undefined);
+  art+=line('M40 48Q34 36 26 43L22 50',3.2);
+  if(!gone)art+=line(small?'M13 62Q20 50 14 40Q11 26 23 20':'M13 62Q20 50 14 40Q11 33 18 20',small?1.5:3.9,small?blue:undefined);
+  if(!(right&&['B','D'].includes(t)))art+=line('M18 20Q19 32 26 43',post?4:1.5,post?gold:undefined);
+  if(t==='F')art+=line('M13 62L12 45M16 30L18 20',3.7)+[-6,-3,0,3,6].map(i=>line('M12 45q'+i+' -8 4 -15',1,violet)).join('');
+  art+='</g>';
+ }
+ art+=line('M36 13H44',t==='E'?1:['A','B'].includes(t)?3.5:1.7,['A','B'].includes(t)?gold:undefined);
+ if(t==='D')art+=line('M18 20C15 53 39 25 47 33Q55 41 66 34',3.2,violet);
+ return '<svg aria-hidden="true" viewBox="0 0 80 78" fill="none" stroke-linecap="round" stroke-linejoin="round">'+art+'</svg>';
+}
+const lieKey={ACA:'Anterior cerebral artery',AComm:'Anterior communicating artery',MCA:'Middle cerebral artery',PCA:'Posterior cerebral artery',PComm:'Posterior communicating artery',BA:'Basilar artery',VA:'Vertebral artery',CCA:'Common carotid artery',ECA:'External carotid artery',ICA:'Internal carotid artery',aICA:'Absent internal carotid artery',hICA:'Hypoplastic internal carotid artery',IC:'Intercavernous communication',RM:'Rete mirabile',IMAX:'Maxillary artery'};
+function liePanel(){
+ return '<div class="lieHeader"><h3>ICA collaterals · Lie</h3><button data-lie="N">Normal</button></div>'+
+ '<div class="lieCards">'+Object.entries(lieTitles).map(([t,label])=>'<button data-lie="'+t+'" aria-label="Type '+t+' · '+label+'">'+lieSketch(t)+'<b>Type '+t+'</b><span>'+label+'</span></button>').join('')+'</div>'+
+ '<div id="lieSide" role="group" aria-label="Affected ICA"><span>Affected ICA</span><button data-lateral="R">Right</button><button data-lateral="L">Left</button></div>'+
+ '<details><summary>Vessel key and reference</summary><dl>'+Object.entries(lieKey).map(([k,v])=>'<dt>'+k+'</dt><dd>'+v+'</dd>').join('')+'</dl>'+
+ '<p>Schematic pathways and illustrative calibers. <a target="_blank" rel="noopener noreferrer" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8120097/">Lie classification review</a></p></details>';
+}
+const groups={lie:'Lie A to F',aca:'ACOM',pca:'PCOM',vert:'VA',cereb:'AICA/PICA',pair:'PICA/PICA',division:'SCA',spine:'PICA/LSA',base:'ICA/BA',orbit:'MMA / OphA'};
 const brainGroups=['cereb','pair','division','spine'];
-const mainNav={aca:'ACOM',pca:'PCOM',vert:'VA',cereb:'Cereb',base:'ICA/BA',orbit:'Orbit'};
+const mainNav={aca:'ACOM',pca:'PCOM',vert:'VA',cereb:'Cereb',base:'ICA/BA',lie:'Lie',orbit:'Orbit'};
 let cerebTab='cereb';
 const isCereb=g=>brainGroups.includes(g);
 const groupTitles={
+ lie:'Congenital ICA collateral pathways, Lie types A to F',
  aca:'Anterior communicating artery and anterior cerebral arteries',
  pca:'Posterior communicating and posterior cerebral arteries',
  vert:'Vertebral arteries',
@@ -1429,6 +1616,7 @@ const groupTitles={
  base:'Internal carotid, middle cerebral, anterior choroidal and basilar arteries'
 };
 const examples=[
+ ...Object.entries(lieTitles).map(([lie,label])=>['Type '+lie+' · '+label,'lie',{lie}]),
  ['Hypoplastic right A1','aca',{a:-68}],
  ['Absent left A1','aca',{a:100}],
  ['Hypoplastic AComm','aca',{acom:'thin'}],
@@ -1503,6 +1691,7 @@ function variantGrid(group){
 }
 const single=(id,name)=>'<label class="single"><input type="checkbox" name="'+id+'" id="'+id+'">'+name+'</label>';
 const fields={
+ lie:liePanel(),
  aca:variantGrid('aca')+balance('aBalance','A1 balance')+'<div class="small" id="alock" hidden></div>'+single('azygos','Azygos ACA')+Object.entries(bridges).map(([id,name])=>single(id,name)).join('')+
      '<div id="acomPosition" hidden>'+slider('acomPos','Fenestration position','Patient’s right','Patient’s left')+'</div>',
  pca:variantGrid('pca')+'<div class="small" id="plock" hidden></div>',
@@ -1584,6 +1773,7 @@ function displayCirculation(mode){
 // Entering a section or loading an example sets the initial projection.
 // Edits, comparisons, vessel inspection and saved views retain camera control.
 const sectionViews={
+ lie:['all','Overview'],
  aca:['anterior','AP'],
  pca:['all','Superior'],
  vert:['posterior','Basilar PA'],
@@ -1616,6 +1806,7 @@ function chooseCirculation(mode){
  if(mode===circulation)return;
  displayCirculation(mode);
  if(isolated&&mode!=='all')gotoView('Overview');
+ if(open==='lie'){if(!compareState)showNote('lie');return}
  if(mode==='anterior')section('aca');
  if(mode==='posterior')section('vert');
  last=open||last;
@@ -1644,7 +1835,8 @@ function section(id,scroll=true){
  }
 }
 function info(st){
- const g={aca:[],pca:[],vert:[],cereb:[],pair:[],division:[],spine:[],orbit:[],base:[]}, item=(id,title,note,keys)=>g[id].push({title,note,keys});
+ const g={lie:[],aca:[],pca:[],vert:[],cereb:[],pair:[],division:[],spine:[],orbit:[],base:[]}, item=(id,title,note,keys)=>g[id].push({title,note,keys});
+ if(st.lie){g.lie.push(lieNote(st));return g}
  const a=st.a,ab=Math.abs(a),aSide=shortSide(a),contra=opp(aSide),v=st.v,vs=shortSide(v);
  if(a){
   const title=(ab===100?'Absent ':ab>=48?'Hypoplastic ':'Smaller ')+lower(aSide)+' A1';
@@ -1719,7 +1911,7 @@ function info(st){
 function labelsFor(note,notes,st){
  if(!note)return [];
  const k=note.keys[0],side=k.at(-1);
- if(notes.orbit.includes(note)||notes.spine.includes(note)||notes.division.includes(note)||notes.pair.includes(note))return note.keys;
+ if(notes.lie.includes(note)||notes.orbit.includes(note)||notes.spine.includes(note)||notes.division.includes(note)||notes.pair.includes(note))return note.keys;
  if(notes.aca.includes(note)){
   if(st.aca==='azygos'&&k.startsWith('A1'))return [k,'Azy'];
   if(note.keys.length===1||note.keys.includes('A1R')&&note.keys.includes('A1L'))return note.keys;
@@ -1754,7 +1946,7 @@ function setExplanation(title,body){
 }
 function showNote(group,lastKey=''){
  const notes=info(state),all=Object.values(notes).flat(),items=notes[group]||[];
- const relevant=it=>notes.pca.includes(it)||it.keys.some(key=>inCirculation(key,circulation,state));
+ const relevant=it=>notes.lie.includes(it)||notes.pca.includes(it)||it.keys.some(key=>inCirculation(key,circulation,state));
  const visible=items.filter(relevant);
  const specific=lastKey.startsWith('split')?long[lastKey.at(-1)]+' SCA · separate origins':/^(Verm|Hemi)/.test(lastKey)?long[lastKey.at(-1)]+' SCA · '+(lastKey.startsWith('Verm')?'vermian':'hemispheric')+' predominance':lastKey==='bridge'?bridges[state.acom]:lastKey.startsWith('limb')&&state['aFen'+lastKey.at(-1)]?'Fenestrated '+lower(lastKey.at(-1))+' A1':'';
  const selected=visible.find(it=>it.title===specific)||visible.find(it=>it.keys[0]===lastKey)||visible.find(it=>it.keys.includes(lastKey))||visible.at(-1)||(!group&&all.find(relevant))||undefined;
@@ -1767,6 +1959,7 @@ function showNote(group,lastKey=''){
   spine:['PICA and lateral spinal artery','Follow the lateral spinal artery (LSA) down the upper cervical cord. Its origin can shift from the vertebral artery to the PICA loop.'],
   orbit:[long[orbitSide]+' orbit · MMA and OphA','The ophthalmic artery (OphA) arises from the ICA. A small link joins the orbital and middle meningeal (MMA) territories in this example.'],
   cereb:['Cerebellar balance','Choose the dominant artery on either side, then adjust the balance with the sliders.'],
+  lie:['ICA collaterals','Select a pattern to trace the collateral pathway.'],
   base:['Carotid and basilar anatomy','Choose a collateral pathway, change the MCA or anterior choroidal branches, or add a basilar fenestration.']
  };
  const [title,intro]=intros[group]||intros[circulation==='posterior'?'vert':'aca'];
@@ -1782,7 +1975,7 @@ function showNote(group,lastKey=''){
   nav.querySelector('[data-id="'+id+'"]').classList.toggle('changed',!!notes[id].length);
  }
  $('vesselNav').querySelector('[data-id="cereb"]').classList.toggle('changed',brainGroups.some(id=>notes[id].length));
- $('clear').hidden=!all.length;
+ $('clear').hidden=!all.length||state.lie==='N';
  if(compareState)showReference();
  else setExplanation(selected?.title||title,selected?.note||intro);
 }
@@ -1802,6 +1995,10 @@ function check(id,on,disabled=false){
  el.disabled=disabled;
 }
 function sync(){
+ $('bodylie').dataset.side=state.lieSide;
+ $('lieSide').hidden=!unilateral(state.lie);
+ for(const b of document.querySelectorAll('[data-lie]'))b.setAttribute('aria-pressed',b.dataset.lie===state.lie);
+ for(const b of document.querySelectorAll('[data-lateral]'))b.setAttribute('aria-pressed',b.dataset.lateral===state.lieSide);
  const linked=!!state.ica||isBio()||reducedBridge(state);
  const a=state.ica?sign(state.ica)*61:isBio()?-sign(state.aca)*62:state.a;
  updateRange('aBalance',a,balanceText(a,true),linked);
@@ -2059,9 +2256,24 @@ $('sections').addEventListener('input',e=>{
  controls(el);
 });
 $('sections').addEventListener('change',e=>{if(e.target.type!=='range')controls(e.target)});
+$('bodylie').onclick=e=>{
+ const btn=e.target.closest('[data-lie],[data-lateral]');
+ if(!btn)return;
+ quitCompare();selectedVessel='';
+ if(btn.dataset.lie)state.lie=btn.dataset.lie;
+ else state.lieSide=btn.dataset.lateral;
+ if(circulation!=='all')displayCirculation('all');
+ apply('lie');
+};
 document.querySelectorAll('.section-btn,#vesselNav button,#cerebNav button').forEach(el=>el.onclick=()=>{
  const id=el.parentElement.id==='vesselNav'&&el.dataset.id==='cereb'?cerebTab:el.dataset.id;
  if(open===id&&!tabs.matches){section('');return}
+ if(open==='lie'||id==='lie'){
+  quitCompare();
+  state.lie=id==='lie'?(state.lie||'A'):'';
+  if(!state.lie)state.lieSide='R';
+  sync();changeModel();
+ }
  if(last!==id)selectedVessel='';
  last=id;defaultView(id);section(id);revealChoice(id);
  if(!compareState)showNote(id);
@@ -2082,11 +2294,11 @@ $('exampleList').onclick=e=>{
  $('exampleDialog').close();
  preset(examples[+btn.dataset.example]);
 };
-$('clear').onclick=()=>{quitCompare();state=base();selectedVessel='';apply(open||last)};
+$('clear').onclick=()=>{quitCompare();state=base();if(open==='lie')state.lie='N';selectedVessel='';apply(open||last)};
 $('highlight').onchange=e=>{hi=e.target.checked;$('tip').hidden=true;invalidate()};
 $('compare').onclick=()=>{
  if(compareState){quitCompare();apply(last);return}
- compareState=state;state=base();
+ compareState=state;state=base();if(compareState.lie)state.lie='N';
  $('compare').setAttribute('aria-pressed','true');$('compare').querySelector('span').textContent='Return';
  showReference();
  changeModel();
@@ -2094,7 +2306,7 @@ $('compare').onclick=()=>{
 $('guide').onclick=()=>$('guideDialog').showModal();
 $('close').onclick=()=>$('guideDialog').close();
 $('guideDialog').onclick=e=>{if(e.target.id==='guideDialog'&&e.target.getBoundingClientRect().x>e.clientX)$('guideDialog').close()};
-$('view').onchange=e=>{gotoView(e.target.value);if(isolated&&!['pca','aca'].includes(open))section(circulation==='posterior'?'pca':'aca')};
+$('view').onchange=e=>{gotoView(e.target.value);if(isolated&&!['pca','aca','lie'].includes(open))section(circulation==='posterior'?'pca':'aca')};
 $('plus').onclick=()=>resizeZoom(1.24);$('minus').onclick=()=>resizeZoom(1/1.24);
 $('fit').onclick=()=>{zoom=1;pan=[0,0];camera=null;invalidate()};
 function setLabels(mode){
@@ -2223,6 +2435,8 @@ section(open,false);sync();showNote(open);syncPhoneLayout();changeModel(false);
 if(!savedModel){
  const demos={'acom-fenestration':'Fenestrated AComm','pica-balance':'Right PICA predominance','sca':'Prominent right vermian division','pica-lsa':'Double-origin left PICA','mma-ophthalmic':'Right ophthalmic artery from MMA'};
  function loadDemo(){
+  const match=location.hash.match(/^#lie-([a-f]|normal)(?:-(left|right))?$/i);
+  if(match){preset(['','lie',{lie:match[1][0].toUpperCase(),lieSide:match[2]?.toLowerCase()==='left'?'L':'R'}]);return}
   const example=examples.find(([name])=>name===demos[location.hash.slice(1)]);
   if(example)preset(example);
  }
