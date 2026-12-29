@@ -543,6 +543,14 @@ h3{font-size:1rem;font-weight:590;margin:20px 0 4px;color:#efebff}
  #vesselNav button{font-size:.69rem}
  #cerebNav button{font-size:.68rem}
 }
+#acomPosition .caliber{margin:0 0 4px;padding-top:3px}
+#acomPosition .lab{flex-wrap:wrap}
+#acomPosition .range{touch-action:pan-y}
+@media(max-width:705px),(max-height:550px){
+ #sections #acomPosition .caliber{display:block}
+ #bodyaca #acomPosition .lab{position:static;clip-path:none;width:auto;height:auto;display:flex;font-size:.86rem}
+ #bodyaca #acomPosition .ends{display:flex}
+}
 </style>
 </head>
 <body>
@@ -616,7 +624,7 @@ h3{font-size:1rem;font-weight:590;margin:20px 0 4px;color:#efebff}
 <h3>Follow the supply</h3>
 <p>Make the right A1 small. Follow the larger left A1 across the AComm toward the right A2 and compare the ICAs. Then load bilateral fetal PCAs. Trace both P2 segments to the carotids and compare the basilar caliber.</p>
 <h3>Read the patterns</h3>
-<p>ACOM includes midline variants below the A1 slider. PCOM includes the SCA origin and artery of Percheron. Their checkboxes indicate the side of the P1 origin. Choosing a complete fetal PCA removes branches that depend on that P1. ICA/BA also contains MCA and anterior choroidal (AChA) variants.</p>
+<p>Under ACOM, select <b>Fenestrated AComm</b> to move the opening toward either ACA. The center tick restores the midline position. PCOM includes the SCA origin and artery of Percheron. Their checkboxes indicate the side of the P1 origin. Choosing a complete fetal PCA removes branches that depend on that P1. ICA/BA also contains MCA and anterior choroidal (AChA) variants.</p>
 <h3>Cereb · branch balance and origins</h3>
 <p>Use PICA/PICA for side-to-side balance. The slider ends show a single PICA supplying both hemispheres. Changing this slider replaces the AICA/PICA territory settings and vice versa. Under SCA, vary the vermian and lateral hemispheric branches on either side. Separate basilar origins replace an SCA origin from P1 on that side.</p>
 <p>Under PICA/LSA, compare a lateral spinal artery (LSA) arising from the vertebral artery or PICA with a C1 origin and a double-origin PICA. In this model, selecting a low origin restores the vertebral connection to the basilar and a distal PICA on that side.</p>
@@ -678,7 +686,7 @@ const sourcePage=(()=>{
 // Calibers are illustrative. Each array describes a tapered, curved vessel, with shared branch points.
 const sides=['R','L'], long={R:'Right',L:'Left'}, opp=s=>s==='R'?'L':'R', sat=(x,l=0,h=1)=>Math.min(h,Math.max(l,x)), lerp=(x,y,t)=>x+(y-x)*t;
 const base=()=>({
- a:0,aca:'paired',acom:'',aFenR:false,aFenL:false,
+ a:0,aca:'paired',acom:'',acomPos:0,aFenR:false,aFenL:false,
  pR:'adult',pL:'adult',perch:'',scaR:false,scaL:false,
  v:0,end:'',terminal:48,pair:0,divR:0,divL:0,splitR:false,splitL:false,lsaR:'',lsaL:'',orbR:0,orbL:0,cR:0,cL:0,terrR:'',terrL:'',biP:'',
  ica:'',pta:'',pha:'',fen:false,mR:'',mL:'',achR:false,achL:false
@@ -733,13 +741,24 @@ function anatomy(st){
  pos.BA=mid;
  const az=st.aca==='azygos',bio=s=>st.aca===s,asym=st.a/100;
  const aCom=st.acom==='thin'?.54:1.32+Math.max(Math.abs(asym),st.ica?.96:0)*1.12;
- const A={R:az?[0,6.4,20.9]:[-1.82,6.35,20.8],L:az?[0,6.4,20.9]:[1.82,6.45,21.33]};
+ // Both ACA junctions stay fixed as the window slides along the bridge.
+ const span=st.acom==='split'&&!az?3.2:1.82;
+ const A={R:az?[0,6.4,20.9]:[-span,6.35,20.8],L:az?[0,6.4,20.9]:[span,6.45,21.33]};
  if(!az&&st.acom!=='none'){
   if(st.acom==='split'){
-   // A short common ostium at either end opens into two distinct channels.
-   const r=[-1.45,6.41,20.87],l=[1.44,6.46,21.28],d=Math.max(.82,aCom*.59);
-   vessel('AComm:main','aca','Fenestrated AComm',[A.R,r,[-.85,7.59,21.72],[.25,7.85,22.05],[.98,7.55,21.9],l,A.L],d);
-   vessel('AComm:limb','aca','Fenestrated AComm',[r,[-.8,5.3,20.18],[.24,5.13,20.07],[1,5.48,20.39],l],d*.92);
+   const center=sat((st.acomPos||0)/100,-1,1)*1.32;
+   const point=(offset,y=0,z=0)=>{
+    const x=center+offset;
+    return [x,6.4+x*.05/span+y,21.065+x*.265/span+z];
+   };
+   const r=point(-1.45),l=point(1.45),d=Math.max(.82,aCom*.59);
+   const top=point(0,1.43,.94);
+   const bridge=(id,path,size,end=size)=>vessel('AComm:'+id,'aca','Fenestrated AComm',path,size,end);
+   bridge('main',[r,point(-.89,1.09,.67),top,point(.87,1.07,.73),l],d);
+   bridge('limb',[r,point(-.88,-1.02,-.78),point(0,-1.32,-1),point(.91,-.94,-.63),l],d*.92);
+   bridge('right',[A.R,r],aCom,1.13*d);
+   bridge('left',[l,A.L],1.13*d,aCom);
+   pos.AComm=top;
   }else vessel('AComm','aca','Anterior communicating artery (AComm)',[A.R,[0,6.6,20.94],A.L],aCom);
  }
  for(let i=0;i<2;i++){
@@ -818,7 +837,7 @@ function anatomy(st){
   const deficit=Math.max(0,x*asym,small?.61:0,bio(other)?.55:0);
   const dom=Math.max(0,-x*asym,donor?.82:0,bio(s)?.62:0);
   let a=deficit===1?0:deficit?2.36*(1-deficit*.89):2.36+.96*dom;
-  const a1=[term,...G([[11.65,6.37,12.32],[9.12,7.1,14.25],[6.36,7.09,17.62],[3.4,6.3,19.65]]),A[s]];
+  const a1=[term,...G([[11.65,6.37,12.32],[9.12,7.1,14.25],[6.36,7.09,17.62],[span===1.82?3.4:4.78,6.3,19.65]]),A[s]];
   if(st['aFen'+s]){
    add('A1:upper','aca','fenestrated A1',[term,a1[1],...G([[9.6,7.85,14.35],[7.1,8.5,16.9],[5.1,7.49,18.92]]),a1[4],A[s]],a*.76,a*.72);
    add('A1:limb','aca','A1 fenestration',[a1[1],...G([[9.75,5.63,12.19],[7.35,5.08,14.53],[5.32,5.49,17.89]]),a1[4]],a*.59,a*.63);
@@ -1484,7 +1503,8 @@ function variantGrid(group){
 }
 const single=(id,name)=>'<label class="single"><input type="checkbox" name="'+id+'" id="'+id+'">'+name+'</label>';
 const fields={
- aca:variantGrid('aca')+balance('aBalance','A1 balance')+'<div class="small" id="alock" hidden></div>'+single('azygos','Azygos ACA')+Object.entries(bridges).map(([id,name])=>single(id,name)).join(''),
+ aca:variantGrid('aca')+balance('aBalance','A1 balance')+'<div class="small" id="alock" hidden></div>'+single('azygos','Azygos ACA')+Object.entries(bridges).map(([id,name])=>single(id,name)).join('')+
+     '<div id="acomPosition" hidden>'+slider('acomPos','Fenestration position','Patient’s right','Patient’s left')+'</div>',
  pca:variantGrid('pca')+'<div class="small" id="plock" hidden></div>',
  vert:variantGrid('vert')+balance('vBalance','Vertebral balance')+'<div class="small" id="vlock" hidden></div>',
  cereb:variantGrid('cereb')+sides.map(s=>slider('c'+s,long[s]+'<span class="qualifier"> cerebellar supply</span>','PICA<span class="qualifier"> dominant</span>','AICA<span class="qualifier"> dominant</span>')).join(''),
@@ -1635,7 +1655,7 @@ function info(st){
  else if(sides.includes(st.aca))item('aca',long[st.aca]+' bihemispheric ACA','Two A2 origins remain. The dominant '+lower(st.aca)+' ACA sends branches across the midline. The smaller ACA ends early.',['A1'+st.aca,'A2'+st.aca]);
  if(st.acom==='thin')item('aca',bridges.thin,'A slender AComm connects the two ACAs. Its caliber alone cannot establish how much cross-flow it can carry.',['AComm','A1R','A1L']);
  if(st.acom==='none')item('aca',bridges.none,'Each A1 continues into its own A2. There is no direct AComm route between them in this example.',['A1R','A1L']);
- if(st.acom==='split')item('aca',bridges.split,'Two short channels separate and rejoin between the ACAs. Rotate the model to see the opening between them.',['AComm']);
+ if(st.acom==='split')item('aca',bridges.split,'Move the opening along the AComm with the position slider. Right and left refer to the patient, even when you rotate the model.',['AComm']);
  for(const s of sides)if(st['aFen'+s])item('aca','Fenestrated '+lower(s)+' A1','The A1 splits into two limbs that rejoin before the AComm complex. Follow both limbs back to one trunk.',['A1'+s]);
  const fetal=sides.filter(s=>['partial','full'].includes(st['p'+s]));
  if(fetal.length===2){
@@ -1788,6 +1808,10 @@ function sync(){
  $('aSmallTitle').textContent=!linked&&a&&Math.abs(a)<48?'Smaller A1':'Hypoplastic A1';
  check('azygos',state.aca==='azygos',!!state.ica);
   for(const id of Object.keys(bridges))check(id,state.acom===id,!!state.ica&&id!=='split');
+  const splitActive=state.acom==='split';
+  $('acomPosition').hidden=!splitActive;
+  const position=state.acomPos||0;
+  updateRange('acomPos',position,position?(position<0?'Right ':'Left ')+Math.abs(position)+'%':'Center',!splitActive);
   $('vlock').hidden=!state.pha;
   $('vlock').textContent=state.pha?'The hypoglossal artery example uses two small vertebrals. Clear it in ICA/BA to adjust them.':'';
   $('vSmallTitle').textContent='Hypoplastic vertebral artery';
@@ -1861,7 +1885,7 @@ function revealChoice(group){
  const chosen=body.querySelector('input[type=checkbox]:checked');
  if(!chosen)return;
  const frame=list.getBoundingClientRect();
- const rect=chosen.closest('tr,.single').getBoundingClientRect();
+ const rect=(chosen.id==='split'?$('acomPosition'):chosen.closest('tr,.single')).getBoundingClientRect();
  const top=frame.top+30+$('cerebNav').offsetHeight, bottom=frame.bottom-6;
  if(rect.top<top||rect.bottom>bottom)list.scrollTop+=rect.top-(top+bottom-rect.height)/2;
 }
@@ -1872,7 +1896,8 @@ function preset([,g,patch]){
  if(g==='aca'){cerebTab='cereb';orbitSide='R'}
  defaultView(g);
  // Examples frame small windows in the circle. Ordinary edits retain the user's view.
- if(state.aFenR||state.aFenL||state.acom==='split'||state.acom==='thin'||state.acom==='none')zoom=2.2;
+ if(state.acom==='split')zoom=3.6;
+ else if(state.aFenR||state.aFenL||reducedBridge(state))zoom=2.2;
  if(state.perch)zoom=1.86;
  if(state.scaR||state.scaL){gotoView('Posterior',true,true);zoom=2.12}
  if(state.achR||state.achL){gotoView('Superior',true,true);zoom=1.58}
@@ -1888,7 +1913,10 @@ function controls(el){
  quitCompare();
  let key='';
  if(group==='aca'){
-  if(range||name==='aSmall'||name==='aAbsent'){
+  if(id==='acomPos'){
+   state.acomPos=+value;
+   key='bridge';
+  }else if(range||name==='aSmall'||name==='aAbsent'){
    state.a=range?+value:checked?sign(s)*(name==='aAbsent'?100:68):0;
    if(state.a){
     const weak=shortSide(state.a);
@@ -1904,6 +1932,8 @@ function controls(el){
    key='limb'+s;
   }else if(Object.hasOwn(bridges,name)){
    state.acom=checked?name:'';
+   state.acomPos=0;
+   if(checked&&name==='split'&&view==='AP'&&zoom===1&&!pan[0]&&!pan[1])zoom=3.6;
    if(checked){
     if(state.aca==='azygos'||reducedBridge(state))state.aca='paired';
     if(reducedBridge(state))state.a=0;
@@ -1912,7 +1942,7 @@ function controls(el){
   }else{
    state.aca=checked?(name==='azygos'?'azygos':s):'paired';
    if(isolated&&checked)gotoView('Overview');
-   if(state.aca==='azygos'||isBio()&&reducedBridge(state))state.acom='';
+   if(state.aca==='azygos'||isBio()&&reducedBridge(state)){state.acom='';state.acomPos=0}
    if(isBio())state.a=0;
    key=state.aca==='azygos'?'Azy':isBio()?'A2'+s:'';
   }
@@ -2009,6 +2039,7 @@ function controls(el){
  if(group==='base'&&name!=='fen'&&checked&&circulation!=='all')displayCirculation('all');
  if(group==='pca'&&circulation!=='all')displayCirculation('all');
  apply(group,key,!range);
+ if(name==='split'&&checked&&group==='aca')$('acomPosition').scrollIntoView({block:'nearest'});
  if(range)invalidate(true);
 }
 // Normal is zero. Snap inside 3% of the track on each side, while
@@ -2190,7 +2221,7 @@ setLabels(labels);
 section(open,false);sync();showNote(open);syncPhoneLayout();changeModel(false);
 // A shared example opens directly without changing a saved, offline model.
 if(!savedModel){
- const demos={'pica-balance':'Right PICA predominance','sca':'Prominent right vermian division','pica-lsa':'Double-origin left PICA','mma-ophthalmic':'Right ophthalmic artery from MMA'};
+ const demos={'acom-fenestration':'Fenestrated AComm','pica-balance':'Right PICA predominance','sca':'Prominent right vermian division','pica-lsa':'Double-origin left PICA','mma-ophthalmic':'Right ophthalmic artery from MMA'};
  function loadDemo(){
   const example=examples.find(([name])=>name===demos[location.hash.slice(1)]);
   if(example)preset(example);
