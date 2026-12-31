@@ -583,6 +583,16 @@ h3{font-size:1rem;font-weight:590;margin:20px 0 4px;color:#efebff}
  .lieCards svg{height:46px;margin:0}
  #bodylie button{min-height:36px}
 }
+/* Keep the slider track independent of changes in the readout. */
+.caliber,.caliber .lab,.caliber .range,.caliber .lab>*,.caliber .ends>span,.variants th,.section-btn>span{min-width:0;overflow-wrap:anywhere}
+.caliber .lab output{text-align:right;font-variant-numeric:tabular-nums}
+.caliber .ends>span:last-child{text-align:right}
+.caliber .ends{gap:6px}
+@container (max-width:355px){
+ #bodyvert .caliber .lab,#bodypair .caliber .lab,#acomPosition .caliber .lab{
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:2.7em
+ }
+}
 </style>
 </head>
 <body>
@@ -675,7 +685,7 @@ h3{font-size:1rem;font-weight:590;margin:20px 0 4px;color:#efebff}
 <h3>Basilar curvature</h3>
 <p>Check Ends in PICA for one side and adjust that artery’s caliber. Uncheck the box to restore its connection to the basilar artery. In this example the basilar artery bows toward the smaller vertebral artery, or toward the side ending in PICA. The association varies among patients. The amount of curvature is illustrative.</p>
 <h3>Build and compare</h3>
-<p>Loading an example replaces the current anatomy. Use Clear variants to keep your current view or Reset all to restore the starting view and anatomy. Gold means larger than the textbook caliber. Blue means smaller. Violet highlights a vessel of interest when there is no caliber change or no matching textbook segment. Tap a vessel to emphasize it as you rotate or zoom. Tap it again or tap the background to restore the other highlights. Turn off Highlight vessels to see the anatomy without color. Compare toggles the reference anatomy at the same viewing angle.</p>
+<p>Loading an example replaces the current anatomy. Use Clear variants to keep your current view or Reset all to restore the starting view and anatomy. When Highlight vessels is on, changed vessels brighten briefly and fade back over about three seconds. Gold means larger than the textbook caliber. Blue means smaller. Violet highlights a vessel of interest when there is no caliber change or no matching textbook segment. Tap a vessel to emphasize it as you rotate or zoom. Tap it again or tap the background to release the selection. Turn off Highlight vessels to see the anatomy without color. Compare toggles the reference anatomy at the same viewing angle.</p>
 <h3>Inspect the model</h3>
 <p>Drag to rotate. Scroll or pinch to zoom. Pan with two fingers, a right drag, or Shift and drag. Tap a vessel to open its controls. Choose Circle detail for a cutaway of the central vessels. Select Overview and both circulations to restore the full model. The Labels menu defaults to Key vessels. It shows up to three names for the current view or variant. Compare hides these labels. Choose Off to hide labels or All vessels for more detail. Labels appear where space allows. Hover over or tap a vessel to see its name. R and L refer to the patient.</p>
 <h3>Keep an interactive copy</h3>
@@ -1179,16 +1189,27 @@ function caliberChange(a){
  return Math.abs(delta)<1e-6?0:Math.sign(delta);
 }
 const largerRGB=[317,207,76],smallerRGB=[64,196,321],focusRGB=[203,158,312];
-function vesselMaterial(a,enabled){
+// Automatic color belongs to a segment, independent of camera motion or selection.
+const lieReference=new Map(anatomy({...base(),lie:'N'}).art.map(a=>[a.id,a]));
+function differs(a,b){
+ return !b||a.d!==b.d||a.e!==b.e||a.path.length!==b.path.length||
+  a.path.some((p,j)=>p.some((x,k)=>x!==b.path[j][k]));
+}
+const easeTint=x=>{const u=sat(x);return u*u*(3-2*u)};
+function tintAt(a,now){
+ if(!a?.tint)return 0;
+ const t=now-a.tint.start;
+ if(reduced)return t<2500?1:0;
+ return t<350?lerp(a.tint.from,1,easeTint(t/350)):1-easeTint((t-2050)/1150);
+}
+function vesselMaterial(a,enabled,now){
  const hue=a.detail?1-Math.min(1,a.d*.44):0;
  const natural=[252,246-70*hue,233-100*hue];
- const selected=selectedVessel===a.key;
- const focus=selected||(!selectedVessel&&(currentKeys.includes(a.key)||!a.extra&&!referenceById.has(a.id)));
- const color=!enabled?null:a.change>0?largerRGB:a.change<0?smallerRGB:focus?focusRGB:null;
- // Keep the direction visible when one vessel has been picked.
- const strength=selectedVessel&&!selected ? .42 : 1;
- const rgb=color?natural.map((v,i)=>lerp(v,color[i],strength)):natural;
- return [...rgb,(1-hue*.115)*(enabled&&selected?1.15:1)];
+ const selected=enabled&&selectedVessel===a.key;
+ const color=a.change>0?largerRGB:a.change<0?smallerRGB:focusRGB;
+ const strength=!enabled?0:selected?1:tintAt(a,now)*(selectedVessel?.42:1);
+ const rgb=natural.map((v,i)=>lerp(v,color[i],strength));
+ return [...rgb,(1-hue*.115)*(selected?1.15:1)];
 }
 function vesselName(a){
  return hi&&!compareState&&a.change?a.name+(a.change>0?' · Larger than textbook':' · Smaller than textbook'):a.name;
@@ -1329,7 +1350,7 @@ function paint(fast,now){
  // Free rotation and Lie comparisons always keep the complete ACA tree.
  const clearPComms=!state.lie&&circulation==='all'&&view==='Superior'&&axes[7]>=Math.cos(30*rad);
  const showColors=hi&&!compareState;
- let hasCaliber=false;
+ let hasCaliber=false,activeTint=false;
  const mat=[null];live=[null];
  for(const a of tree){
   if(!inCirculation(a.key,circulation,state)||!detail&&a.detail)continue;
@@ -1349,8 +1370,10 @@ function paint(fast,now){
   if(isolated&&!(a.key.startsWith("SCA")&&(state["sca"+a.key.at(-1)]||state.pL==="full"&&state.pR==="full"))&&!/^(A1|A2|AComm|Azy|PComm|P1|P2|M1|Tip|BA|ICA|AOP|AChA|Acc|Dup|IC$|RM|IMAX)/.test(a.key))continue;
   if(isolated&&(a.detail||a.id.includes(':root')||a.key.startsWith('ICA')&&!a.id.includes(':')))continue;
   const id=live.push(a)-1, pts=a.pts,old=a.prev;
-  if(a.change)hasCaliber=true;
-  mat.push(vesselMaterial(a,showColors));
+  const active=showColors&&a.tint&&now-a.tint.start<(reduced?2500:3200);
+  if(active)activeTint=true;
+  if(a.change&&(active||a.key===selectedVessel))hasCaliber=true;
+  mat.push(vesselMaterial(a,showColors,now));
   let A,B,C,R;
   for(let k=0;k<pts.length;k++){
    const p=pts[k];
@@ -1371,6 +1394,8 @@ function paint(fast,now){
  }
  const key=$('caliberKey'),hideKey=!showColors||!hasCaliber;
  if(key.hidden!==hideKey)key.hidden=hideKey;
+ // Cache only the shading needed to recolor a still view.
+ tintFrame=!fast&&activeTint?{light:new Float64Array(count),mat}:null;
  const data=img.data, ss=1/S;
  const near=Math.max(1,Math.round(S*.79)),far=Math.max(2,Math.round(S*2.25)),ns=[near,-near,near*W,-near*W,far-W*far,-far-W*far,far*W+far,far*W-far];
  for(let l=0;l<count;l++){
@@ -1393,16 +1418,49 @@ function paint(fast,now){
   const glint=Math.pow(spec,19);
   let light=(.36+.57*dot+.108*glint+.105*(1-n)**3+.067*Math.max(0,x+y))*depth*(1-.037*shade);
   const bright=light*m[3]*(1+(((Math.imul(k,1316999347)>>>17)&255)-127)*.000165);
+  if(tintFrame)tintFrame.light[l]=bright;
   const i=k*4;
   data[i]=bright*m[0];data[i+1]=bright*m[1];data[i+2]=bright*m[2];data[i+3]=255;
  }
  ctx.putImageData(img,0,0);
- if(!fast&&labels!=='none')paintLabels();
+ if(!fast&&labels!=='none'){
+  if(tintFrame){
+   const layer=document.createElement('canvas');layer.width=W;layer.height=H;
+   paintLabels(layer.getContext('2d'));tintFrame.labels=layer;ctx.drawImage(layer,0,0);
+  }else paintLabels(ctx);
+ }
  orient();
 }
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let raf=0,moveUntil=0;
+let raf=0,moveUntil=0,tintFrame=null,dirty=true;
+function recolor(now){
+ const cache=tintFrame,data=img.data;
+ let active=false,changed=false,keyVisible=false;
+ for(let i=1;i<live.length;i++){
+  const a=live[i];
+  const lit=a.tint&&now-a.tint.start<(reduced?2500:3200);
+  if(lit)active=true;
+  if(a.change&&(lit||selectedVessel===a.key))keyVisible=true;
+  if(!a.tint)continue;
+  const m=vesselMaterial(a,true,now);
+  if(m.some((x,j)=>x!==cache.mat[i][j]))changed=true;
+  cache.mat[i]=m;
+ }
+ if(changed){
+  for(let l=0;l<count;l++){
+   const k=hits[l],id=ID[k];
+   if(!live[id].tint)continue;
+   const m=cache.mat[id],b=cache.light[l],i=4*k;
+   data[i]=b*m[0];data[i+1]=b*m[1];data[i+2]=b*m[2];
+  }
+  ctx.putImageData(img,0,0);
+  if(cache.labels)ctx.drawImage(cache.labels,0,0);
+ }
+ if($('caliberKey').hidden===keyVisible)$('caliberKey').hidden=!keyVisible;
+ if(!active)tintFrame=null;
+}
 function invalidate(motion=false){
+ dirty=true;
  if(motion)moveUntil=performance.now()+110;
  if(!raf)raf=requestAnimationFrame(frame);
 }
@@ -1415,8 +1473,10 @@ function frame(now){
   if(u>=1)camera=null;
  }
  let moving=!!camera||now<moveUntil||now-changeAt<transition;
- paint(moving,now);
+ if(!dirty&&!moving&&tintFrame)recolor(now);
+ else{dirty=false;paint(moving,now)}
  if(moving)invalidate();
+ else if(tintFrame&&!raf)raf=requestAnimationFrame(frame);
 }
 function matchSamples(prev,pts){
  if(!prev||prev.length===pts.length)return prev;
@@ -1425,9 +1485,24 @@ function matchSamples(prev,pts){
   return prev[i].map((v,d)=>lerp(v,prev[j][d],u-i));
  });
 }
-function changeModel(smooth=true){
+function changeModel(smooth=true,accent=true){
  const map=new Map(tree.map(a=>[a.id,a]));
- model=anatomy(state);tree=model.art.map(a=>{const pts=spline(a);return {...a,change:caliberChange(a),pts,prev:matchSamples(map.get(a.id)?.pts,pts)}});
+ const ref=state.lie?lieReference:referenceById;
+ const now=performance.now(),show=hi&&accent&&!compareState&&map.size&&state.lie!=='N';
+ const pathway=show&&state.lie?lieNote(state).keys:[];
+ model=anatomy(state);
+ tree=model.art.map(a=>{
+  const pts=spline(a),old=map.get(a.id);
+  let tint=null;
+  if(show){
+   const adjacent=!state.lie&&((a.key==='A1R'||a.key==='A1L')&&state.acom==='none'&&map.has('AComm')||
+     /^P1[RL]$/.test(a.key)&&state['p'+a.key.at(-1)]==='absent'&&map.has('PComm'+a.key.at(-1)));
+   if(adjacent||pathway.includes(a.key)||differs(a,old)&&differs(a,ref.get(a.id))){
+    tint={start:now,from:tintAt(old,now)};
+   }else if(old&&!differs(a,old)&&tintAt(old,now)>0)tint=old.tint;
+  }
+  return {...a,change:caliberChange(a),pts,tint,prev:matchSamples(old?.pts,pts)};
+ });
  if(!compareState&&selectedVessel&&!tree.some(a=>a.key===selectedVessel))selectedVessel='';
  transition=smooth&&!reduced&&!state.lie?320:0;changeAt=performance.now();invalidate();
 }
@@ -1462,7 +1537,7 @@ function pick(x,y){
  }
  return obj;
 }
-function paintLabels(){
+function paintLabels(ctx){
  const focused=labels==='key';
  if(focused&&(compareState||!keyLabels.length))return;
  const w=W/D,h=H/D,compact=w<530||h<355;
@@ -2107,8 +2182,8 @@ function sync(){
 function quitCompare(){
  if(compareState){state=compareState;compareState=null;$('compare').setAttribute('aria-pressed','false');$('compare').querySelector('span').textContent='Compare'}
 }
-function apply(g,key='',smooth=true){
- last=g;sync();showNote(g,key);changeModel(smooth);
+function apply(g,key='',smooth=true,accent=true){
+ last=g;sync();showNote(g,key);changeModel(smooth,accent);
 }
 function revealChoice(group){
  // Scroll only the controls, leaving the image and its toolbar fixed.
@@ -2133,7 +2208,7 @@ function preset([,g,patch]){
  if(state.scaR||state.scaL){gotoView('Posterior',true,true);zoom=2.12}
  if(state.achR||state.achL){gotoView('Superior',true,true);zoom=1.58}
  if(state.mR||state.mL){gotoView('AP',true,true);zoom=1.18}
- apply(g);section(g);
+ apply(g,'',true,Object.keys(patch).length>0);section(g);
  revealChoice(g);
 }
 function controls(el){
@@ -2269,7 +2344,7 @@ function controls(el){
  if(circulation==='posterior'&&group==='aca')displayCirculation('anterior');
  if(group==='base'&&name!=='fen'&&checked&&circulation!=='all')displayCirculation('all');
  if(group==='pca'&&circulation!=='all')displayCirculation('all');
- apply(group,key,!range);
+ apply(group,key,!range,range||checked);
  if(name==='split'&&checked&&group==='aca')$('acomPosition').scrollIntoView({block:'nearest'});
  if(range)invalidate(true);
 }
@@ -2306,7 +2381,7 @@ document.querySelectorAll('.section-btn,#vesselNav button,#cerebNav button').for
   quitCompare();
   state.lie=id==='lie'?(state.lie||'A'):'';
   if(!state.lie)state.lieSide='R';
-  sync();changeModel();
+  sync();changeModel(true,id==='lie');
  }
  if(last!==id)selectedVessel='';
  last=id;defaultView(id);section(id);revealChoice(id);
@@ -2328,10 +2403,10 @@ $('exampleList').onclick=e=>{
  $('exampleDialog').close();
  preset(examples[+btn.dataset.example]);
 };
-$('clear').onclick=()=>{quitCompare();state=base();if(open==='lie')state.lie='N';selectedVessel='';apply(open||last)};
-$('highlight').onchange=e=>{hi=e.target.checked;$('tip').hidden=true;invalidate()};
+$('clear').onclick=()=>{quitCompare();state=base();if(open==='lie')state.lie='N';selectedVessel='';apply(open||last,'',true,false)};
+$('highlight').onchange=e=>{hi=e.target.checked;if(!hi)for(const a of tree)a.tint=null;$('tip').hidden=true;invalidate()};
 $('compare').onclick=()=>{
- if(compareState){quitCompare();apply(last);return}
+ if(compareState){quitCompare();apply(last,'',true,false);return}
  compareState=state;state=base();if(compareState.lie)state.lie='N';
  $('compare').setAttribute('aria-pressed','true');$('compare').querySelector('span').textContent='Return';
  showReference();
@@ -2464,7 +2539,7 @@ if(savedModel){
  setViewName(savedModel.view);$('branches').setAttribute('aria-pressed',detail);$('highlight').checked=hi;
 }else defaultView(open,false);
 setLabels(labels);
-section(open,false);sync();showNote(open);syncPhoneLayout();changeModel(false);
+section(open,false);sync();showNote(open);syncPhoneLayout();changeModel(false,false);
 // A shared example opens directly without changing a saved, offline model.
 if(!savedModel){
  const demos={'acom-fenestration':'Fenestrated AComm','pica-balance':'Right PICA predominance','sca':'Prominent right vermian division','pica-lsa':'Double-origin left PICA','mma-ophthalmic':'Right ophthalmic artery from MMA'};
