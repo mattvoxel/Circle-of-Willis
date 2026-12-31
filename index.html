@@ -668,8 +668,8 @@ h3{font-size:1rem;font-weight:590;margin:20px 0 4px;color:#efebff}
 <p>Use the sliders to see branches extend into neighboring territories. The AICA-PICA example keeps a small medullary PICA. Bihemispheric PICA redistributes branches across both sides. The color compares each vessel with its own textbook caliber, even when it supplies a larger territory.</p>
 <div class="phone-only"><h3>On your phone</h3><p>Tap a vessel group to show its controls. A gold dot marks a group you’ve changed. Tap the active group again to restore its view. Drag with one finger to rotate, pinch to zoom and slide two fingers to pan. Tap the explanation title to fold it away.</p></div>
 <h3>Default views</h3>
-<p>Open a section or load an example to set the view. ACOM shows the ACA and AComm from the front (AP) with only the anterior circulation visible. PCOM shows both circulations from above (Superior). In this view the distal ACAs are hidden to expose the PComms. Rotate away from the top or isolate the anterior circulation to see the full ACAs. VA and AICA/PICA use Basilar PA, a posterior view tilted to the basilar artery. PICA/PICA and PICA/LSA focus on the lower branches. SCA detail tilts the posterior projection to separate the two divisions. Orbit isolates one side in an oblique view. ICA/BA opens the overview of both circulations.</p>
-<p>Rotation and standard projections keep your zoom and pan. Use Fit and center to reset them. Circle detail frames the central vessels. Reopen a section to return to its default view.</p>
+<p>Open a section or load an example to set the view. ACOM shows the ACA and AComm from the front (AP) with only the anterior circulation visible. PCOM shows both circulations from above (Superior). The Superior preset hides the distal ACAs to expose the PComms outside Lie mode. Drag to rotate freely and restore the full ACAs. Lie views keep the distal ACAs visible throughout rotation. VA and AICA/PICA use Basilar PA, a posterior view tilted to the basilar artery. PICA/PICA and PICA/LSA focus on the lower branches. SCA detail tilts the posterior projection to separate the two divisions. Orbit isolates one side in an oblique view. ICA/BA opens the overview of both circulations.</p>
+<p>Rotation and standard projections keep your zoom and pan. Use Fit and center to bring the full model back into view after zooming or panning. Circle detail frames the central vessels. Reopen a section to return to its default view.</p>
 <h3>Isolate a circulation</h3>
 <p>Anterior shows the carotid system and PComms. Posterior shows the vertebrobasilar system. A complete fetal PCA follows the ICA. The persistent hypoglossal artery appears in both views. A partial fetal PCA and a persistent trigeminal artery appear in both views. Select All (Both on smaller screens) to restore the combined anatomy.</p>
 <h3>Basilar curvature</h3>
@@ -1218,8 +1218,43 @@ const posteriorRadius=Math.ceil(anatomy(envelopeState).art.reduce((radius,a)=>{
  return radius;
 },0));
 const circlePivot=[0,2,5];
+// Use the sweep of the entire 3D tree, including vessel walls, instead of
+// the width and height of one projection. Cache both branch settings per tree.
+const orbitBounds=new WeakMap();
+function overviewFrame(w,h){
+ let bounds=orbitBounds.get(tree);
+ if(!bounds){
+  const frames=state.lie
+   ? [{pivot:[0,-11,-3],radius:56},{pivot:[0,3,-7],radius:69}]
+   : [{pivot:[0,-7,-5],radius:54},{pivot:[0,2.25,0],radius:72}];
+  for(const a of tree){
+   if(!inCirculation(a.key,'all',state))continue;
+   for(let i=a.detail?1:0;i<2;i++){
+    const frame=frames[i],[cx,cy,cz]=frame.pivot;
+    for(const [x,y,z,r] of a.pts){
+     frame.radius=Math.max(frame.radius,Math.hypot(x-cx,y-cy,z-cz)+r);
+    }
+   }
+  }
+  bounds=frames;orbitBounds.set(tree,bounds);
+ }
+ const {pivot,radius}=bounds[detail?1:0];
+ return [availableRadius(w,h)/Math.ceil(radius),pivot];
+}
+function availableRadius(w,h){
+ // Leave room for the compass and the actual control layout on phones and desktops.
+ const box=world.getBoundingClientRect(),cx=box.left+w/2,cy=box.top+h/2;
+ let room=Math.min(w,h)/2;
+ for(const el of [$('orient'),world.querySelector('.vtools')]){
+  const rect=el.getBoundingClientRect();
+  if(!rect.width||!rect.height)continue;
+  const dx=Math.max(rect.left-cx,0,cx-rect.right),dy=Math.max(rect.top-cy,0,cy-rect.bottom);
+  room=Math.min(room,Math.hypot(dx,dy));
+ }
+ return Math.max(1,room-sat(Math.min(w,h)*.025,5,14));
+}
 function frameGeometry(w,h){
- if(state.lie&&!isolated)return [Math.min(w/(detail?137:101),h/119),[0,-5,0]];
+ if(state.lie&&!isolated)return overviewFrame(w,h);
  if(circulation==='orbit')return [Math.min((w-22)/105,(h-10)/105),[orbitSide==='R'?-29:29,-6,20]];
  if(!isolated&&circulation==='posterior'){
   if(open==='spine')return [Math.min((w-29)/67,(h-14)/53),[0,-37,-21]];
@@ -1228,10 +1263,9 @@ function frameGeometry(w,h){
  }
  if(isolated)return [Math.min(w/72,h/58),circlePivot];
  if(circulation==='posterior'){
-  const usable=Math.max(1,Math.min(w-(w<560?32:20),h-16));
-  return [usable/(2*posteriorRadius),posteriorPivot];
+  return [availableRadius(w,h)/posteriorRadius,posteriorPivot];
  }
- return [Math.min(w/(detail?137:98),h/112),null];
+ return overviewFrame(w,h);
 }
 function setup(fast){
  const w=world.clientWidth,h=world.clientHeight;
@@ -1291,9 +1325,9 @@ function sweep(x,y,z,r,u,v,w,s,id){
 function paint(fast,now){
  setup(fast);
  const u=transition?sat((now-changeAt)/transition):1,blend=u*u*(3-2*u);
- // The superior axis in camera space follows the actual rotation, even
- // after the camera menu switches to Custom. Keep the proximal A2 origins.
- const clearPComms=circulation==='all'&&axes[7]>=Math.cos(30*rad);
+ // The PComm teaching cutaway belongs only to its named projection.
+ // Free rotation and Lie comparisons always keep the complete ACA tree.
+ const clearPComms=!state.lie&&circulation==='all'&&view==='Superior'&&axes[7]>=Math.cos(30*rad);
  const showColors=hi&&!compareState;
  let hasCaliber=false;
  const mat=[null];live=[null];
